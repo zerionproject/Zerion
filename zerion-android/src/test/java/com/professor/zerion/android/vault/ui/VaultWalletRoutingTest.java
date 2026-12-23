@@ -1,5 +1,6 @@
 package com.professor.zerion.android.vault.ui;
 
+import com.professor.zerion.R;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
 import com.professor.zerion.android.vault.wallet.btc.BtcWallet;
 import com.professor.zerion.android.vault.wallet.btc.ElectrumEndpoint;
@@ -24,6 +25,7 @@ import static com.professor.zerion.android.vault.ui.VaultViewModelRig.await;
 import static com.professor.zerion.android.vault.ui.VaultViewModelRig.field;
 import static com.professor.zerion.android.vault.ui.VaultViewModelRig.settle;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(AndroidJUnit4.class)
@@ -266,5 +268,48 @@ public class VaultWalletRoutingTest {
 		assertEquals(user, o.broadcast);
 		assertEquals("[]", o.scanFallbacks);
 		vm.closeBtcWallet();
+	}
+
+	@Test
+	public void theHeaderNetworkFollowsTheEndpointInUseNotTheRoutingChoice()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		String id = prepare(rig, vm);
+		assertEquals(VaultViewModel.ROUTING_TOR, vm.readWalletNetwork(id));
+		vm.addNode("127.0.0.1:50001");
+		vm.addNode(USER_ONION + ":50001");
+		vm.selectNode("127.0.0.1:50001");
+		settle();
+		assertEquals("the routing choice is still Tor",
+				VaultViewModel.ROUTING_TOR, vm.readWalletRouting(id));
+		assertEquals("a local node is not named Tor",
+				VaultViewModel.ROUTING_LOCAL, vm.readWalletNetwork(id));
+		assertEquals(R.string.vt_network_btc_local,
+				VaultWalletFragment.networkLineFor(vm.readWalletNetwork(id)));
+		rig.open(vm, id);
+		Opened o = new Opened((BtcWallet) field(vm, "openBtc"));
+		assertEquals("the node in use did not change",
+				"plaintext|1|127.0.0.1:50001||local", o.scan);
+		vm.selectNode(USER_ONION + ":50001");
+		settle();
+		assertEquals(VaultViewModel.ROUTING_TOR, vm.getBtcNetwork().getValue());
+		vm.selectNode("127.0.0.1:50001");
+		settle();
+		assertEquals(VaultViewModel.ROUTING_LOCAL,
+				vm.getBtcNetwork().getValue());
+		vm.setWalletRouting(id, VaultViewModel.ROUTING_DIRECT);
+		settle();
+		assertEquals(VaultViewModel.ROUTING_DIRECT,
+				vm.getBtcNetwork().getValue());
+		vm.closeBtcWallet();
+		String s = new String(java.nio.file.Files.readAllBytes(
+				java.nio.file.Paths.get("src/main/java/com/professor/zerion/"
+						+ "android/vault/ui/VaultWalletFragment.java")),
+				java.nio.charset.StandardCharsets.UTF_8);
+		assertTrue(s.contains(
+				"showNetwork(viewModel.readWalletNetwork(walletId));"));
+		assertFalse(s.contains("showNetwork(viewModel.readWalletRouting("));
+		assertFalse(s.contains("showNetwork(mode);"));
 	}
 }

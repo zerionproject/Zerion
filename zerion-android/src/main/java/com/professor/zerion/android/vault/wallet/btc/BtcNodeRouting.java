@@ -252,6 +252,18 @@ public final class BtcNodeRouting {
 		return ROUTING_TOR;
 	}
 
+	public String network(String walletId) {
+		ElectrumEndpoint scan = scanEndpoint(walletId);
+		return networkOf(scan, broadcastEndpoint(walletId, scan));
+	}
+
+	public static String networkOf(ElectrumEndpoint scan,
+			ElectrumEndpoint broadcast) {
+		if (scan.direct || broadcast.direct) return ROUTING_DIRECT;
+		if (!scan.viaTor() || !broadcast.viaTor()) return ROUTING_LOCAL;
+		return ROUTING_TOR;
+	}
+
 	public void setRouting(String walletId, String mode) {
 		settings.mutatePrivacy(walletId, w -> w.put("routing", mode));
 	}

@@ -712,6 +712,9 @@ public class VaultWalletFragment extends BaseFragment {
 				toast(getString(R.string.wallet_sent, shorten(txid)));
 			}
 		});
+		viewModel.getBtcNetwork().observe(getViewLifecycleOwner(), network -> {
+			if (network != null && openWalletId != null) showNetwork(network);
+		});
 		viewModel.getWalletSeedReveal().observe(getViewLifecycleOwner(), seed -> {
 			if (seed != null && seed.length > 0) {
 				viewModel.clearSeedReveal();
@@ -770,7 +773,7 @@ public class VaultWalletFragment extends BaseFragment {
 		historyContainer.removeAllViews();
 		historyEmpty.setVisibility(View.GONE);
 		((View) historyContainer.getParent()).setVisibility(View.GONE);
-		showNetwork(viewModel.readWalletRouting(walletId));
+		showNetwork(viewModel.readWalletNetwork(walletId));
 		showDetail(true);
 		startPolling();
 	}
@@ -1915,7 +1918,6 @@ public class VaultWalletFragment extends BaseFragment {
 						confirmDirectRouting(id, mode);
 					} else {
 						viewModel.setWalletRouting(id, mode);
-						showNetwork(mode);
 						toast(getString(R.string.wallet_routing_changed));
 					}
 				})
@@ -1930,7 +1932,6 @@ public class VaultWalletFragment extends BaseFragment {
 				.setPositiveButton(R.string.wallet_routing_enable_direct,
 						(d, w) -> {
 							viewModel.setWalletRouting(id, mode);
-							showNetwork(mode);
 							toast(getString(R.string.wallet_routing_changed));
 						})
 				.setNegativeButton(android.R.string.cancel, null)

@@ -666,6 +666,7 @@ public class VaultViewModel extends AndroidViewModel {
 		WALLET_EXECUTOR.execute(() -> {
 			nodeRouting.selectNode(node);
 			reopenActiveWalletEndpoints();
+			postBtcNetwork();
 			loadNodes();
 		});
 	}
@@ -699,10 +700,34 @@ public class VaultViewModel extends AndroidViewModel {
 		return nodeRouting.routing(walletId);
 	}
 
+	private final MutableLiveData<String> btcNetwork = new MutableLiveData<>();
+
+	public LiveData<String> getBtcNetwork() {
+		return btcNetwork;
+	}
+
+	public String readWalletNetwork(String walletId) {
+		try {
+			return nodeRouting.network(walletId);
+		} catch (RuntimeException unreadable) {
+			return nodeRouting.routing(walletId);
+		}
+	}
+
+	private void postBtcNetwork() {
+		String id = currentWalletId;
+		if (id == null) return;
+		try {
+			btcNetwork.postValue(nodeRouting.network(id));
+		} catch (RuntimeException ignored) {
+		}
+	}
+
 	public void setWalletRouting(String walletId, String mode) {
 		WALLET_EXECUTOR.execute(() -> {
 			nodeRouting.setRouting(walletId, mode);
 			reopenActiveWalletEndpoints();
+			postBtcNetwork();
 		});
 	}
 
@@ -712,6 +737,7 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 		WALLET_EXECUTOR.execute(() -> {
 			nodeRouting.deleteNode(node);
+			postBtcNetwork();
 			loadNodes();
 		});
 	}
@@ -2386,6 +2412,7 @@ public class VaultViewModel extends AndroidViewModel {
 		btcBalanceSat.postValue(null);
 		btcHeldSat.postValue(null);
 		btcReceiveAddress.postValue(null);
+		btcNetwork.postValue(null);
 		btcHistory.postValue(new ArrayList<>());
 		btcDates.reset();
 		btcTxDates.postValue(WalletTxDates.NONE);
