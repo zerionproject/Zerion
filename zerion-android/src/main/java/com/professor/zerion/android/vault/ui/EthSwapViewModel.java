@@ -444,8 +444,13 @@ public class EthSwapViewModel extends AndroidViewModel {
 	}
 
 	long refreshBitcoinStatus(String bitcoinWalletId) {
+		return refreshBitcoinStatus(bitcoinWalletId, null);
+	}
+
+	long refreshBitcoinStatus(String bitcoinWalletId,
+			@Nullable ThorSwapService.DepositJournal bitcoin) {
 		return records(bitcoinWalletId, true, network,
-				() -> service.refreshBitcoinStatus(bitcoinWalletId));
+				() -> service.refreshBitcoinStatus(bitcoinWalletId, bitcoin));
 	}
 
 	private interface Reader {

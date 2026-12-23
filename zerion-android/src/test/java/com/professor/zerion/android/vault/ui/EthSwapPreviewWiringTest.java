@@ -226,8 +226,9 @@ public class EthSwapPreviewWiringTest {
 				"swapHistoryAsked.ask(swapModel.loadBitcoinRecords(id));"));
 		String show = flat(body(btc, "private void showSwapHistory("));
 		assertTrue(show.contains("EthSwapHistory.open(requireContext(),"));
-		assertTrue(show.contains("swapHistoryAsked.ask( "
-				+ "swapModel.refreshBitcoinStatus(id));"));
+		assertTrue(show.contains("swapHistoryAsked.ask("
+				+ "swapModel.refreshBitcoinStatus(id, "
+				+ "viewModel.btcDepositJournal(id)));"));
 		assertTrue(show.contains("if (swapHistory != made) return; "
 				+ "swapHistory = null; swapHistoryAsked.drop();"));
 		assertTrue(show.contains("track(made.dialog).show();"));

@@ -684,6 +684,50 @@ public class ThorBitcoinSwapTest {
 	}
 
 	@Test
+	public void aPreparedBitcoinDepositTheWalletNeverHeldIsClosedAfterItsExpiry()
+			throws Exception {
+		ThorSwapService.BitcoinReview r = quote();
+		moveOn();
+		service.recheckBitcoin(r, 12);
+		SwapJournal.Record record = service.recordBitcoinDeposit(r, TXID);
+		assertEquals(SwapJournal.Stage.PREPARED, record.stage);
+		net.a.status = "{}";
+		net.b.status = "{}";
+		List<String> asked = new ArrayList<>();
+		ThorSwapService.DepositJournal unknown = txid -> {
+			asked.add(txid);
+			return false;
+		};
+		assertEquals("not before its expiry", SwapJournal.Stage.PREPARED,
+				service.refreshBitcoinStatus(BTC_WALLET, unknown).get(0).stage);
+		wall.set((record.expiry + 1) * 1000L);
+		assertEquals("not without the journal of the paying wallet",
+				SwapJournal.Stage.PREPARED,
+				service.refreshBitcoinStatus(BTC_WALLET).get(0).stage);
+		assertEquals(SwapJournal.Stage.PREPARED,
+				service.refreshStatus(rig.walletId()).get(0).stage);
+		assertEquals("not when the wallet holds the transaction",
+				SwapJournal.Stage.PREPARED, service.refreshBitcoinStatus(
+						BTC_WALLET, txid -> true).get(0).stage);
+		assertEquals("not when the wallet journal cannot be read",
+				SwapJournal.Stage.PREPARED, service.refreshBitcoinStatus(
+						BTC_WALLET, txid -> {
+							throw new java.io.IOException("unreadable");
+						}).get(0).stage);
+		net.a.status = null;
+		assertEquals("not while a source does not answer",
+				SwapJournal.Stage.PREPARED,
+				service.refreshBitcoinStatus(BTC_WALLET, unknown).get(0).stage);
+		net.a.status = "{}";
+		asked.clear();
+		SwapJournal.Record closed =
+				service.refreshBitcoinStatus(BTC_WALLET, unknown).get(0);
+		assertEquals(SwapJournal.Stage.NOT_SENT, closed.stage);
+		assertEquals(Collections.singletonList(TXID), asked);
+		assertEquals(Collections.singletonList(TXID), closed.depositHashes);
+	}
+
+	@Test
 	public void swapsFromBitcoinAreListedForTheWalletThatPaid()
 			throws Exception {
 		assertTrue(service.bitcoinRecords(BTC_WALLET).isEmpty());

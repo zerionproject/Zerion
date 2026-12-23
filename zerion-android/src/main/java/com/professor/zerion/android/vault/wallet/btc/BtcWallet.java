@@ -1256,6 +1256,14 @@ public class BtcWallet {
 		}
 	}
 
+	public boolean holdsPendingTx(String txid) throws IOException {
+		requireOpen();
+		for (PendingTx p : readPending()) {
+			if (p.txid.equalsIgnoreCase(txid)) return true;
+		}
+		return false;
+	}
+
 	public Set<String> openDepositTxids() {
 		Set<String> out = new java.util.HashSet<>();
 		for (PendingTx p : pendingLog.all()) {

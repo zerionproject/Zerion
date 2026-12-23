@@ -1459,7 +1459,44 @@ public final class ThorSwapService {
 		return Collections.unmodifiableList(out);
 	}
 
+	public interface DepositJournal {
+		boolean knows(String txid) throws Exception;
+	}
+
+	private static boolean neverSent(SwapJournal.Record r, List<String> hashes,
+			@Nullable EthJournal eth, @Nullable String bitcoinWalletId,
+			@Nullable DepositJournal bitcoin) {
+		if (hashes.isEmpty()) return false;
+		try {
+			if (r.from == ThorAsset.BTC) {
+				if (bitcoin == null
+						|| !r.fromWalletId.equals(bitcoinWalletId)) {
+					return false;
+				}
+				for (String h : hashes) {
+					if (bitcoin.knows(h)) return false;
+				}
+			} else if (eth == null) {
+				return false;
+			}
+			if (eth != null) {
+				for (String h : hashes) {
+					if (eth.find(Hex.decode(h)) != null) return false;
+				}
+			}
+			return true;
+		} catch (Exception unknown) {
+			return false;
+		}
+	}
+
 	public List<SwapJournal.Record> refreshStatus(String walletId)
+			throws Exception {
+		return refreshStatus(walletId, null, null);
+	}
+
+	private List<SwapJournal.Record> refreshStatus(String walletId,
+			@Nullable String bitcoinWalletId, @Nullable DepositJournal bitcoin)
 			throws Exception {
 		requireSection();
 		wallets.storedAddress(walletId);
@@ -1487,6 +1524,15 @@ public final class ThorSwapService {
 					continue;
 				}
 				next = stageFor(r, found[0], found[1]);
+				if (r.stage == SwapJournal.Stage.PREPARED
+						&& next == SwapJournal.Stage.PREPARED
+						&& found[0].stage == ThorStatus.Stage.NOT_SEEN
+						&& found[1].stage == ThorStatus.Stage.NOT_SEEN
+						&& wallSec() > r.expiry
+						&& neverSent(r, hashes, eth, bitcoinWalletId,
+								bitcoin)) {
+					next = SwapJournal.Stage.NOT_SENT;
+				}
 				String id = payoutId(r, next, found[0]);
 				if (id != null) out = id;
 				if (next == SwapJournal.Stage.COMPLETED
@@ -1542,6 +1588,12 @@ public final class ThorSwapService {
 
 	public List<SwapJournal.Record> refreshBitcoinStatus(
 			String bitcoinWalletId) throws Exception {
+		return refreshBitcoinStatus(bitcoinWalletId, null);
+	}
+
+	public List<SwapJournal.Record> refreshBitcoinStatus(
+			String bitcoinWalletId, @Nullable DepositJournal bitcoin)
+			throws Exception {
 		requireSection();
 		for (String holder : ethereumWallets()) {
 			SwapJournal journal;
@@ -1557,7 +1609,7 @@ public final class ThorSwapService {
 			if (!open) continue;
 			usableSettings();
 			try {
-				refreshStatus(holder);
+				refreshStatus(holder, bitcoinWalletId, bitcoin);
 			} catch (Exception skipped) {
 				continue;
 			}

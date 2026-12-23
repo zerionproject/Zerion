@@ -2784,6 +2784,13 @@ public class VaultViewModel extends AndroidViewModel {
 		swaps = service;
 	}
 
+	@Nullable
+	ThorSwapService.DepositJournal btcDepositJournal(String walletId) {
+		BtcWallet w = openBtc;
+		if (w == null || !walletId.equals(w.walletId())) return null;
+		return w::holdsPendingTx;
+	}
+
 	public static final class BtcSwapReview {
 		public final ThorSwapService.BitcoinReview swap;
 		public final String fingerprint;

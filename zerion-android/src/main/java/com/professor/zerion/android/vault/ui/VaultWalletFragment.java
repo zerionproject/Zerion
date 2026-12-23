@@ -2997,8 +2997,8 @@ public class VaultWalletFragment extends BaseFragment {
 						if (id == null || !viewModel.walletSessionValid()) {
 							return;
 						}
-						swapHistoryAsked.ask(
-								swapModel.refreshBitcoinStatus(id));
+						swapHistoryAsked.ask(swapModel.refreshBitcoinStatus(id,
+								viewModel.btcDepositJournal(id)));
 					}
 
 					@Override
