@@ -205,7 +205,7 @@ public class GroupKeyExchangeTest {
 			join(net, carol, groups[i], erin);
 		}
 		net.connect(dave, erin);
-		dave.versionUpdated(erin, 13);
+		dave.versionUpdated(erin, 17);
 		net.pump();
 		List<InviteTestNet.Packet> probes =
 				sentOfType(dave, MessageTypes.GROUP_KEY_PROBE);
@@ -218,7 +218,7 @@ public class GroupKeyExchangeTest {
 			assertEquals(dave.contactIdOf(erin), dave.manager
 					.getMemberContacts(g).get(toHexString(key(erin, g))));
 		}
-		dave.versionUpdated(erin, 13);
+		dave.versionUpdated(erin, 17);
 		net.pump();
 		assertEquals(1, sentOfType(dave, MessageTypes.GROUP_KEY_PROBE).size());
 	}

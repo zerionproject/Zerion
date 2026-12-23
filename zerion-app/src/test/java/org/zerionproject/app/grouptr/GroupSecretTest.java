@@ -87,7 +87,7 @@ public class GroupSecretTest {
 		join(net, carol, g, dave);
 		join(net, carol, g, erin);
 		net.connect(dave, erin);
-		dave.versionUpdated(erin, 13);
+		dave.versionUpdated(erin, 17);
 		List<InviteTestNet.Packet> probes =
 				sentOfType(dave, MessageTypes.GROUP_KEY_PROBE);
 		assertEquals(1, probes.size());
@@ -102,7 +102,8 @@ public class GroupSecretTest {
 			assertEquals(3, e.size());
 			assertEquals(32, e.getRaw(0).length);
 			assertEquals(32, e.getRaw(1).length);
-			assertEquals(GroupTrKeys.SEALED_BINDING_BYTES, e.getRaw(2).length);
+			assertEquals(GroupTrKeys.SEALED_BINDING_V2_BYTES,
+					e.getRaw(2).length);
 			for (int j = 0; j < 3; j++) {
 				assertFalse(contains(e.getRaw(j), daveKey));
 				assertFalse(contains(e.getRaw(j), dave.pub));
@@ -290,9 +291,9 @@ public class GroupSecretTest {
 		net.connect(alice, nina);
 		net.connect(dave, nina);
 		net.connect(erin, nina);
-		alice.versionUpdated(nina, 13);
-		dave.versionUpdated(nina, 13);
-		erin.versionUpdated(nina, 13);
+		alice.versionUpdated(nina, 17);
+		dave.versionUpdated(nina, 17);
+		erin.versionUpdated(nina, 17);
 		settle();
 		int a = probesTo(alice, nina);
 		int d = probesTo(dave, nina);

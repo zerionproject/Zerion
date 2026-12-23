@@ -322,7 +322,7 @@ public class MeshLinkKeysTest {
 		byte[] expected = exchangeWith(alice);
 
 		versions.put(alice, MessagingManager.MESH_LINK_KEYS_MIN_VERSION);
-		assertNull(keys.sendingLinkKeyFor(identities.get(alice)));
+		assertRefused(identities.get(alice));
 
 		versions.put(alice,
 				MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION);
@@ -406,8 +406,8 @@ public class MeshLinkKeysTest {
 		assertFalse(stored.getBoolean(
 				UnsignedFormsMemory.UNSIGNED_ONLY + alice.getInt(), false));
 		versions.put(alice, MessagingManager.MESH_LINK_KEYS_MIN_VERSION);
-		assertEquals(Form.SIGNED, keys.form(alice));
-		assertNull(keys.sendingLinkKeyFor(identities.get(alice)));
+		assertEquals(Form.UNKNOWN, keys.form(alice));
+		assertRefused(identities.get(alice));
 	}
 
 	@Test
@@ -419,7 +419,7 @@ public class MeshLinkKeysTest {
 		keys.addingContact(new Transaction(null, false), known.get(alice));
 		memory.addingContact(new Transaction(null, false), known.get(alice));
 
-		assertEquals(Form.SIGNED, keys.form(alice));
+		assertEquals(Form.UNKNOWN, keys.form(alice));
 	}
 
 	@Test
@@ -446,7 +446,7 @@ public class MeshLinkKeysTest {
 
 		versions.put(alice, MessagingManager.MESH_LINK_KEYS_MIN_VERSION);
 		assertEquals(Form.UNSIGNED, keys.form(alice));
-		assertEquals(Form.SIGNED, keys.form(bob));
+		assertEquals(Form.UNKNOWN, keys.form(bob));
 	}
 
 	@Test
@@ -472,7 +472,7 @@ public class MeshLinkKeysTest {
 	}
 
 	@Test
-	public void aContactOn3018IsSentTheSignedFormOnceItsVersionIsKnown()
+	public void aContactOn3018IsSentNothingAlsoOnceItsVersionIsKnown()
 			throws Exception {
 		exchangeWith(alice);
 		versions.put(alice, -1);
@@ -480,20 +480,20 @@ public class MeshLinkKeysTest {
 
 		announce(alice, 13);
 
-		assertEquals(Form.SIGNED, keys.form(alice));
-		assertNull(keys.sendingLinkKeyFor(identities.get(alice)));
+		assertEquals(Form.UNKNOWN, keys.form(alice));
+		assertRefused(identities.get(alice));
 	}
 
 	@Test
-	public void aContactThatNeverAnnouncedVersion17IsSentTheSignedForm()
+	public void aContactThatNeverAnnouncedVersion17IsSentNothing()
 			throws Exception {
 		exchangeWith(alice);
 		announce(alice, 13);
 		announce(alice, MessagingManager.MESH_LINK_KEYS_MIN_VERSION);
 		memory.onDatabaseOpened(new Transaction(null, false));
 
-		assertEquals(Form.SIGNED, keys.form(alice));
-		assertNull(keys.sendingLinkKeyFor(identities.get(alice)));
+		assertEquals(Form.UNKNOWN, keys.form(alice));
+		assertRefused(identities.get(alice));
 		assertNull(stored.get(
 				UnsignedFormsMemory.UNSIGNED_ONLY + alice.getInt()));
 	}
@@ -509,7 +509,7 @@ public class MeshLinkKeysTest {
 						MessagingManager.MAJOR_VERSION + 1,
 						MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION));
 
-		assertEquals(Form.SIGNED, keys.form(alice));
+		assertEquals(Form.UNKNOWN, keys.form(alice));
 	}
 
 	@Test

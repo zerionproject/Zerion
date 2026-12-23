@@ -181,11 +181,11 @@ public class MeshSenderFormTest {
 			throws Exception {
 		exchangeLinkKeys();
 		announce(13);
-		assertEquals(UnsignedFormsMemory.Form.SIGNED, keys.form(contactId));
+		assertEquals(UnsignedFormsMemory.Form.UNKNOWN, keys.form(contactId));
 		assertNothingLeaves();
 
 		announce(MessagingManager.MESH_LINK_KEYS_MIN_VERSION);
-		assertEquals(UnsignedFormsMemory.Form.SIGNED, keys.form(contactId));
+		assertEquals(UnsignedFormsMemory.Form.UNKNOWN, keys.form(contactId));
 		assertNothingLeaves();
 
 		announce(MessagingManager.MESH_SENDER_AUTH_V2_MIN_VERSION);

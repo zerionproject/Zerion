@@ -216,17 +216,30 @@ public class GroupBindingV2Test {
 		assertEquals(mia.contactIdOf(carol), mia.manager.getMemberContacts(g)
 				.get(toHexString(key(carol, g))));
 
+		try {
+			carol.manager.inviteContactToGroup(g, carol.contactIdOf(olga),
+					olga.pub, olga.name);
+			fail("a binding was made for a contact below version 17");
+		} catch (DbException expected) {
+		}
+		net.pump();
+		assertEquals(1, sentOfType(carol,
+				MessageTypes.GROUPTR_INVITE_OFFER).size());
+		carol.versionUpdated(olga,
+				MessagingManager.GROUP_BINDING_V2_MIN_VERSION);
+		olga.versionUpdated(carol,
+				MessagingManager.GROUP_BINDING_V2_MIN_VERSION);
 		carol.manager.inviteContactToGroup(g, carol.contactIdOf(olga),
 				olga.pub, olga.name);
 		net.pump();
 		List<InviteTestNet.Packet> offers =
 				sentOfType(carol, MessageTypes.GROUPTR_INVITE_OFFER);
-		assertEquals(SIG, identitySigLength(offers.get(1).body.getList(8)));
+		assertEquals(0, identitySigLength(offers.get(1).body.getList(8)));
 		olga.manager.acceptInvite(g);
 		net.pump();
 		BdfList olgaAccept = sentOfType(olga,
 				MessageTypes.GROUPTR_INVITE_ACCEPT).get(0).body;
-		assertEquals(SIG, identitySigLength(olgaAccept.getList(4)));
+		assertEquals(0, identitySigLength(olgaAccept.getList(4)));
 		byte[] olgaKey = key(olga, g);
 		assertTrue(carol.manager.isMember(g, olgaKey));
 		assertEquals(carol.contactIdOf(olga), carol.manager
@@ -270,16 +283,36 @@ public class GroupBindingV2Test {
 		assertEquals(xavi.contactIdOf(mia), xavi.manager.getMemberContacts(g)
 				.get(toHexString(key(mia, g))));
 
+		try {
+			mia.manager.inviteContactAsMember(g, mia.contactIdOf(olga));
+			fail("a binding was made for a contact below version 17");
+		} catch (DbException expected) {
+		}
+		net.pump();
+		assertEquals(1, sentOfType(mia,
+				MessageTypes.GROUPTR_MEMBER_INVITE_OFFER).size());
+		mia.versionUpdated(olga,
+				MessagingManager.GROUP_BINDING_V2_MIN_VERSION);
 		mia.manager.inviteContactAsMember(g, mia.contactIdOf(olga));
 		net.pump();
-		BdfList olderOffer = sentOfType(mia,
+		BdfList laterOffer = sentOfType(mia,
 				MessageTypes.GROUPTR_MEMBER_INVITE_OFFER).get(1).body;
-		assertEquals(SIG, identitySigLength(olderOffer.getList(13)));
+		assertEquals(0, identitySigLength(laterOffer.getList(13)));
+		try {
+			olga.manager.acceptMemberInvite(g, olga.contactIdOf(mia));
+			fail("a binding was made for a contact below version 17");
+		} catch (DbException expected) {
+		}
+		net.pump();
+		assertTrue(sentOfType(olga,
+				MessageTypes.GROUPTR_MEMBER_INVITE_ACCEPT).isEmpty());
+		olga.versionUpdated(mia,
+				MessagingManager.GROUP_BINDING_V2_MIN_VERSION);
 		olga.manager.acceptMemberInvite(g, olga.contactIdOf(mia));
 		net.pump();
-		BdfList olderAccept = sentOfType(olga,
+		BdfList laterAccept = sentOfType(olga,
 				MessageTypes.GROUPTR_MEMBER_INVITE_ACCEPT).get(0).body;
-		assertEquals(SIG, identitySigLength(olderAccept.getList(5)));
+		assertEquals(0, identitySigLength(laterAccept.getList(5)));
 		assertTrue(carol.manager.isMember(g, key(olga, g)));
 		assertEquals(mia.contactIdOf(olga), mia.manager.getMemberContacts(g)
 				.get(toHexString(key(olga, g))));
@@ -288,15 +321,25 @@ public class GroupBindingV2Test {
 		olga.setVersion(xavi, older);
 		xavi.versionUpdated(olga, older);
 		net.pump();
+		assertTrue("a contact below version 17 was sent a probe",
+				sentOfType(xavi, MessageTypes.GROUP_KEY_PROBE).isEmpty());
+		xavi.versionUpdated(olga,
+				MessagingManager.GROUP_BINDING_V2_MIN_VERSION);
+		net.pump();
 		BdfList probe = sentOfType(xavi, MessageTypes.GROUP_KEY_PROBE).get(0)
 				.body;
 		for (int i = 0; i < probe.getList(1).size(); i++) {
-			assertEquals(GroupTrKeys.SEALED_BINDING_BYTES,
+			assertEquals(GroupTrKeys.SEALED_BINDING_V2_BYTES,
 					probe.getList(1).getList(i).getRaw(2).length);
 		}
+		assertTrue("a probe from a contact below version 17 was answered",
+				sentOfType(olga, MessageTypes.GROUP_KEY_BINDING).isEmpty());
+		olga.versionUpdated(xavi,
+				MessagingManager.GROUP_BINDING_V2_MIN_VERSION);
+		net.pump();
 		BdfList answer = sentOfType(olga, MessageTypes.GROUP_KEY_BINDING)
 				.get(0).body;
-		assertEquals(SIG, identitySigLength(answer.getList(2)));
+		assertEquals(0, identitySigLength(answer.getList(2)));
 		assertEquals(olga.contactIdOf(xavi), olga.manager.getMemberContacts(g)
 				.get(toHexString(key(xavi, g))));
 		assertEquals(xavi.contactIdOf(olga), xavi.manager.getMemberContacts(g)
@@ -444,7 +487,7 @@ public class GroupBindingV2Test {
 	}
 
 	@Test
-	public void aContactThatNeverAnnouncedVersion17StillGetsTheSignedBinding()
+	public void aContactThatNeverAnnouncedVersion17GetsNoBindingUntilItDoes()
 			throws Exception {
 		InviteTestNet net = new InviteTestNet();
 		InviteTestNet.Node carol = net.node("Carol", 1);
@@ -459,14 +502,30 @@ public class GroupBindingV2Test {
 		carol.memory.onDatabaseOpened(new Transaction(null, false));
 		byte[] g = carol.manager.createGroup("Club").getGroupId();
 
+		try {
+			carol.manager.inviteContactToGroup(g, carol.contactIdOf(olga),
+					olga.pub, olga.name);
+			fail("a binding was made for a contact below version 17");
+		} catch (DbException expected) {
+		}
+		net.pump();
+		assertTrue(sentOfType(carol, MessageTypes.GROUPTR_INVITE_OFFER)
+				.isEmpty());
+		assertFalse(held(carol, carol.contactIdOf(olga)));
+
+		carol.versionUpdated(olga, UnsignedFormsMemory.MIN_VERSION);
+		olga.versionUpdated(carol, UnsignedFormsMemory.MIN_VERSION);
 		carol.manager.inviteContactToGroup(g, carol.contactIdOf(olga),
 				olga.pub, olga.name);
 		net.pump();
 		BdfList offer = sentOfType(carol, MessageTypes.GROUPTR_INVITE_OFFER)
 				.get(0).body;
-		assertEquals(SIG, identitySigLength(offer.getList(8)));
+		assertEquals(0, identitySigLength(offer.getList(8)));
 		olga.manager.acceptInvite(g);
 		net.pump();
+		BdfList accept = sentOfType(olga, MessageTypes.GROUPTR_INVITE_ACCEPT)
+				.get(0).body;
+		assertEquals(0, identitySigLength(accept.getList(4)));
 		assertTrue(carol.manager.isMember(g, key(olga, g)));
 	}
 
@@ -493,11 +552,14 @@ public class GroupBindingV2Test {
 
 		assertFalse(held(carol, id));
 		byte[] g = carol.manager.createGroup("Club").getGroupId();
-		carol.manager.inviteContactToGroup(g, id, olga.pub, olga.name);
+		try {
+			carol.manager.inviteContactToGroup(g, id, olga.pub, olga.name);
+			fail("a binding was made for a contact below version 17");
+		} catch (DbException expected) {
+		}
 		net.pump();
-		BdfList offer = sentOfType(carol, MessageTypes.GROUPTR_INVITE_OFFER)
-				.get(0).body;
-		assertEquals(SIG, identitySigLength(offer.getList(8)));
+		assertTrue(sentOfType(carol, MessageTypes.GROUPTR_INVITE_OFFER)
+				.isEmpty());
 	}
 
 	@Test

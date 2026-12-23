@@ -521,8 +521,12 @@ final class GroupTrKeyExchange {
 			return false;
 		}
 		if (keys.probed(txn, groupId, id)) return false;
-		return messagingManager.getContactClientMinorVersion(txn, c.getId())
-				>= MessagingManager.GROUP_MEMBER_KEYS_MIN_VERSION;
+		if (messagingManager.getContactClientMinorVersion(txn, c.getId())
+				< MessagingManager.GROUP_MEMBER_KEYS_MIN_VERSION) {
+			return false;
+		}
+		return unsignedForms.form(txn, c.getId())
+				!= UnsignedFormsMemory.Form.UNKNOWN;
 	}
 
 	private BdfList entry(byte[] secret, GroupTrKeys.Binding mine)

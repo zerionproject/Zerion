@@ -269,7 +269,7 @@ public class MeshBundleManagerTest {
 			listener.eventOccurred(new ContactConnectedEvent(contactId));
 			announceTo(listener, minor);
 		}
-		assertEquals(UnsignedFormsMemory.Form.SIGNED,
+		assertEquals(UnsignedFormsMemory.Form.UNKNOWN,
 				linkKeys.form(contactId));
 		verify(meshManager, never()).publishBundle(any());
 		verify(messagingManager, never()).sendPrekeyBundle(any(), any());
@@ -350,7 +350,7 @@ public class MeshBundleManagerTest {
 				contact(contactId, contactIdentity));
 		listener.eventOccurred(new ContactConnectedEvent(contactId));
 
-		assertEquals(UnsignedFormsMemory.Form.SIGNED,
+		assertEquals(UnsignedFormsMemory.Form.UNKNOWN,
 				linkKeys.form(contactId));
 		verify(meshManager, never()).publishBundle(any());
 		verify(messagingManager, never()).sendPrekeyBundle(any(), any());
