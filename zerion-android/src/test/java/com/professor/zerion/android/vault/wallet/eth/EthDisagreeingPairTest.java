@@ -151,6 +151,36 @@ public class EthDisagreeingPairTest {
 	}
 
 	@Test
+	public void threeRefusedNonceReadingsRestTheLowerRankedMember()
+			throws Exception {
+		EthNetFake.Node a = new EthNetFake.Node();
+		EthNetFake.Node b = new EthNetFake.Node();
+		EthNetFake.Node c = new EthNetFake.Node();
+		EthNetFake net = new EthNetFake().on(first.url, a).on(second.url, b)
+				.on(third.url, c);
+		EthNetworkSource source = new EthNetworkSource(WALLET, () -> cfg,
+				() -> health, net,
+				(url, body, tag, max) -> new EthRpc.Posted(false, null),
+				EthFeeGuard.inMemory());
+		source.noncesDiffered();
+		assertEquals(0, health.failureCount());
+		b.pending = 6;
+		for (int round = 0; round < 3; round++) {
+			EthChainSource.Nonces n = source.nonces(ME, 0);
+			assertEquals(BigInteger.valueOf(6), n.pending);
+			assertEquals(BigInteger.valueOf(4), n.pendingLow);
+			assertFalse(health.resting(second));
+			source.noncesDiffered();
+			later();
+		}
+		assertTrue(health.resting(second));
+		assertFalse(health.resting(first));
+		EthChainSource.Nonces agreed = source.nonces(ME, 0);
+		assertEquals(agreed.pending, agreed.pendingLow);
+		assertEquals(BigInteger.valueOf(4), agreed.pending);
+	}
+
+	@Test
 	public void aReadThatDisagreesIsRefusedAndOnlyTheThirdChangesThePair()
 			throws Exception {
 		EthNetFake.Node a = new EthNetFake.Node();

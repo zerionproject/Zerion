@@ -265,13 +265,17 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
 4. **A nonce is never reused by accident.** A new plan starts at or above the
    local floor (one above every nonce the journal has not marked `NOT_SENT`)
    and is refused if any other record holds one of its nonces. With no unmined
-   record it starts at the lower of the two sources' pending readings, so one
-   source cannot push it above a gap; with an unmined record it starts at or
-   above the higher one. The only plan below the local floor is one that fills
-   a gap under an unmined record: both sources must agree that the mined count
-   is below that record's nonce, the nonce taken must carry no record other
-   than `NOT_SENT`, and the record above must still be unmined when the plan
-   is sent. Only a speed-up or cancel reuses a nonce,
+   record the two sources must agree exactly on the mined count and on the
+   pending count; the plan starts at that pending count, and when the readings
+   differ the review is refused and nothing is signed, so one source can
+   neither push the nonce above a gap nor pull it onto a nonce that is used.
+   With an unmined record the plan starts at or above the higher pending
+   reading. The only plan below the local floor is one that fills a gap under
+   an unmined record: both sources must agree exactly on the mined and the
+   pending count, the two counts must be equal and below that record's nonce,
+   the nonce taken must carry no record other than `NOT_SENT`, and the record
+   above must still be unmined when the plan is sent. Only a speed-up or
+   cancel reuses a nonce,
    only for an unmined record with no mined sibling, and only with both fees
    raised by at least 12.5 percent.
 

@@ -90,6 +90,8 @@ public final class EthNetworkSource implements EthChainSource {
 	@Nullable
 	private EthEndpointConfig.Health lookedFor;
 	private long lookedAt;
+	@Nullable
+	private volatile Ready noncesFrom;
 
 	public EthNetworkSource(String walletId,
 			Supplier<EthEndpointConfig> config,
@@ -278,8 +280,11 @@ public final class EthNetworkSource implements EthChainSource {
 	public Nonces nonces(EthAddress owner, int unconsumedOwn)
 			throws EthSourceException {
 		if (unconsumedOwn < 0) throw fail(EthSourceException.Reason.MALFORMED);
-		EthNonce.Reading reading = failover(SMALL_BUDGET_MS,
-				(r, c) -> pick(c.nonces(owner, unconsumedOwn)));
+		EthNonce.Reading reading = failover(SMALL_BUDGET_MS, (r, c) -> {
+			EthNonce.Reading read = pick(c.nonces(owner, unconsumedOwn));
+			if (read != null) noncesFrom = r;
+			return read;
+		});
 		try {
 			return new Nonces(reading.highestPending(),
 					reading.lowestPending(), reading.lowestLatest(),
@@ -287,6 +292,12 @@ public final class EthNetworkSource implements EthChainSource {
 		} catch (IllegalArgumentException e) {
 			throw fail(EthSourceException.Reason.MALFORMED);
 		}
+	}
+
+	@Override
+	public void noncesDiffered() {
+		Ready r = noncesFrom;
+		if (r != null) disagreed(r);
 	}
 
 	@Override

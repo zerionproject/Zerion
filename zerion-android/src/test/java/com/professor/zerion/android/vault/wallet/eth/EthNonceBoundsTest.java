@@ -37,31 +37,135 @@ public class EthNonceBoundsTest {
 		return f;
 	}
 
+	private static void refused(EthFixture f) {
+		int sent = f.source.broadcasts.size();
+		int counted = f.source.noncesDiffered;
+		try {
+			f.prepareEth();
+			fail("readings that differ must end in a refusal");
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.SOURCES_DISAGREE,
+					e.reason());
+		}
+		assertEquals(sent, f.source.broadcasts.size());
+		assertEquals("the refusal is counted once for the pair", counted + 1,
+				f.source.noncesDiffered);
+	}
+
 	@Test
-	public void oneSourceAloneCannotRaiseTheNextNonce() throws Exception {
+	public void aRaisedPendingReadingFromOneSourceEndsInARefusal() {
 		EthFixture f = new EthFixture();
 		f.source.nonces = reading(7, 5, 5, 5);
+		refused(f);
+		assertTrue(f.journal().records().isEmpty());
+	}
+
+	@Test
+	public void aPendingPaymentOnlyOneSourceShowsIsNeverReplaced() {
+		EthFixture f = new EthFixture();
+		f.source.nonces = reading(6, 5, 5, 5);
+		refused(f);
+		assertTrue(f.journal().records().isEmpty());
+	}
+
+	@Test
+	public void aSourceBelowTheTruthCannotPullTheNonceDown() {
+		EthFixture f = new EthFixture();
+		f.source.nonces = reading(5, 3, 3, 5);
+		refused(f);
+		assertTrue(f.journal().records().isEmpty());
+	}
+
+	@Test
+	public void differentMinedCountsAreRefusedEvenWithEqualPendingCounts() {
+		EthFixture f = new EthFixture();
+		f.source.nonces = reading(6, 6, 5, 6);
+		refused(f);
+	}
+
+	@Test
+	public void aRefusalReachesTheSourceWhenReadsAreAskedTogether() {
+		EthFixture f = new EthFixture();
+		EthWallet together = new EthWallet(f.walletId, EthFixture.OWN,
+				f.source, f.journals, null, BigInteger.valueOf(500),
+				f.wall::get, () -> true, EthTogether.threads());
+		f.source.nonces = reading(7, 5, 5, 5);
+		try {
+			together.prepare(f.eth(EthFixture.ETH.divide(BigInteger.TEN)),
+					null, "USD");
+			fail("readings that differ must end in a refusal");
+		} catch (EthWalletException e) {
+			assertEquals(EthWalletException.Reason.SOURCES_DISAGREE,
+					e.reason());
+		}
+		assertEquals(1, f.source.noncesDiffered);
+		new EthPinnedHead(f.source, BigInteger.ONE).noncesDiffered();
+		assertEquals(2, f.source.noncesDiffered);
+	}
+
+	@Test
+	public void twoSourcesThatAgreeWithNothingPendingGiveTheMinedCount()
+			throws Exception {
+		EthFixture f = new EthFixture();
+		f.source.nonces = reading(5, 5, 5, 5);
 		EthSendPlan plan = f.prepareEth();
 		assertEquals(n(5), plan.firstNonce());
 		assertFalse(plan.warnings().contains(
 				EthSendPlan.Warning.GOES_BEFORE_EARLIER));
 		assertFalse(plan.warnings().contains(
 				EthSendPlan.Warning.PREVIOUS_PENDING));
+		assertEquals(0, f.source.noncesDiffered);
 	}
 
 	@Test
-	public void theLowerOfTwoPendingReadingsIsUsed() throws Exception {
-		EthFixture f = new EthFixture();
-		f.source.nonces = reading(7, 6, 5, 5);
-		assertEquals(n(6), f.prepareEth().firstNonce());
-	}
-
-	@Test
-	public void theNextNonceIsNeverBelowTheMinedCountBothAgreeOn()
+	public void twoSourcesThatAgreeOnAPaymentMadeElsewhereGoBehindIt()
 			throws Exception {
 		EthFixture f = new EthFixture();
-		f.source.nonces = reading(5, 3, 5, 6);
+		f.source.nonces = reading(6, 6, 5, 5);
+		assertEquals(n(6), f.prepareEth().firstNonce());
+		assertEquals(0, f.source.noncesDiffered);
+	}
+
+	@Test
+	public void theLocalFloorHoldsWhenBothSourcesAgreeBelowIt()
+			throws Exception {
+		EthFixture f = new EthFixture();
+		f.source.nonces = reading(4, 4, 4, 4);
+		assertEquals(EthJournal.State.SENT,
+				send(f, f.prepareEth()).states.get(0));
+		EthJournal.Record sent = f.journal().records().get(0);
+		f.journals.writeDurably(f.walletId, EthJournal.empty().put(
+				sent.dropped(n(1), f.wall.get())));
+		assertFalse(f.journal().hasUnmined());
+		f.source.nonces = reading(3, 3, 3, 3);
 		assertEquals(n(5), f.prepareEth().firstNonce());
+	}
+
+	@Test
+	public void anOwnSendQueuedBehindAPaymentMadeElsewhereOpensNoGap()
+			throws Exception {
+		EthFixture f = new EthFixture();
+		f.source.nonces = reading(1, 1, 0, 0);
+		EthSendPlan queued = f.prepareEth();
+		assertEquals(n(1), queued.firstNonce());
+		assertEquals(EthJournal.State.SENT, send(f, queued).states.get(0));
+		long[][] readings = {{2, 0, 0, 0}, {1, 0, 0, 0}, {1, 1, 0, 0},
+				{2, 2, 0, 0}};
+		for (long[] r : readings) {
+			f.source.nonces = reading(r[0], r[1], r[2], r[3]);
+			EthSendPlan next = f.prepareEth();
+			assertEquals("nonce 0 may be held by the payment made elsewhere",
+					n(2), next.firstNonce());
+			assertFalse(next.warnings().contains(
+					EthSendPlan.Warning.GOES_BEFORE_EARLIER));
+			assertTrue(next.warnings().contains(
+					EthSendPlan.Warning.PREVIOUS_PENDING));
+		}
+		f.source.nonces = reading(0, 0, 0, 0);
+		EthSendPlan gap = f.prepareEth();
+		assertEquals(n(0), gap.firstNonce());
+		assertTrue(gap.warnings().contains(
+				EthSendPlan.Warning.GOES_BEFORE_EARLIER));
 	}
 
 	@Test

@@ -58,6 +58,11 @@ final class EthPinnedHead implements EthChainSource {
 	}
 
 	@Override
+	public void noncesDiffered() {
+		source.noncesDiffered();
+	}
+
+	@Override
 	public Fees fees() throws EthSourceException {
 		return source.fees();
 	}
