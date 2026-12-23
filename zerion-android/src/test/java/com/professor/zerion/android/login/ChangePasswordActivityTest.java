@@ -120,6 +120,33 @@ public class ChangePasswordActivityTest {
 	}
 
 	@Test
+	public void usedUpChecksAreShownAsSuchAndNotAsAWrongPassword() {
+		when(viewModel.estimatePasswordStrength(any(char[].class)))
+				.thenReturn(STRONG);
+		when(viewModel.acceptable(any(char[].class))).thenReturn(true);
+		when(viewModel.takeChecksUsedUp()).thenReturn(true);
+		MutableLiveEvent<DecryptionResult> result = new MutableLiveEvent<>();
+		when(viewModel.changePassword(any(char[].class), any(char[].class)))
+				.thenReturn(result);
+		currentPassword.setText("old.password");
+		newPassword.setText("really.safe.password");
+		newPasswordConfirmation.setText("really.safe.password");
+		changePasswordButton.performClick();
+
+		result.postEvent(DecryptionResult.KEY_REPLACEMENT_FAILED);
+		shadowOf(getMainLooper()).idle();
+
+		assertFalse(changePasswordActivity.isFinishing());
+		TextInputLayout newWrapper = changePasswordActivity
+				.findViewById(R.id.new_password_entry_wrapper);
+		TextInputLayout currentWrapper = changePasswordActivity
+				.findViewById(R.id.current_password_entry_wrapper);
+		assertEquals("The password was checked too often. Try again later.",
+				String.valueOf(newWrapper.getError()));
+		assertTrue(currentWrapper.getError() == null);
+	}
+
+	@Test
 	public void testStrengthMeterUI() {
 		Assert.assertNotNull(changePasswordActivity);
 		when(viewModel.estimatePasswordStrength(any(char[].class)))

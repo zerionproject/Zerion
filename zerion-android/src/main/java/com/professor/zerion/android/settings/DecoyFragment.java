@@ -46,6 +46,7 @@ public class DecoyFragment extends Fragment {
 
 	private boolean unlocked;
 	private int previousInputMode;
+	private final StoredToggle toggles = new StoredToggle();
 
 	private MaterialSwitch decoySwitch;
 	private TextInputEditText codeInput;
@@ -91,10 +92,8 @@ public class DecoyFragment extends Fragment {
 		com.professor.zerion.android.vault.ui.IncognitoInputHelper
 				.install(view);
 
-		decoySwitch.setChecked(DecoyConfig.isEnabled(requireContext()));
-		decoySwitch.setOnCheckedChangeListener((button, on) -> {
-			if (button.isPressed()) onDecoyToggled(on);
-		});
+		toggles.show(decoySwitch, DecoyConfig.isEnabled(requireContext()));
+		toggles.bind(decoySwitch, (button, on) -> onDecoyToggled(on));
 		saveButton.setOnClickListener(v -> saveCode());
 		showCodeState();
 		showUnlocked();
@@ -194,11 +193,11 @@ public class DecoyFragment extends Fragment {
 
 	private void onDecoyToggled(boolean on) {
 		if (!unlocked) {
-			decoySwitch.setChecked(!on);
+			toggles.show(decoySwitch, !on);
 			return;
 		}
 		if (on && !DecoyConfig.hasUnlockCode(requireContext())) {
-			decoySwitch.setChecked(false);
+			toggles.show(decoySwitch, false);
 			Toast.makeText(requireContext(),
 					R.string.decoy_set_code_required,
 					Toast.LENGTH_LONG).show();
@@ -235,7 +234,7 @@ public class DecoyFragment extends Fragment {
 		clear(codeInput);
 		clear(confirmInput);
 		saveButton.setEnabled(false);
-		passwordExecutor().execute(() -> {
+		if (!Handoff.accepted(passwordExecutor(), () -> {
 			try {
 				DecoyConfig.setUnlockCode(appContext, a);
 				mainHandler.post(() -> {
@@ -249,7 +248,13 @@ public class DecoyFragment extends Fragment {
 			} finally {
 				Arrays.fill(a, '\0');
 			}
-		});
+		})) {
+			Arrays.fill(a, '\0');
+			saveButton.setEnabled(unlocked);
+			Toast.makeText(requireContext(),
+					R.string.security_settings_not_saved,
+					Toast.LENGTH_SHORT).show();
+		}
 	}
 
 	private static void clear(@Nullable TextInputEditText input) {

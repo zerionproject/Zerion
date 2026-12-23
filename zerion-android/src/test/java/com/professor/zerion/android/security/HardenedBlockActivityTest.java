@@ -162,6 +162,8 @@ public class HardenedBlockActivityTest {
 
 	private static final long TIMEOUT_MS = 10_000;
 
+	private int processEnds;
+
 	private static void idle() {
 		shadowOf(Looper.getMainLooper()).idle();
 	}
@@ -196,10 +198,13 @@ public class HardenedBlockActivityTest {
 				.commit();
 		a.uiPrefs = prefs;
 		a.accountManager = am;
+		a.endProcess = () -> processEnds++;
 		ShadowToast.reset();
+		ShadowDialog.reset();
 
 		a.findViewById(R.id.hardenedBlockDisableButton).performClick();
-		idle();
+		com.professor.zerion.android.settings.PromptWait.until(
+				() -> ShadowDialog.getLatestDialog() != null);
 		android.app.Dialog dialog = ShadowDialog.getLatestDialog();
 		assertNotNull(dialog);
 		EditText field = findEditText(dialog.getWindow().getDecorView());
@@ -241,6 +246,90 @@ public class HardenedBlockActivityTest {
 				disableWith(am, "the account password"));
 		assertEquals("the account password", given.get());
 		verify(am, never()).signIn(any());
+		assertEquals("a signed in process goes on", 0, processEnds);
+	}
+
+	@Test
+	public void aCheckTheKeystoreCannotDoIsNotCalledAWrongPassword()
+			throws Exception {
+		AccountManager am = signedIn();
+		doAnswer(inv -> {
+			throw new DecryptionException(
+					DecryptionResult.KEY_STRENGTHENER_ERROR);
+		}).when(am).verifyPassword(any());
+		assertEquals("stays on, setting on",
+				disableWith(am, "the account password"));
+		assertEquals(RuntimeEnvironment.getApplication().getString(
+				R.string.set11_password_check_failed),
+				ShadowToast.getTextOfLatestToast());
+	}
+
+	@Test
+	public void aCheckThatRunsOutOfMemoryStillAnswers() throws Exception {
+		AccountManager am = signedIn();
+		doAnswer(inv -> {
+			throw new OutOfMemoryError("injected");
+		}).when(am).verifyPassword(any());
+		assertEquals("stays on, setting on",
+				disableWith(am, "the account password"));
+		assertEquals(RuntimeEnvironment.getApplication().getString(
+				R.string.set11_password_check_failed),
+				ShadowToast.getTextOfLatestToast());
+	}
+
+	@Test
+	public void aFailingAttemptCounterStillAnswers() throws Exception {
+		AccountManager am = signedIn();
+		when(am.signInLockoutRemainingMs())
+				.thenThrow(new IllegalStateException("injected"));
+		assertEquals("stays on, setting on",
+				disableWith(am, "the account password"));
+		assertEquals(RuntimeEnvironment.getApplication().getString(
+				R.string.set11_password_check_failed),
+				ShadowToast.getTextOfLatestToast());
+		verify(am, never()).verifyPassword(any());
+	}
+
+	@Test
+	public void aSecondTapWhileTheCheckRunsStartsNothing() throws Exception {
+		AccountManager am = signedIn();
+		java.util.concurrent.CountDownLatch release =
+				new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.atomic.AtomicInteger checks =
+				new java.util.concurrent.atomic.AtomicInteger();
+		doAnswer(inv -> {
+			checks.incrementAndGet();
+			release.await();
+			return null;
+		}).when(am).verifyPassword(any());
+		Intent i = new Intent(RuntimeEnvironment.getApplication(),
+				HardenedBlockActivity.class);
+		ActivityController<HardenedBlockActivity> c =
+				Robolectric.buildActivity(HardenedBlockActivity.class, i);
+		c.create().start().resume();
+		HardenedBlockActivity a = c.get();
+		a.accountManager = am;
+		a.uiPrefs = RuntimeEnvironment.getApplication().getSharedPreferences(
+				"hardened-block-test", Context.MODE_PRIVATE);
+		ShadowDialog.reset();
+		a.findViewById(R.id.hardenedBlockDisableButton).performClick();
+		idle();
+		android.app.Dialog first = ShadowDialog.getLatestDialog();
+		assertNotNull(first);
+		findEditText(first.getWindow().getDecorView()).setText("typed");
+		first.findViewById(R.id.hmHardenedSheetConfirm).performClick();
+		assertTrue(com.professor.zerion.android.settings.PromptWait.until(
+				() -> checks.get() == 1));
+
+		a.findViewById(R.id.hardenedBlockDisableButton).performClick();
+		idle();
+		assertTrue("no second sheet while the first check runs",
+				first == ShadowDialog.getLatestDialog());
+		release.countDown();
+		assertTrue(com.professor.zerion.android.settings.PromptWait.until(
+				a::isFinishing));
+		assertEquals(1, checks.get());
+		c.pause().stop().destroy();
 	}
 
 	@Test
@@ -267,5 +356,23 @@ public class HardenedBlockActivityTest {
 				disableWith(am, "the account password"));
 		verify(am).signIn(any());
 		verify(am, never()).verifyPassword(any());
+		assertEquals("the process that holds the key from this check ends",
+				1, processEnds);
+	}
+
+	@Test
+	public void whetherAnAccountExistsIsAskedOffTheUiThread() throws Exception {
+		AccountManager am = mock(AccountManager.class);
+		java.util.concurrent.atomic.AtomicReference<Thread> askedOn =
+				new java.util.concurrent.atomic.AtomicReference<>();
+		when(am.accountExists()).thenAnswer(inv -> {
+			askedOn.set(Thread.currentThread());
+			return true;
+		});
+		when(am.hasDatabaseKey()).thenReturn(false);
+		assertEquals("turned off, setting off",
+				disableWith(am, "the account password"));
+		assertNotNull(askedOn.get());
+		assertTrue(askedOn.get() != Thread.currentThread());
 	}
 }

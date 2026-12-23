@@ -435,8 +435,10 @@ public class HighSecurityFragment extends Fragment {
 			toggles.show(toggle, s != null && s.on());
 			return;
 		}
-		if (on) confirmTurnOn(false);
-		else askRestore();
+		withAccountPassword(() -> {
+			if (on) confirmTurnOn(false);
+			else askRestore();
+		}, this::showSwitchAsStored);
 	}
 
 	private void showSwitchAsStored() {
@@ -609,9 +611,11 @@ public class HighSecurityFragment extends Fragment {
 
 	private void withAccountPassword(Runnable granted, Runnable refused) {
 		AccountManager account = accountManager;
-		if (!isAdded() || account == null) return;
 		Executor e = io;
-		if (e == null) return;
+		if (!isAdded() || account == null || e == null) {
+			refused.run();
+			return;
+		}
 		AccountPasswordGate.prompt(requireContext(), account, e, main, R.string.settings_password_required_title,
 				R.string.settings_password_required_message,
 				() -> {
@@ -664,6 +668,10 @@ public class HighSecurityFragment extends Fragment {
 			toggles.show(toggle, !on);
 			return;
 		}
+		withAccountPassword(() -> changeEraseUsb(on), this::showEraseOptions);
+	}
+
+	private void changeEraseUsb(boolean on) {
 		if (!on) {
 			saveEraseUsb(false);
 			return;

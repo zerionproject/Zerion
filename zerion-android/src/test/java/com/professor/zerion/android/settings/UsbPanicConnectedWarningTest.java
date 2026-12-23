@@ -65,6 +65,36 @@ public class UsbPanicConnectedWarningTest {
 		assertFalse(confirmMessage(fragment).contains(warning));
 	}
 
+	@Test
+	public void theScopeChoiceRepeatsThatAComputerIsConnectedNow() {
+		assertEquals("A computer is connected by USB right now. USB panic "
+						+ "will act as soon as you turn it on.",
+				scopeSubtitle(host(true)));
+	}
+
+	@Test
+	public void theScopeChoiceSaysNothingExtraWithoutAConnection() {
+		assertEquals("", scopeSubtitle(host(false)));
+	}
+
+	private static String scopeSubtitle(SecurityFragment fragment) {
+		confirmMessage(fragment);
+		AlertDialog confirm = (AlertDialog) ShadowDialog.getLatestDialog();
+		confirm.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+				.performClick();
+		idle();
+		Dialog scope = ShadowDialog.getLatestDialog();
+		assertTrue(scope != confirm);
+		assertTrue(scope.isShowing());
+		assertFalse("nothing is stored before a scope is chosen",
+				fragment.uiPrefs.getBoolean(
+						HardenedModeEvaluator.PREF_HARDENED_USB_PANIC, false));
+		TextView subtitle = scope.findViewById(R.id.sheetSubtitle);
+		assertNotNull(subtitle);
+		return subtitle.getVisibility() == android.view.View.VISIBLE
+				? subtitle.getText().toString() : "";
+	}
+
 	private static SecurityFragment host(boolean connected) {
 		SettingsActivity activity = Robolectric
 				.buildActivity(SettingsActivity.class).setup().get();
@@ -101,6 +131,6 @@ public class UsbPanicConnectedWarningTest {
 	}
 
 	private static void idle() {
-		shadowOf(Looper.getMainLooper()).idle();
+		PromptWait.settle();
 	}
 }

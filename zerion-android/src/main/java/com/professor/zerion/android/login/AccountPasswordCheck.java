@@ -82,20 +82,26 @@ public final class AccountPasswordCheck {
 
 	public Result check(char[] typed, Attempt attempt) {
 		try {
-			Result before = beforeAttempt(typed);
-			if (before != null) return before;
-			try {
-				attempt.run(typed);
-				return new Result(Outcome.GRANTED, SUCCESS, 0);
-			} catch (DecryptionException e) {
-				return afterRefusal(typed, e.getDecryptionResult());
-			} catch (RuntimeException e) {
-				if (accountManager.isEraseRequested()) return ERASE;
-				if (duress.matches(typed)) return ERASE;
-				return new Result(Outcome.FAILED, null, 0);
-			}
+			return checked(typed, attempt);
+		} catch (RuntimeException | Error e) {
+			return new Result(Outcome.FAILED, null, 0);
 		} finally {
 			Arrays.fill(typed, '\0');
+		}
+	}
+
+	private Result checked(char[] typed, Attempt attempt) {
+		Result before = beforeAttempt(typed);
+		if (before != null) return before;
+		try {
+			attempt.run(typed);
+			return new Result(Outcome.GRANTED, SUCCESS, 0);
+		} catch (DecryptionException e) {
+			return afterRefusal(typed, e.getDecryptionResult());
+		} catch (RuntimeException | Error e) {
+			if (accountManager.isEraseRequested()) return ERASE;
+			if (duress.matches(typed)) return ERASE;
+			return new Result(Outcome.FAILED, null, 0);
 		}
 	}
 

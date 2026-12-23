@@ -207,6 +207,60 @@ public class DecoyPageTest {
 		assertTrue(DecoyConfig.isEnabled(app));
 	}
 
+	@Test
+	public void aClickWithoutATouchOnTheSwitchIsStoredToo() {
+		DecoyConfig.setUnlockCode(app, "1234".toCharArray());
+		DecoyConfig.setEnabled(app, false);
+		DecoyFragment page = show(activity(), DecoyFragment.unlocked());
+		CompoundButton toggle = page.requireView()
+				.findViewById(R.id.decoy_switch);
+		assertFalse(toggle.isChecked());
+		assertFalse(toggle.isSaveEnabled());
+
+		assertTrue(toggle.performAccessibilityAction(
+				android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK,
+				null));
+		idle();
+		assertTrue(toggle.isChecked());
+		assertTrue("what the switch shows is what is stored",
+				DecoyConfig.isEnabled(app));
+
+		assertTrue(toggle.performAccessibilityAction(
+				android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK,
+				null));
+		idle();
+		assertFalse(toggle.isChecked());
+		assertFalse(DecoyConfig.isEnabled(app));
+	}
+
+	@Test
+	public void aSequenceThatCannotBeHandedOverIsNotLeftSilent() {
+		DecoyFragment page = DecoyFragment.unlocked();
+		java.util.concurrent.ThreadPoolExecutor stopped =
+				new java.util.concurrent.ThreadPoolExecutor(0, 1, 1,
+						java.util.concurrent.TimeUnit.SECONDS,
+						new java.util.concurrent.SynchronousQueue<>(),
+						new java.util.concurrent.ThreadPoolExecutor
+								.DiscardPolicy());
+		stopped.shutdown();
+		page.io = stopped;
+		show(activity(), page);
+		TextView code = page.requireView()
+				.findViewById(R.id.st_decoy_code_input);
+		TextView confirm = page.requireView()
+				.findViewById(R.id.st_decoy_confirm_input);
+		View save = page.requireView().findViewById(R.id.st_decoy_save);
+		code.setText("9753");
+		confirm.setText("9753");
+		ShadowToast.reset();
+		save.performClick();
+		idle();
+		assertEquals(app.getString(R.string.security_settings_not_saved),
+				ShadowToast.getTextOfLatestToast());
+		assertTrue(save.isEnabled());
+		assertFalse(DecoyConfig.verify(app, "9753".toCharArray()));
+	}
+
 	private static AccountManager existingAccount() {
 		AccountManager account = mock(AccountManager.class);
 		when(account.accountExists()).thenReturn(true);
@@ -227,6 +281,6 @@ public class DecoyPageTest {
 	}
 
 	private static void idle() {
-		shadowOf(Looper.getMainLooper()).idle();
+		PromptWait.settle();
 	}
 }

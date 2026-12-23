@@ -110,7 +110,7 @@ class SettingsViewModel extends DbViewModel implements EventListener {
 		this.ioExecutor = ioExecutor;
 		this.featureFlags = featureFlags;
 		settingsStore = new SettingsStore(getApplication(), settingsManager,
-				dbExecutor, SETTINGS_NAMESPACE);
+				dbExecutor, SETTINGS_NAMESPACE, this::showStoredSettings);
 		connectionsManager =
 				new ConnectionsManager(getApplication(), settingsManager,
 						dbExecutor);
@@ -170,6 +170,22 @@ class SettingsViewModel extends DbViewModel implements EventListener {
 				connectionsManager.updateTorSettings(s.getSettings());
 			}
 		}
+	}
+
+	private void showStoredSettings() {
+		Settings stored = settings;
+		if (stored != null) {
+			updateSettings(stored);
+			return;
+		}
+		Boolean lock = screenLockEnabled.getValue();
+		if (lock != null) screenLockEnabled.postValue(lock);
+		String timeout = screenLockTimeout.getValue();
+		if (timeout != null) screenLockTimeout.postValue(timeout);
+		Boolean signOut = screenLockSignOut.getValue();
+		if (signOut != null) screenLockSignOut.postValue(signOut);
+		Boolean exit = exitOnLockScreen.getValue();
+		if (exit != null) exitOnLockScreen.postValue(exit);
 	}
 
 	@AnyThread

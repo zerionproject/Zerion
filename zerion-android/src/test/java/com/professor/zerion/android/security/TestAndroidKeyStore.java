@@ -62,6 +62,10 @@ public final class TestAndroidKeyStore {
 		markJceVerified(provider);
 	}
 
+	public static void trust(Provider provider) {
+		markJceVerified(provider);
+	}
+
 	@SuppressWarnings("unchecked")
 	private static void markJceVerified(Provider provider) {
 		try {

@@ -68,6 +68,8 @@ public class ChangePasswordViewModel extends ViewModel {
 
 	private volatile boolean newPasswordRefused = false;
 
+	private volatile boolean checksUsedUp = false;
+
 	private final MutableLiveEvent<Boolean> eraseRequested =
 			new MutableLiveEvent<>();
 
@@ -81,6 +83,12 @@ public class ChangePasswordViewModel extends ViewModel {
 		return refused;
 	}
 
+	boolean takeChecksUsedUp() {
+		boolean usedUp = checksUsedUp;
+		checksUsedUp = false;
+		return usedUp;
+	}
+
 	LiveEvent<DecryptionResult> getLatestResult() {
 		return latestResult;
 	}
@@ -90,11 +98,14 @@ public class ChangePasswordViewModel extends ViewModel {
 		ioExecutor.execute(() -> {
 			DecryptionResult outcome;
 			newPasswordRefused = false;
-			AccountPasswordCheck.DuressCheck d = duressCheck;
-			AccountPasswordCheck check = new AccountPasswordCheck(
-					accountManager, d != null ? d
-					: AccountPasswordCheck.duressPasswordOf(app));
+			checksUsedUp = false;
+			boolean changing = false;
 			try {
+				AccountPasswordCheck.DuressCheck d = duressCheck;
+				AccountPasswordCheck.DuressCheck duress = d != null ? d
+						: AccountPasswordCheck.duressPasswordOf(app);
+				AccountPasswordCheck check =
+						new AccountPasswordCheck(accountManager, duress);
 				AccountPasswordCheck.Result before =
 						check.beforeAttempt(oldPassword);
 				if (before != null) {
@@ -106,29 +117,42 @@ public class ChangePasswordViewModel extends ViewModel {
 					latestResult.postEvent(DecryptionResult.INVALID_PASSWORD);
 					return;
 				}
+				boolean newIsWipePassword = duress.matches(newPassword);
 				char[] oldCopy = oldPassword.clone();
 				try {
-					accountManager.changePassword(oldCopy, newPassword);
+					if (newIsWipePassword) {
+						accountManager.verifyPassword(oldCopy);
+						newPasswordRefused = true;
+						outcome = KEY_REPLACEMENT_FAILED;
+					} else {
+						changing = true;
+						accountManager.changePassword(oldCopy, newPassword);
+						outcome = SUCCESS;
+					}
+				} catch (DecryptionException e) {
+					AccountPasswordCheck.Result r = check.afterRefusal(
+							oldPassword, e.getDecryptionResult());
+					if (r.outcome == AccountPasswordCheck.Outcome.ERASE) {
+						eraseRequested.postEvent(true);
+						return;
+					}
+					outcome = e.getDecryptionResult();
 				} finally {
 					java.util.Arrays.fill(oldCopy, '\0');
 				}
-				outcome = SUCCESS;
-			} catch (DecryptionException e) {
-				AccountPasswordCheck.Result r =
-						check.afterRefusal(oldPassword, e.getDecryptionResult());
-				if (r.outcome == AccountPasswordCheck.Outcome.ERASE) {
-					eraseRequested.postEvent(true);
-					return;
-				}
-				outcome = e.getDecryptionResult();
 			} catch (org.zerionproject.core.account
 					.PasswordUnavailableException e) {
 				newPasswordRefused = true;
 				outcome = KEY_REPLACEMENT_FAILED;
+			} catch (org.zerionproject.core.account
+					.PasswordChecksUsedUpException e) {
+				checksUsedUp = true;
+				outcome = KEY_REPLACEMENT_FAILED;
 			} catch (IllegalArgumentException e) {
 				outcome = KEY_REPLACEMENT_FAILED;
 			} catch (RuntimeException | Error e) {
-				outcome = KEY_REPLACEMENT_UNCERTAIN;
+				outcome = changing ? KEY_REPLACEMENT_UNCERTAIN
+						: DecryptionResult.KEY_STRENGTHENER_ERROR;
 			} finally {
 				java.util.Arrays.fill(oldPassword, '\0');
 				java.util.Arrays.fill(newPassword, '\0');

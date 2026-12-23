@@ -548,8 +548,8 @@ class CryptoComponentImpl implements CryptoComponent {
 		SecretKey kdfKey;
 		try {
 			kdfKey = kdf.deriveKey(password, salt, (int) cost);
-		} catch (RuntimeException e) {
-			throw new DecryptionException(INVALID_CIPHERTEXT);
+		} catch (RuntimeException | Error e) {
+			throw new DecryptionException(KEY_STRENGTHENER_ERROR);
 		}
 		SecretKey key = kdfKey;
 		if (formatVersion == PBKDF_FORMAT_SCRYPT_STRENGTHENED ||

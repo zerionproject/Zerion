@@ -50,6 +50,6 @@ public class PanicButtonRowTest {
 	}
 
 	private static void idle() {
-		shadowOf(Looper.getMainLooper()).idle();
+		PromptWait.settle();
 	}
 }

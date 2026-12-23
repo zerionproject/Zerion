@@ -461,6 +461,112 @@ public class HighSecurityPageTest {
 						.getText().toString());
 	}
 
+	private static AccountManager signedInAccount() {
+		AccountManager account = mock(AccountManager.class);
+		org.mockito.Mockito.when(account.hasDatabaseKey()).thenReturn(true);
+		org.mockito.Mockito.when(account.accountExists()).thenReturn(true);
+		return account;
+	}
+
+	private static String titleOf(AlertDialog dialog) {
+		TextView title = dialog.getWindow().getDecorView()
+				.findViewById(androidx.appcompat.R.id.alertTitle);
+		assertNotNull(title);
+		return title.getText().toString();
+	}
+
+	private static void answerPassword(AlertDialog prompt) {
+		android.widget.EditText field = firstField(
+				prompt.getWindow().getDecorView());
+		assertNotNull(field);
+		field.setText("the account password");
+		prompt.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+		idle();
+	}
+
+	private static android.widget.EditText firstField(View v) {
+		if (v instanceof android.widget.EditText) {
+			return (android.widget.EditText) v;
+		}
+		if (v instanceof android.view.ViewGroup) {
+			android.view.ViewGroup g = (android.view.ViewGroup) v;
+			for (int i = 0; i < g.getChildCount(); i++) {
+				android.widget.EditText e = firstField(g.getChildAt(i));
+				if (e != null) return e;
+			}
+		}
+		return null;
+	}
+
+	@Test
+	public void turningOnAsksForTheAccountPasswordFirst() throws Exception {
+		HighSecurityFragment page = host();
+		page.accountManager = signedInAccount();
+		CompoundButton toggle = view(page, R.id.hs_switch);
+		ShadowDialog.reset();
+		press(toggle);
+		AlertDialog prompt = latestDialog();
+		assertEquals(page.getString(
+				R.string.settings_password_required_title), titleOf(prompt));
+		prompt.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+		idle();
+		assertFalse(toggle.isChecked());
+		assertFalse(stores().read().on());
+
+		press(toggle);
+		answerPassword(latestDialog());
+		AlertDialog confirm = latestDialog();
+		assertEquals(page.getString(R.string.hs_confirm_on_title),
+				titleOf(confirm));
+		assertFalse(stores().read().on());
+	}
+
+	@Test
+	public void turningOffAsksForTheAccountPasswordFirst() throws Exception {
+		stores().turnOn(java.util.Collections.emptySet());
+		HighSecurityFragment page = host();
+		page.accountManager = signedInAccount();
+		CompoundButton toggle = view(page, R.id.hs_switch);
+		assertTrue(toggle.isChecked());
+		ShadowDialog.reset();
+		press(toggle);
+		AlertDialog prompt = latestDialog();
+		assertEquals(page.getString(
+				R.string.settings_password_required_title), titleOf(prompt));
+		prompt.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+		idle();
+		assertTrue(toggle.isChecked());
+		assertTrue(stores().read().on());
+
+		press(toggle);
+		answerPassword(latestDialog());
+		AlertDialog ask = latestDialog();
+		assertEquals(page.getString(R.string.hs_off_title), titleOf(ask));
+		assertTrue(stores().read().on());
+	}
+
+	@Test
+	public void theEraseOnUsbSwitchAsksForTheAccountPasswordFirst() {
+		HighSecurityFragment page = host();
+		page.accountManager = signedInAccount();
+		CompoundButton toggle = view(page, R.id.hs_erase_usb_switch);
+		ShadowDialog.reset();
+		press(toggle);
+		AlertDialog prompt = latestDialog();
+		assertEquals(page.getString(
+				R.string.settings_password_required_title), titleOf(prompt));
+		prompt.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+		idle();
+		assertFalse(toggle.isChecked());
+		assertFalse(UsbPanicSwitch.isOn(device));
+
+		press(toggle);
+		answerPassword(latestDialog());
+		assertEquals(page.getString(R.string.hs_erase_usb_confirm_title),
+				titleOf(latestDialog()));
+		assertFalse(UsbPanicSwitch.isOn(device));
+	}
+
 	private HighSecurityFragment host() {
 		SettingsActivity activity = Robolectric
 				.buildActivity(SettingsActivity.class).setup().get();
@@ -540,6 +646,6 @@ public class HighSecurityPageTest {
 	}
 
 	private static void idle() {
-		shadowOf(Looper.getMainLooper()).idle();
+		PromptWait.settle();
 	}
 }

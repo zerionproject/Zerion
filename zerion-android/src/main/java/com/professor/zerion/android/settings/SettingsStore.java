@@ -24,16 +24,27 @@ class SettingsStore extends PreferenceDataStore {
 	private final SettingsManager settingsManager;
 	private final Executor dbExecutor;
 	private final String namespace;
+	private final Runnable showStored;
 	private final Handler main = new Handler(Looper.getMainLooper());
 
 	SettingsStore(Application app,
 			SettingsManager settingsManager,
 			Executor dbExecutor,
 			String namespace) {
+		this(app, settingsManager, dbExecutor, namespace, () -> {
+		});
+	}
+
+	SettingsStore(Application app,
+			SettingsManager settingsManager,
+			Executor dbExecutor,
+			String namespace,
+			Runnable showStored) {
 		this.app = app;
 		this.settingsManager = settingsManager;
 		this.dbExecutor = dbExecutor;
 		this.namespace = namespace;
+		this.showStored = showStored;
 	}
 
 	@Override
@@ -58,15 +69,20 @@ class SettingsStore extends PreferenceDataStore {
 	}
 
 	private void storeSettings(Settings s) {
-		dbExecutor.execute(() -> {
+		boolean accepted = Handoff.accepted(dbExecutor, () -> {
 			try {
 				settingsManager.mergeSettings(s, namespace);
-			} catch (DbException e) {
-				main.post(() -> Toast.makeText(app,
-						R.string.settings_save_failed,
-						Toast.LENGTH_SHORT).show());
+			} catch (DbException | RuntimeException e) {
+				main.post(this::notSaved);
 			}
 		});
+		if (!accepted) main.post(this::notSaved);
+	}
+
+	private void notSaved() {
+		Toast.makeText(app, R.string.settings_save_failed,
+				Toast.LENGTH_SHORT).show();
+		showStored.run();
 	}
 
 }

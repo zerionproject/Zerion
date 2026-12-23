@@ -295,9 +295,19 @@ class AccountManagerImpl implements AccountManager, Service {
 	private boolean encryptAndStoreDatabaseKey(SecretKey key, char[] password) {
 		byte[] plaintext = key.getBytes();
 		startStrengthenerGeneration();
-		byte[] ciphertext = crypto.encryptWithPassword(plaintext, password,
+		byte[] ciphertext = encryptWithPassword(plaintext, password,
 				databaseConfig.getKeyStrengthener());
 		return storeEncryptedDatabaseKey(toHexString(ciphertext));
+	}
+
+	protected byte[] encryptWithPassword(byte[] plaintext, char[] password,
+			@Nullable KeyStrengthener strengthener) {
+		try {
+			return crypto.encryptWithPassword(plaintext, password,
+					strengthener);
+		} catch (Error e) {
+			throw new KeyStrengthenerException(e);
+		}
 	}
 
 	@GuardedBy("stateChangeLock")
@@ -649,7 +659,12 @@ class AccountManagerImpl implements AccountManager, Service {
 	protected byte[] decryptWithPassword(byte[] ciphertext, char[] password,
 			@Nullable KeyStrengthener strengthener)
 			throws DecryptionException {
-		return crypto.decryptWithPassword(ciphertext, password, strengthener);
+		try {
+			return crypto.decryptWithPassword(ciphertext, password,
+					strengthener);
+		} catch (RuntimeException | Error e) {
+			throw new DecryptionException(KEY_STRENGTHENER_ERROR);
+		}
 	}
 
 	private Opened decryptWithEitherForm(byte[] ciphertext,
@@ -726,7 +741,7 @@ class AccountManagerImpl implements AccountManager, Service {
 	@GuardedBy("stateChangeLock")
 	private StoredKey openVouchedBackupInsteadOf(String primary,
 			PasswordForms password, @Nullable KeyStrengthener strengthener,
-			boolean repair) {
+			boolean repair) throws DecryptionException {
 		String state = readDbKeyFromFile(dbKeyStateFile());
 		if (state == null || state.equals(keyState(primary))) return null;
 		String backup = readDbKeyFromFile(dbKeyBackupFile());
@@ -740,6 +755,7 @@ class AccountManagerImpl implements AccountManager, Service {
 			opened = decryptWithEitherForm(backupCiphertext, password,
 					strengthener);
 		} catch (DecryptionException e) {
+			if (e.getDecryptionResult() == KEY_STRENGTHENER_ERROR) throw e;
 			return null;
 		}
 		if (repair) writeQuietly(dbKeyFile(), backup);

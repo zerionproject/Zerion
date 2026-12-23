@@ -99,6 +99,6 @@ public class UsbPanicSwitchClickTest {
 	}
 
 	private static void idle() {
-		shadowOf(Looper.getMainLooper()).idle();
+		PromptWait.settle();
 	}
 }

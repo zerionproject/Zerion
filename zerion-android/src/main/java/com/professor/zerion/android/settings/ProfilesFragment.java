@@ -55,6 +55,10 @@ public class ProfilesFragment extends Fragment {
 	private final java.util.concurrent.ExecutorService io =
 			java.util.concurrent.Executors.newSingleThreadExecutor();
 
+	@Nullable
+	com.professor.zerion.android.login.AccountPasswordCheck.DuressCheck
+			duressCheck = null;
+
 	@Override
 	public void onDestroy() {
 		super.onDestroy();
@@ -294,7 +298,10 @@ public class ProfilesFragment extends Fragment {
 					new android.os.Handler(android.os.Looper.getMainLooper()),
 					R.string.settings_password_required_title,
 					R.string.profiles_add_password_gate_message,
-					() -> createProfile(name, pwToUse),
+					() -> {
+						if (isAdded()) startProfileCreation(name, pwToUse);
+						else Arrays.fill(pwToUse, '\0');
+					},
 					() -> Arrays.fill(pwToUse, '\0'));
 		} finally {
 			if (pw != null) Arrays.fill(pw, '\0');
@@ -303,48 +310,89 @@ public class ProfilesFragment extends Fragment {
 		return true;
 	}
 
-	private void createProfile(String name, char[] password) {
+	private void startProfileCreation(String name, char[] password) {
 		Context app = requireContext().getApplicationContext();
 		android.os.Handler main =
 				new android.os.Handler(android.os.Looper.getMainLooper());
-		io.execute(() -> {
-			String newId = accountManager.scheduleProfileCreation(name,
-					password);
+		com.professor.zerion.android.login.AccountPasswordCheck.DuressCheck
+				injected = duressCheck;
+		com.professor.zerion.android.login.AccountPasswordCheck.DuressCheck
+				duress = injected != null ? injected
+				: com.professor.zerion.android.login.AccountPasswordCheck
+						.duressPasswordOf(app);
+		if (!Handoff.accepted(io, () -> createProfile(app, main, duress,
+				name, password))) {
 			Arrays.fill(password, '\0');
-			AndroidAccountManager.ProfileCreationRefusal refusal =
-					accountManager.getLastProfileCreationRefusal();
-			main.post(() -> {
-				if (newId != null) {
-					Toast.makeText(app, R.string.profiles_created_success,
-							Toast.LENGTH_SHORT).show();
-					if (isAdded() && getActivity() instanceof SettingsActivity) {
-						signOutAndExit();
-					} else {
-						ProfileSignOut.signOutAndRestart(app);
-					}
-					return;
+			toast(R.string.profiles_create_failed);
+		}
+	}
+
+	private void createProfile(Context app, android.os.Handler main,
+			com.professor.zerion.android.login.AccountPasswordCheck.DuressCheck
+					duress, String name, char[] password) {
+		boolean isWipePassword = false;
+		String created = null;
+		boolean failed = false;
+		try {
+			isWipePassword = duress.matches(password);
+			if (!isWipePassword) {
+				created = accountManager.scheduleProfileCreation(name,
+						password);
+			}
+		} catch (RuntimeException | Error e) {
+			failed = true;
+		} finally {
+			Arrays.fill(password, '\0');
+		}
+		boolean sameAsWipePassword = isWipePassword;
+		boolean notCreated = failed;
+		String newId = created;
+		AndroidAccountManager.ProfileCreationRefusal refusal =
+				sameAsWipePassword || notCreated ? null
+						: accountManager.getLastProfileCreationRefusal();
+		main.post(() -> {
+			if (sameAsWipePassword) {
+				if (isAdded()) {
+					Toast.makeText(requireContext(),
+							R.string.wipe_password_same_as_login,
+							Toast.LENGTH_LONG).show();
 				}
-				if (!isAdded()) return;
-				if (refusal == AndroidAccountManager
-						.ProfileCreationRefusal.PASSWORD_UNAVAILABLE) {
-					toast(R.string.profiles_password_unavailable);
-				} else if (refusal == AndroidAccountManager
-						.ProfileCreationRefusal.LOCKED_OUT) {
-					toast(R.string.profiles_create_locked_out);
+				return;
+			}
+			if (notCreated) {
+				if (isAdded()) toast(R.string.profiles_create_failed);
+				return;
+			}
+			if (newId != null) {
+				Toast.makeText(app, R.string.profiles_created_success,
+						Toast.LENGTH_SHORT).show();
+				if (isAdded() && getActivity() instanceof SettingsActivity) {
+					signOutAndExit();
 				} else {
-					String reason =
-							accountManager.getLastProfileCreationError();
-					if (com.professor.zerion.android.TestingConstants.IS_DEBUG_BUILD
-							&& reason != null && !reason.isEmpty()) {
-						Toast.makeText(requireContext(),
-								getString(R.string.profiles_create_failed)
-										+ "\n" + reason,
-								Toast.LENGTH_LONG).show();
-					} else {
-						toast(R.string.profiles_create_failed);
-					}
+					ProfileSignOut.signOutAndRestart(app);
 				}
-			});
+				return;
+			}
+			if (!isAdded()) return;
+			if (refusal == AndroidAccountManager
+					.ProfileCreationRefusal.PASSWORD_UNAVAILABLE) {
+				toast(R.string.profiles_password_unavailable);
+			} else if (refusal == AndroidAccountManager
+					.ProfileCreationRefusal.LOCKED_OUT) {
+				toast(R.string.profiles_create_locked_out);
+			} else {
+				String reason =
+						accountManager.getLastProfileCreationError();
+				if (com.professor.zerion.android.TestingConstants.IS_DEBUG_BUILD
+						&& reason != null && !reason.isEmpty()) {
+					Toast.makeText(requireContext(),
+							getString(R.string.profiles_create_failed)
+									+ "\n" + reason,
+							Toast.LENGTH_LONG).show();
+				} else {
+					toast(R.string.profiles_create_failed);
+				}
+			}
 		});
 	}
 

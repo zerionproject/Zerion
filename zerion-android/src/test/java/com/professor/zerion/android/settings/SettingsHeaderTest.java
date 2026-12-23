@@ -175,6 +175,6 @@ public class SettingsHeaderTest {
 	}
 
 	private static void idle() {
-		shadowOf(Looper.getMainLooper()).idle();
+		PromptWait.settle();
 	}
 }

@@ -285,8 +285,13 @@ public final class ZerionEncryptedPrefs implements SharedPreferences {
 	private String backingKey(String prefKey) {
 		Mac mac = hmacMac();
 		if (mac == null) return null;
-		byte[] digest = mac.doFinal(
-				prefKey.getBytes(StandardCharsets.UTF_8));
+		byte[] digest;
+		try {
+			digest = mac.doFinal(prefKey.getBytes(StandardCharsets.UTF_8));
+		} catch (RuntimeException e) {
+			storageFailed = true;
+			return null;
+		}
 		return Base64.encodeToString(digest,
 				Base64.NO_WRAP | Base64.NO_PADDING | Base64.URL_SAFE);
 	}
@@ -297,7 +302,7 @@ public final class ZerionEncryptedPrefs implements SharedPreferences {
 			Mac mac = Mac.getInstance(HMAC_ALGO);
 			mac.init(hmacKey);
 			return mac;
-		} catch (GeneralSecurityException invalidated) {
+		} catch (GeneralSecurityException | RuntimeException invalidated) {
 			synchronized (keyLock) {
 				try {
 					hmacKey = getOrCreateHmacKey();
