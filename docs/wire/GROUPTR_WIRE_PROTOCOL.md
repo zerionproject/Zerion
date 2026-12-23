@@ -104,9 +104,11 @@ one slot of the binding: towards a contact that has announced 17 or more at
 any time the `identitySig` slot is empty, so the account key no longer signs the binding
 and the binding is bound to the account only by the authenticated contact
 connection it arrives on and by the member key signature, whose input names
-that account key. Towards a contact whose known version is below 17 and that
-never announced 17 the account key still signs it. A receiver on 17 takes
-both forms. See "Binding (57
+that account key. Up to Android 3.0.19 the account key
+still signed it towards a contact whose known version is below 17 and that
+never announced 17; from Android 3.0.20 no binding is made for such a
+contact, so a phone sends only the form with the empty slot. A receiver on
+17 takes both forms. See "Binding (57
 GROUP_KEY_BINDING and the binding slot)".
 
 Minor version 17 (Android 3.0.19, `GROUP_POST_RELAY_MIN_VERSION`) adds two
@@ -232,7 +234,7 @@ Alice's pairwise messaging Group with Peter (pairwise contact group)
 | 54 | `GROUPTR_GRANTED_INVITE_OFFER` | A member that holds that right offers a contact an invitation (version 11). Signing label `org.zerionproject/GROUPTR_GRANTED_INVITE_OFFER`. |
 | 55 | `GROUPTR_INVITE_ACCEPT_INCOGNITO` | The invitee accepts a creator's offer under its incognito name (version 11). Carries the signature of 43. |
 | 56 | `GROUPTR_MEMBER_INVITE_ACCEPT_INCOGNITO` | The invited contact accepts a member's invitation under its incognito name (version 11). Carries the signature of 50. |
-| 57 | `GROUP_KEY_BINDING` | Links the sending contact's account key to its member key in one group, signed by the member key over an input that names the account key, and towards a contact below version 17 also by the account key (version 13; from version 17 the account signature slot is empty). Signing label `org.zerionproject/GROUP_KEY_BINDING`. |
+| 57 | `GROUP_KEY_BINDING` | Links the sending contact's account key to its member key in one group, signed by the member key over an input that names the account key, and up to Android 3.0.19 towards a contact below version 17 also by the account key (version 13; from version 17 the account signature slot is empty, and Android 3.0.20 sends only that form). Signing label `org.zerionproject/GROUP_KEY_BINDING`. |
 | 58 | `GROUP_KEY_PROBE` | Carries the sender's binding under a tag only holders of the group id recognise, and asks a contact that holds the group to answer with its binding if the sender's key is a current member (version 13). |
 | 59 | `GROUP_PIN` | The creator pins one post for every member, or unpins it (version 15 and later). Signing label `org.zerionproject/GROUP_PIN`. |
 | 60 | `GROUP_RELAY_REQUEST` | A member hands one of its own records (a 32 or a 47) to the creator for the listed members it cannot reach; the creator passes the record on unchanged (version 17 and later). No signature of its own: the record inside carries the author's. |
@@ -2084,6 +2086,11 @@ not until iOS implements this section).
 There is no fallback to account keys for such a contact. iOS announces 3 and
 cannot be invited to a group with member keys until it implements this
 section and announces 13. A contact whose version is unknown counts as older.
+From Android 3.0.20 a contact that announces 13 to 16 and never announced 17
+passes these checks, but no binding is made for it (see "Binding (57
+GROUP_KEY_BINDING and the binding slot)"), so inviting it fails with a
+database error instead of that reason, and it is sent no probe until it
+announces 17.
 
 ### Scheme in the group id
 
@@ -2182,9 +2189,11 @@ member key signature covers it, so a binding is valid for exactly one
 contact whichever form it has. From version 17 (`GROUP_BINDING_V2_MIN_VERSION`)
 a device leaves the `identitySig` slot empty in every binding it sends to a
 contact that has announced 17 or more at any time (the invitation slots, 57
-and the sealed probe entry alike) and still signs with the account key
+and the sealed probe entry alike) and, up to Android 3.0.19, still signed with the account key
 towards a contact whose known version is below 17 and that never announced
-17 (`GroupTrManagerImpl.bindingIdentitySigned`). That a contact announced 17
+17 (`GroupTrManagerImpl.bindingIdentitySigned`); from Android 3.0.20
+`UnsignedFormsMemory.form` answers unknown for such a contact, so no binding
+is made for it, as for a contact whose version is not known yet. That a contact announced 17
 is recorded in the transaction that stores its version update and kept
 across restarts and re-keys until the contact is removed
 (`UnsignedFormsMemory`, shared with the mesh), so announcing a lower version
@@ -2328,7 +2337,8 @@ nothing of the group.
   random 2 to 10 minutes (`PROBE_DELAY_MIN_MS` plus up to
   `PROBE_DELAY_SPREAD_MS`; the due time is stored, so a restart keeps it) and
   then sends a probe with one entry to every contact that announces 13 or
-  more and is not yet bound in that group. A rotation sends no probes: a
+  more, is not yet bound in that group and, from Android 3.0.20, has
+  announced 17 at some time. A rotation sends no probes: a
   device that already holds a secret never probes again because the secret
   changed, so a contact that is not a member does not receive one record from
   every member it knows after each removal or leave.
@@ -2336,7 +2346,8 @@ nothing of the group.
   update), the device sends it one probe for all groups in which that contact
   is not yet bound and whose secret it holds: the real entries in random
   order, padded to 16 entries (`PROBE_SLOTS`), one more padded record per
-  further 16 groups. Nothing is sent when there is no such group.
+  further 16 groups. Nothing is sent when there is no such group. From
+  Android 3.0.20 nothing is sent either until the contact has announced 17.
 
 A device that receives a probe hashes each entry's nonce with the current
 secret and, while it is kept, the previous secret of every group with member
@@ -2357,7 +2368,8 @@ after 14 days, matches nothing.
 What a contact without the current secret sees of a probe: that a record of
 one of two fixed sizes arrived (one entry, sent a random 2 to 10 minutes after
 the sender joined a group; sixteen entries, sent when that contact reaches
-version 13, with one more record per further 16 groups), and nothing else. A
+version 13 (from Android 3.0.20, version 17), with one more record per
+further 16 groups), and nothing else. A
 rotation sends nothing. A removed or departed member, and a declined or
 expired invitee, never hold a later secret, so they cannot recognise or read
 a later probe. A probe such a person sends under the secret it held can match
