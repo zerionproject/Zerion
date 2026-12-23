@@ -424,6 +424,10 @@ public class BtcWallet {
 		endpointsGeneration.incrementAndGet();
 	}
 
+	public String network() {
+		return BtcNodeRouting.networkOf(scanEndpoint, broadcastEndpoint);
+	}
+
 	public void updateEndpoints(ElectrumEndpoint scan,
 			ElectrumEndpoint broadcast, List<ElectrumEndpoint> scanFbs,
 			List<ElectrumEndpoint> broadcastFbs) {

@@ -717,6 +717,8 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public String readWalletNetwork(String walletId) {
+		BtcWallet w = openBtc;
+		if (w != null && walletId.equals(w.walletId())) return w.network();
 		try {
 			return nodeRouting.network(walletId);
 		} catch (RuntimeException unreadable) {
@@ -725,12 +727,8 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	private void postBtcNetwork() {
-		String id = currentWalletId;
-		if (id == null) return;
-		try {
-			btcNetwork.postValue(nodeRouting.network(id));
-		} catch (RuntimeException ignored) {
-		}
+		BtcWallet w = openBtc;
+		if (w != null) btcNetwork.postValue(w.network());
 	}
 
 	public void setWalletRouting(String walletId, String mode) {
@@ -747,7 +745,6 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 		WALLET_EXECUTOR.execute(() -> {
 			nodeRouting.deleteNode(node);
-			postBtcNetwork();
 			loadNodes();
 		});
 	}
