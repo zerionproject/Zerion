@@ -243,6 +243,22 @@ public class ChannelDeleteFlowTest {
 	}
 
 	@Test
+	public void aCheckThatCouldNotRunIsNotCalledAWrongPassword()
+			throws Exception {
+		doThrow(new DecryptionException(
+				DecryptionResult.KEY_STRENGTHENER_ERROR))
+				.when(accounts).verifyPassword(any());
+		start();
+		BottomSheetDialog sheet = typeTheWordAndContinue();
+		enterPassword(sheet, "my password");
+		assertTrue(sheet.isShowing());
+		assertEquals(sheet.getContext().getString(
+				R.string.set11_password_check_failed),
+				String.valueOf(error(sheet)));
+		assertNothingDeleted();
+	}
+
+	@Test
 	public void theRightPasswordDeletesForEveryone() throws Exception {
 		when(manager.getChannel(any())).thenReturn(null);
 		when(manager.hasDeletionNotice(any())).thenReturn(true);

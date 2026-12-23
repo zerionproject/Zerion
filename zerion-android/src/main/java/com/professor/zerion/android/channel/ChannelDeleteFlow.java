@@ -51,7 +51,7 @@ final class ChannelDeleteFlow {
 
 	enum Result { DELETED, PENDING, NOT_SIGNED, FAILED, REMOVED_HERE }
 
-	enum Kind { WRONG, LOCKED, ERASE, DONE }
+	enum Kind { WRONG, LOCKED, UNCHECKED, ERASE, DONE }
 
 	static final class Outcome {
 
@@ -273,6 +273,9 @@ final class ChannelDeleteFlow {
 				return;
 			case GRANTED:
 				break;
+			case UNAVAILABLE:
+				deliver(work, new Outcome(Kind.UNCHECKED, 0L, null));
+				return;
 			default:
 				deliver(work, new Outcome(Kind.WRONG, 0L, null));
 				return;
@@ -297,7 +300,8 @@ final class ChannelDeleteFlow {
 		if (outcome == null) return;
 		work.outcome.setValue(null);
 		work.running = false;
-		if (outcome.kind == Kind.WRONG || outcome.kind == Kind.LOCKED) {
+		if (outcome.kind == Kind.WRONG || outcome.kind == Kind.LOCKED
+				|| outcome.kind == Kind.UNCHECKED) {
 			if (step == null || !step.sheet.isShowing()) {
 				step = new PasswordStep();
 				step.show();
@@ -410,6 +414,9 @@ final class ChannelDeleteFlow {
 						(int) Math.ceil(outcome.lockedMs / 60000.0));
 				layout.setError(activity.getString(
 						R.string.hardened_block_password_locked, minutes));
+			} else if (outcome.kind == Kind.UNCHECKED) {
+				layout.setError(activity.getString(
+						R.string.set11_password_check_failed));
 			} else {
 				layout.setError(activity.getString(
 						R.string.channels_delete_auth_wrong));
