@@ -188,8 +188,12 @@ public class VaultWalletSettingsTest {
 		assertEquals(id, item.id);
 		assertEquals(VaultItem.ItemType.WALLET, item.type);
 		assertEquals(1, rig.vault.raw(id)[0]);
-		char[] seed = vm.getWalletSeedReveal().getValue();
-		assertNotNull(seed);
+		Event<VaultViewModel.SeedReveal> shown =
+				vm.getWalletSeedReveal().getValue();
+		assertNotNull(shown);
+		VaultViewModel.SeedReveal reveal = shown.getIfNotHandled();
+		assertNotNull(reveal);
+		char[] seed = reveal.words;
 		assertEquals(24, new String(seed).split(" ").length);
 		List<WalletRecord> listed = vm.getWallets().getValue();
 		assertEquals(1, listed.size());
