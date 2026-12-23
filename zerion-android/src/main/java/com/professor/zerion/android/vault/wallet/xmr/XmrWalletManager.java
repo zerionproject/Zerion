@@ -1320,9 +1320,10 @@ public final class XmrWalletManager
 				if (port <= 0) return;
 				String tag = com.professor.zerion.android.vault.wallet.btc
 						.TorIsolation.price("xmr");
-				XmrPrice.Rates r = priceSource.fetch(port, tag);
-				if (r != null && !r.isEmpty() && fiatShown()) {
-					long at = persistXmrRates(r);
+				XmrPrice.Rates read = priceSource.fetch(port, tag);
+				if (read != null && !read.isEmpty() && fiatShown()) {
+					long at = System.currentTimeMillis();
+					XmrPrice.Rates r = persistXmrRates(read, at);
 					synchronized (priceLock) {
 						priceFetchedAt = at;
 						priceAge = com.professor.zerion.android.vault.wallet
@@ -1363,18 +1364,24 @@ public final class XmrWalletManager
 		});
 	}
 
-	private long persistXmrRates(XmrPrice.Rates r) {
-		long at = System.currentTimeMillis();
+	private XmrPrice.Rates persistXmrRates(XmrPrice.Rates read, long at) {
 		try {
 			synchronized (walletStore.settingsMonitor()) {
 				org.json.JSONObject o = settingsObject();
-				o.put("xmrPriceRates", r.toJson());
+				XmrPrice.Guarded g = XmrPrice.guarded(read,
+						o.optString("xmrPriceGuard", ""),
+						XmrPrice.Rates.fromJson(
+								o.optString("xmrPriceRates", "")),
+						o.optLong("xmrPriceAt", 0), at);
+				o.put("xmrPriceRates", g.rates.toJson());
 				o.put("xmrPriceAt", at);
+				o.put("xmrPriceGuard", g.guard);
 				walletStore.writeSettings(o.toString());
+				return g.rates;
 			}
 		} catch (Throwable ignored) {
+			return new XmrPrice.Rates(0, 0);
 		}
-		return at;
 	}
 
 	private boolean syncOwnsCurrent(String walletId, long epoch) {

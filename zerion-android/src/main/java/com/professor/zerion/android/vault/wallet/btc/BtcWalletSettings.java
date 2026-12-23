@@ -41,6 +41,7 @@ public final class BtcWalletSettings {
 	public static final String SHOW_FIAT = "showFiat";
 	public static final String CURRENCY = "currency";
 	public static final String DEFAULT_CURRENCY = "USD";
+	static final String PRICE_GUARD = "priceGuard";
 
 	private static final long PENDING_RETENTION_MS = 7L * 24 * 3600 * 1000;
 	static final String TX_TIMES = "txt";
@@ -134,6 +135,30 @@ public final class BtcWalletSettings {
 		JSONObject o = read();
 		return new CachedPrice(o.optString("priceRates", ""),
 				o.optLong("priceAt", 0));
+	}
+
+	@Nullable
+	public BtcPrice.Rates accepted(@Nullable BtcPrice.Rates read) {
+		return accepted(read, System.currentTimeMillis());
+	}
+
+	@Nullable
+	BtcPrice.Rates accepted(@Nullable BtcPrice.Rates read, long now) {
+		if (read == null || read.isEmpty()) return read;
+		try {
+			synchronized (store.settingsLock) {
+				JSONObject o = read();
+				BtcPrice.Guarded g = BtcPrice.guarded(read,
+						o.optString(PRICE_GUARD, ""),
+						BtcPrice.Rates.fromJson(o.optString("priceRates", "")),
+						o.optLong("priceAt", 0), now);
+				o.put(PRICE_GUARD, g.guard);
+				write(o);
+				return g.rates;
+			}
+		} catch (Throwable e) {
+			return null;
+		}
 	}
 
 	public void saveRates(BtcPrice.Rates r) {

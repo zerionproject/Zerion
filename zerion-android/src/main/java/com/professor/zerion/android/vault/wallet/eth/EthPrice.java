@@ -1,5 +1,6 @@
 package com.professor.zerion.android.vault.wallet.eth;
 
+import com.professor.zerion.android.vault.wallet.PriceGuard;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.btc.StrictJson;
 
@@ -32,8 +33,15 @@ public final class EthPrice {
 			Pattern.compile("[0-9]{1,15}(?:\\.[0-9]{1,12})?");
 	static final BigDecimal ETH_MIN = BigDecimal.ONE;
 	static final BigDecimal ETH_MAX = new BigDecimal(1_000_000);
-	static final BigDecimal STABLE_MIN = new BigDecimal("0.01");
-	static final BigDecimal STABLE_MAX = BigDecimal.TEN;
+	static final BigDecimal STABLE_MIN = new BigDecimal("0.8");
+	static final BigDecimal STABLE_MAX = new BigDecimal("1.25");
+	static final BigDecimal EUR_PER_USD_MIN = new BigDecimal("0.5");
+	static final BigDecimal EUR_PER_USD_MAX = new BigDecimal("1.5");
+	static final BigDecimal STABLE_EUR_MIN =
+			STABLE_MIN.multiply(EUR_PER_USD_MIN);
+	static final BigDecimal STABLE_EUR_MAX =
+			STABLE_MAX.multiply(EUR_PER_USD_MAX);
+	private static final int RATIO_SCALE = 12;
 
 	public static String pair(WalletBalanceCache.Asset asset, String currency) {
 		return asset.symbol + currency;
@@ -46,17 +54,17 @@ public final class EthPrice {
 
 		Rates(Map<WalletBalanceCache.Asset, BigDecimal> usd,
 				Map<WalletBalanceCache.Asset, BigDecimal> eur) {
-			this.usd = Collections.unmodifiableMap(clean(usd));
-			this.eur = Collections.unmodifiableMap(clean(eur));
+			this.usd = Collections.unmodifiableMap(clean(usd, "USD"));
+			this.eur = Collections.unmodifiableMap(clean(eur, "EUR"));
 		}
 
 		private static Map<WalletBalanceCache.Asset, BigDecimal> clean(
-				Map<WalletBalanceCache.Asset, BigDecimal> in) {
+				Map<WalletBalanceCache.Asset, BigDecimal> in, String currency) {
 			Map<WalletBalanceCache.Asset, BigDecimal> out =
 					new EnumMap<>(WalletBalanceCache.Asset.class);
 			for (Map.Entry<WalletBalanceCache.Asset, BigDecimal> e
 					: in.entrySet()) {
-				if (plausible(e.getKey(), e.getValue())) {
+				if (plausible(e.getKey(), currency, e.getValue())) {
 					out.put(e.getKey(), e.getValue());
 				}
 			}
@@ -128,12 +136,92 @@ public final class EthPrice {
 	private EthPrice() {
 	}
 
-	static boolean plausible(WalletBalanceCache.Asset asset, BigDecimal price) {
+	static boolean plausible(WalletBalanceCache.Asset asset, String currency,
+			BigDecimal price) {
 		if (asset == WalletBalanceCache.Asset.ETH) {
 			return price.compareTo(ETH_MIN) >= 0 && price.compareTo(ETH_MAX) <= 0;
 		}
+		if ("EUR".equals(currency)) {
+			return price.compareTo(STABLE_EUR_MIN) >= 0
+					&& price.compareTo(STABLE_EUR_MAX) <= 0;
+		}
 		return price.compareTo(STABLE_MIN) >= 0
 				&& price.compareTo(STABLE_MAX) <= 0;
+	}
+
+	@Nullable
+	static BigDecimal eurPerUsd(Map<WalletBalanceCache.Asset, BigDecimal> usd,
+			Map<WalletBalanceCache.Asset, BigDecimal> eur) {
+		BigDecimal u = usd.get(WalletBalanceCache.Asset.ETH);
+		BigDecimal e = eur.get(WalletBalanceCache.Asset.ETH);
+		if (u == null || e == null
+				|| !plausible(WalletBalanceCache.Asset.ETH, "USD", u)
+				|| !plausible(WalletBalanceCache.Asset.ETH, "EUR", e)) {
+			return null;
+		}
+		BigDecimal ratio = e.divide(u, RATIO_SCALE, RoundingMode.HALF_EVEN);
+		return ratio.compareTo(EUR_PER_USD_MIN) >= 0
+				&& ratio.compareTo(EUR_PER_USD_MAX) <= 0 ? ratio : null;
+	}
+
+	static void dropUnconvertedStables(
+			Map<WalletBalanceCache.Asset, BigDecimal> usd,
+			Map<WalletBalanceCache.Asset, BigDecimal> eur) {
+		BigDecimal ratio = eurPerUsd(usd, eur);
+		java.util.Iterator<Map.Entry<WalletBalanceCache.Asset, BigDecimal>> it =
+				eur.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<WalletBalanceCache.Asset, BigDecimal> en = it.next();
+			if (en.getKey() == WalletBalanceCache.Asset.ETH) continue;
+			if (ratio == null) {
+				it.remove();
+				continue;
+			}
+			BigDecimal inUsd = en.getValue().divide(ratio, RATIO_SCALE,
+					RoundingMode.HALF_EVEN);
+			if (inUsd.compareTo(STABLE_MIN) < 0
+					|| inUsd.compareTo(STABLE_MAX) > 0) {
+				it.remove();
+			}
+		}
+	}
+
+	public static final class Guarded {
+
+		public final Rates rates;
+		public final String guard;
+
+		Guarded(Rates rates, String guard) {
+			this.rates = rates;
+			this.guard = guard;
+		}
+	}
+
+	public static Guarded guarded(Rates read, String guardText,
+			@Nullable Rates cached, long cachedAt, long now) {
+		PriceGuard guard = PriceGuard.parse(guardText);
+		Map<WalletBalanceCache.Asset, BigDecimal> usd =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		Map<WalletBalanceCache.Asset, BigDecimal> eur =
+				new EnumMap<>(WalletBalanceCache.Asset.class);
+		usd.putAll(read.usd);
+		eur.putAll(read.eur);
+		hold(guard, "USD", usd, cached, cachedAt, now);
+		hold(guard, "EUR", eur, cached, cachedAt, now);
+		return new Guarded(new Rates(usd, eur), guard.serialize());
+	}
+
+	private static void hold(PriceGuard guard, String currency,
+			Map<WalletBalanceCache.Asset, BigDecimal> prices,
+			@Nullable Rates cached, long cachedAt, long now) {
+		BigDecimal price = prices.get(WalletBalanceCache.Asset.ETH);
+		if (price == null) return;
+		BigDecimal known = cached == null ? null
+				: cached.get(WalletBalanceCache.Asset.ETH, currency);
+		if (known != null) guard.seed(currency, known.doubleValue(), cachedAt);
+		if (!guard.offer(currency, price.doubleValue(), now)) {
+			prices.remove(WalletBalanceCache.Asset.ETH);
+		}
 	}
 
 	@Nullable
@@ -149,6 +237,7 @@ public final class EthPrice {
 			BigDecimal e = last(fetcher, pair(a, "EUR"));
 			if (e != null) eur.put(a, e);
 		}
+		dropUnconvertedStables(usd, eur);
 		Rates r = new Rates(usd, eur);
 		return r.isEmpty() ? null : r;
 	}

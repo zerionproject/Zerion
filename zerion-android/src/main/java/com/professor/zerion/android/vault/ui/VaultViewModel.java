@@ -473,7 +473,8 @@ public class VaultViewModel extends AndroidViewModel {
 				String priceTag = com.professor.zerion.android.vault.wallet.btc
 						.TorIsolation.price(id != null ? id : "session");
 				com.professor.zerion.android.vault.wallet.btc.BtcPrice.Rates r =
-						priceSource.fetch(torSocksPort, priceTag);
+						walletSettings.accepted(
+								priceSource.fetch(torSocksPort, priceTag));
 				boolean usable = r != null && !r.isEmpty()
 						&& walletSettings.showFiat();
 				if (usable) {

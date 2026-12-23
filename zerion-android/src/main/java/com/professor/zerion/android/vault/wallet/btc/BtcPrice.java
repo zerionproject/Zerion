@@ -1,5 +1,7 @@
 package com.professor.zerion.android.vault.wallet.btc;
 
+import com.professor.zerion.android.vault.wallet.PriceGuard;
+
 import org.briarproject.nullsafety.NotNullByDefault;
 
 import java.io.IOException;
@@ -88,6 +90,29 @@ public final class BtcPrice {
 	}
 
 	private BtcPrice() {
+	}
+
+	public static final class Guarded {
+
+		public final Rates rates;
+		public final String guard;
+
+		Guarded(Rates rates, String guard) {
+			this.rates = rates;
+			this.guard = guard;
+		}
+	}
+
+	public static Guarded guarded(Rates read, String guardText, Rates cached,
+			long cachedAt, long now) {
+		PriceGuard guard = PriceGuard.parse(guardText);
+		java.util.Map<String, Double> shown = new java.util.HashMap<>();
+		for (String c : CURRENCIES) {
+			if (!read.has(c)) continue;
+			if (cached.has(c)) guard.seed(c, cached.get(c), cachedAt);
+			shown.put(c, guard.offer(c, read.get(c), now) ? read.get(c) : 0d);
+		}
+		return new Guarded(new Rates(shown), guard.serialize());
 	}
 
 	public static Rates fetch(int socksPort, String isolationTag)

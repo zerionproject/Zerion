@@ -1,5 +1,6 @@
 package com.professor.zerion.android.vault.wallet.xmr;
 
+import com.professor.zerion.android.vault.wallet.PriceGuard;
 import com.professor.zerion.android.vault.wallet.btc.StrictJson;
 import com.professor.zerion.android.vault.wallet.btc.TorHttp;
 
@@ -56,6 +57,32 @@ public final class XmrPrice {
 	}
 
 	private XmrPrice() {
+	}
+
+	public static final class Guarded {
+
+		public final Rates rates;
+		public final String guard;
+
+		Guarded(Rates rates, String guard) {
+			this.rates = rates;
+			this.guard = guard;
+		}
+	}
+
+	public static Guarded guarded(Rates read, String guardText, Rates cached,
+			long cachedAt, long now) {
+		PriceGuard guard = PriceGuard.parse(guardText);
+		double usd = held(guard, "USD", read.usd, cached.usd, cachedAt, now);
+		double eur = held(guard, "EUR", read.eur, cached.eur, cachedAt, now);
+		return new Guarded(new Rates(usd, eur), guard.serialize());
+	}
+
+	private static double held(PriceGuard guard, String currency,
+			double price, double known, long knownAt, long now) {
+		if (price <= 0) return 0;
+		if (known > 0) guard.seed(currency, known, knownAt);
+		return guard.offer(currency, price, now) ? price : 0;
 	}
 
 	static boolean plausible(double price) {
