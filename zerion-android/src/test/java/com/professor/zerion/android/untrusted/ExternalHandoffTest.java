@@ -309,6 +309,66 @@ public class ExternalHandoffTest {
 		assertArrayEquals(zip, kept.content);
 	}
 
+	private Intent nextView(ChannelAttachmentHandoffTest.HandoffFeed screen) {
+		shadowOf(Looper.getMainLooper()).idle();
+		Intent i;
+		while ((i = shadowOf(screen).getNextStartedActivity()) != null) {
+			if (Intent.ACTION_VIEW.equals(i.getAction())) return i;
+		}
+		return null;
+	}
+
+	@Test
+	public void aPdfUnderAnotherDeclaredTypeAsksBeforeItOpens()
+			throws Exception {
+		byte[] pdf = "%PDF-1.7 author".getBytes("US-ASCII");
+		byte[] drawn = "%PDF-1.4\nclean\n%%EOF\n".getBytes("US-ASCII");
+		shadowOf(MimeTypeMap.getSingleton())
+				.addExtensionMimeTypMapping("pdf", "application/pdf");
+		try (org.mockito.MockedConstruction<com.professor.zerion.android
+				.attachment.PdfCleaner> cleaners =
+				org.mockito.Mockito.mockConstruction(com.professor.zerion
+						.android.attachment.PdfCleaner.class, (m, c) ->
+						org.mockito.Mockito.when(m.clean(any(),
+								org.mockito.ArgumentMatchers.anyLong()))
+								.thenAnswer(inv -> drawn.clone()))) {
+			ExternalHandoff.cleaner = ExternalHandoff.CLEAN_FIRST;
+			ChannelAttachmentHandoffTest.HandoffFeed s = screen().get();
+			for (String declared : new String[] {"text/plain", "audio/mpeg"}) {
+				assertFalse(declared, ExternalHandoff.asksFirst(declared));
+				ShadowDialog.reset();
+				assertNull(declared, open(s, pdf.clone(), declared));
+				AlertDialog question =
+						(AlertDialog) ShadowDialog.getLatestDialog();
+				assertNotNull(declared, question);
+				assertTrue(declared, question.isShowing());
+				question.getButton(DialogInterface.BUTTON_POSITIVE)
+						.performClick();
+				Intent view = nextView(s);
+				assertNotNull(declared, view);
+				assertEquals("application/pdf", view.getType());
+				File copy = ExternalHandoff.current();
+				assertNotNull(copy);
+				assertArrayEquals(drawn, Files.readAllBytes(copy.toPath()));
+			}
+			ShadowDialog.reset();
+			assertNull(open(s, pdf.clone(), "text/plain"));
+			AlertDialog declined = (AlertDialog) ShadowDialog.getLatestDialog();
+			assertNotNull(declined);
+			declined.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+			assertNull(nextView(s));
+			assertNull(ExternalHandoff.current());
+			String[] left = dir().list();
+			assertTrue(left == null || left.length == 0);
+			ShadowDialog.reset();
+			Intent asked = openAndConfirm(s, pdf.clone(), "application/pdf");
+			assertNotNull(asked);
+			assertEquals("application/pdf", asked.getType());
+			assertTrue(failures.isEmpty());
+			assertEquals(4, cleaners.constructed().size());
+		}
+	}
+
 	@Test
 	public void nothingIsLeftWhenNoAppCanOpenTheCopy() throws Exception {
 		ChannelAttachmentHandoffTest.HandoffFeed s = screen().get();
