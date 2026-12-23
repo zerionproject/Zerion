@@ -3933,4 +3933,8 @@
 	<string name="set11_wipe_password_unreadable">تعذّرت قراءة كلمة مرور المسح. أعد تشغيل Zerion.</string>
 	<string name="set11_password_checks_used_up">تم التحقق من كلمة المرور مرات كثيرة جدًا. حاول مرة أخرى لاحقًا.</string>
 	<string name="st_about_motto">الخصوصية حق، وليست امتيازًا.</string>
+	<string name="rem12_xmr_tx_locked">مقفلة</string>
+	<string name="rem12_xmr_tx_locked_note">أقفل المرسل هذه الدفعة. لا يمكن إنفاقها حتى ينتهي القفل.</string>
+	<string name="rem12_eth_warning_goes_before">إرسال سابق عالق خلف فجوة في ترتيب عمليات الإرسال. هذا الإرسال يدخل في الفجوة. يمكن للإرسال السابق أن يمر بعد ملء الفجوة، لذا لا ترسله مرة أخرى.</string>
+	<string name="vlt12_master_password_again">اكتب كلمة مرور الخزنة للمتابعة.</string>
 </resources>

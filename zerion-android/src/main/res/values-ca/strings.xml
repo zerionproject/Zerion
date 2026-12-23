@@ -3639,4 +3639,8 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="set11_wipe_password_unreadable">No s\'ha pogut llegir la contrasenya d\'esborrat. Reinicia Zerion.</string>
 	<string name="set11_password_checks_used_up">La contrasenya s\'ha comprovat massa vegades. Torna-ho a provar més tard.</string>
 	<string name="st_about_motto">La privadesa és un dret, no un privilegi.</string>
+	<string name="rem12_xmr_tx_locked">Bloquejada</string>
+	<string name="rem12_xmr_tx_locked_note">El remitent ha bloquejat aquest pagament. No es pot gastar fins que acabi el bloqueig.</string>
+	<string name="rem12_eth_warning_goes_before">Un enviament anterior està encallat darrere d\'un buit en l\'ordre dels enviaments. Aquest enviament ocupa el buit. L\'anterior podrà passar quan el buit estigui ocupat, així que no el tornis a enviar.</string>
+	<string name="vlt12_master_password_again">Escriu la contrasenya de la caixa forta per continuar.</string>
 </resources>

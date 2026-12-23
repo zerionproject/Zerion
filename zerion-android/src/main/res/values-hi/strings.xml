@@ -3634,4 +3634,8 @@
 	<string name="set11_wipe_password_unreadable">वाइप पासवर्ड पढ़ा नहीं जा सका। Zerion को रीस्टार्ट करें।</string>
 	<string name="set11_password_checks_used_up">पासवर्ड बहुत बार जाँचा गया। बाद में फिर से कोशिश करें।</string>
 	<string name="st_about_motto">निजता एक अधिकार है, विशेषाधिकार नहीं।</string>
+	<string name="rem12_xmr_tx_locked">लॉक है</string>
+	<string name="rem12_xmr_tx_locked_note">भेजने वाले ने इस भुगतान को लॉक किया है। लॉक खत्म होने तक इसे खर्च नहीं किया जा सकता।</string>
+	<string name="rem12_eth_warning_goes_before">पहले का एक भुगतान, भुगतानों के क्रम में एक खाली जगह के पीछे अटका है। यह भुगतान उस खाली जगह में जाता है। खाली जगह भरने पर पहले वाला भुगतान आगे बढ़ सकता है, इसलिए उसे दोबारा न भेजें।</string>
+	<string name="vlt12_master_password_again">जारी रखने के लिए तिजोरी का पासवर्ड टाइप करें।</string>
 </resources>

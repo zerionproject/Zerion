@@ -3632,4 +3632,8 @@
 	<string name="set11_wipe_password_unreadable">Non se puido ler o contrasinal de borrado. Reinicia Zerion.</string>
 	<string name="set11_password_checks_used_up">O contrasinal comprobouse demasiadas veces. Inténtao de novo máis tarde.</string>
 	<string name="st_about_motto">A privacidade é un dereito, non un privilexio.</string>
+	<string name="rem12_xmr_tx_locked">Bloqueada</string>
+	<string name="rem12_xmr_tx_locked_note">O remitente bloqueou este pagamento. Non se pode gastar ata que remate o bloqueo.</string>
+	<string name="rem12_eth_warning_goes_before">Un envío anterior está atascado detrás dun oco na orde dos envíos. Este envío ocupa o oco. O anterior poderá pasar cando o oco estea ocupado, así que non o envíes de novo.</string>
+	<string name="vlt12_master_password_again">Escribe o contrasinal do cofre para continuar.</string>
 </resources>

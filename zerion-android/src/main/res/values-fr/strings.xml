@@ -3713,4 +3713,8 @@ copies des messages que vous envoyez.
 	<string name="set11_wipe_password_unreadable">Impossible de lire le mot de passe d\'effacement. Redémarrez Zerion.</string>
 	<string name="set11_password_checks_used_up">Le mot de passe a été vérifié trop souvent. Réessayez plus tard.</string>
 	<string name="st_about_motto">La vie privée est un droit, pas un privilège.</string>
+	<string name="rem12_xmr_tx_locked">Verrouillée</string>
+	<string name="rem12_xmr_tx_locked_note">L\'expéditeur a verrouillé ce paiement. Il ne peut pas être dépensé avant la fin du verrouillage.</string>
+	<string name="rem12_eth_warning_goes_before">Un envoi précédent est bloqué derrière une place vide dans l\'ordre des envois. Cet envoi prend cette place. Le précédent pourra passer une fois la place occupée, ne l\'envoyez donc pas à nouveau.</string>
+	<string name="vlt12_master_password_again">Saisissez le mot de passe du coffre pour continuer.</string>
 </resources>

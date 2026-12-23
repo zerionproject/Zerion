@@ -3616,4 +3616,8 @@
 	<string name="set11_wipe_password_unreadable">Tyhjennyssalasanaa ei voitu lukea. Käynnistä Zerion uudelleen.</string>
 	<string name="set11_password_checks_used_up">Salasana tarkistettiin liian monta kertaa. Yritä myöhemmin uudelleen.</string>
 	<string name="st_about_motto">Yksityisyys on oikeus, ei etuoikeus.</string>
+	<string name="rem12_xmr_tx_locked">Lukittu</string>
+	<string name="rem12_xmr_tx_locked_note">Lähettäjä lukitsi tämän maksun. Sitä ei voi käyttää ennen kuin lukitus päättyy.</string>
+	<string name="rem12_eth_warning_goes_before">Aiempi lähetys on jumissa lähetysten järjestyksessä olevan aukon takana. Tämä lähetys täyttää aukon. Aiempi lähetys voi mennä läpi, kun aukko on täytetty, joten älä lähetä sitä uudelleen.</string>
+	<string name="vlt12_master_password_again">Jatka kirjoittamalla holvin salasana.</string>
 </resources>

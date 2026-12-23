@@ -3570,4 +3570,8 @@
 	<string name="set11_wipe_password_unreadable">無法讀取清除密碼。請重新啟動 Zerion。</string>
 	<string name="set11_password_checks_used_up">密碼檢查次數過多。請稍後再試。</string>
 	<string name="st_about_motto">隱私是一項權利，而不是特權。</string>
+	<string name="rem12_xmr_tx_locked">已鎖定</string>
+	<string name="rem12_xmr_tx_locked_note">傳送方鎖定了這筆付款。鎖定結束前無法花費。</string>
+	<string name="rem12_eth_warning_goes_before">先前的一筆傳送卡在傳送順序的空缺後面。這筆傳送會填入這個空缺。空缺填上後，先前那筆就能通過，所以請勿再次傳送它。</string>
+	<string name="vlt12_master_password_again">輸入保險庫密碼以繼續。</string>
 </resources>

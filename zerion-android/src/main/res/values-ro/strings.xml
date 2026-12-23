@@ -3710,4 +3710,8 @@
 	<string name="set11_wipe_password_unreadable">Parola de ștergere nu a putut fi citită. Reporniți Zerion.</string>
 	<string name="set11_password_checks_used_up">Parola a fost verificată de prea multe ori. Încercați din nou mai târziu.</string>
 	<string name="st_about_motto">Confidențialitatea este un drept, nu un privilegiu.</string>
+	<string name="rem12_xmr_tx_locked">Blocată</string>
+	<string name="rem12_xmr_tx_locked_note">Expeditorul a blocat această plată. Nu poate fi cheltuită până când se încheie blocarea.</string>
+	<string name="rem12_eth_warning_goes_before">O trimitere anterioară este blocată în spatele unui gol în ordinea trimiterilor. Această trimitere umple golul. Cea anterioară poate trece după ce golul este umplut, așa că nu o trimiteți din nou.</string>
+	<string name="vlt12_master_password_again">Introduceți parola seifului pentru a continua.</string>
 </resources>

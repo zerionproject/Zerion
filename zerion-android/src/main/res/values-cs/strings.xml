@@ -3782,4 +3782,8 @@
 	<string name="set11_wipe_password_unreadable">Heslo pro vymazání se nepodařilo načíst. Restartujte Zerion.</string>
 	<string name="set11_password_checks_used_up">Heslo se ověřovalo příliš často. Zkuste to znovu později.</string>
 	<string name="st_about_motto">Soukromí je právo, ne výsada.</string>
+	<string name="rem12_xmr_tx_locked">Uzamčeno</string>
+	<string name="rem12_xmr_tx_locked_note">Odesílatel tuto platbu uzamkl. Nelze ji utratit, dokud uzamčení neskončí.</string>
+	<string name="rem12_eth_warning_goes_before">Dřívější odeslání uvízlo za mezerou v pořadí odeslání. Toto odeslání mezeru zaplní. Dřívější odeslání může projít, jakmile bude mezera zaplněna, proto ho neodesílejte znovu.</string>
+	<string name="vlt12_master_password_again">Pro pokračování zadejte heslo trezoru.</string>
 </resources>

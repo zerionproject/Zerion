@@ -3622,4 +3622,8 @@
 	<string name="set11_wipe_password_unreadable">Лозинката за бришење не можеше да се прочита. Рестартирај го Zerion.</string>
 	<string name="set11_password_checks_used_up">Лозинката беше проверувана премногу често. Обиди се повторно подоцна.</string>
 	<string name="st_about_motto">Приватноста е право, а не привилегија.</string>
+	<string name="rem12_xmr_tx_locked">Заклучено</string>
+	<string name="rem12_xmr_tx_locked_note">Испраќачот го заклучил ова плаќање. Не може да се потроши додека не заврши заклучувањето.</string>
+	<string name="rem12_eth_warning_goes_before">Претходно испраќање е запрено зад празно место во редот на испраќањата. Ова испраќање го зазема празното место. Претходното ќе може да помине штом местото се пополни, затоа не го испраќај повторно.</string>
+	<string name="vlt12_master_password_again">Внеси ја лозинката на сефот за да продолжиш.</string>
 </resources>

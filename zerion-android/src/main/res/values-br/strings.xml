@@ -3785,4 +3785,8 @@
 	<string name="set11_wipe_password_unreadable">N\'eus ket bet gallet lenn ar ger-tremen skarzhañ. Adloc\'hit Zerion.</string>
 	<string name="set11_password_checks_used_up">Re alies eo bet gwiriet ar ger-tremen. Klaskit en-dro diwezhatoc\'h.</string>
 	<string name="st_about_motto">Ar vuhez prevez zo ur gwir, n\'eo ket ur brient.</string>
+	<string name="rem12_xmr_tx_locked">Prennet</string>
+	<string name="rem12_xmr_tx_locked_note">Prennet eo bet ar paeamant-mañ gant ar c\'haser. Ne c\'hall ket bezañ dispignet a-raok ma vo echu ar prennadur.</string>
+	<string name="rem12_eth_warning_goes_before">Ur gasadenn gent a zo stanket a-dreñv un toull e urzh ar c\'hasadennoù. Ar gasadenn-mañ a ya en toull. Gallout a raio an hini gent bezañ kaset da benn ur wech leuniet an toull, neuze na gasit ket anezhi en-dro.</string>
+	<string name="vlt12_master_password_again">Skrivit ger-tremen ar c\'hofr-kreñv evit kenderc\'hel.</string>
 </resources>

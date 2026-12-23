@@ -3574,4 +3574,8 @@
 	<string name="set11_wipe_password_unreadable">无法读取擦除密码。请重启 Zerion。</string>
 	<string name="set11_password_checks_used_up">密码检查次数过多。请稍后重试。</string>
 	<string name="st_about_motto">隐私是一项权利，而不是特权。</string>
+	<string name="rem12_xmr_tx_locked">已锁定</string>
+	<string name="rem12_xmr_tx_locked_note">发送方锁定了这笔付款。锁定结束前无法花费。</string>
+	<string name="rem12_eth_warning_goes_before">之前的一笔发送卡在发送顺序的空缺后面。这笔发送会填入这个空缺。空缺填上后，之前那笔就能通过，所以请勿再次发送它。</string>
+	<string name="vlt12_master_password_again">输入保险库密码以继续。</string>
 </resources>

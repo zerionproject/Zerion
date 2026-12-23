@@ -3639,4 +3639,8 @@
 	<string name="set11_wipe_password_unreadable">মুছে ফেলার পাসওয়ার্ড পড়া যায়নি। Zerion রিস্টার্ট করুন।</string>
 	<string name="set11_password_checks_used_up">পাসওয়ার্ড অনেক বেশিবার যাচাই করা হয়েছে। পরে আবার চেষ্টা করুন।</string>
 	<string name="st_about_motto">গোপনীয়তা একটি অধিকার, কোনো বিশেষ সুবিধা নয়।</string>
+	<string name="rem12_xmr_tx_locked">লক করা</string>
+	<string name="rem12_xmr_tx_locked_note">প্রেরক এই পেমেন্টটি লক করেছেন। লক শেষ না হওয়া পর্যন্ত এটি খরচ করা যাবে না।</string>
+	<string name="rem12_eth_warning_goes_before">আগের একটি পাঠানো, পাঠানোর ক্রমে একটি ফাঁকের পেছনে আটকে আছে। এই পাঠানোটি সেই ফাঁকে বসে। ফাঁকটি পূরণ হলে আগেরটি সম্পন্ন হতে পারবে, তাই সেটি আবার পাঠাবেন না।</string>
+	<string name="vlt12_master_password_again">চালিয়ে যেতে Vault পাসওয়ার্ড টাইপ করুন।</string>
 </resources>

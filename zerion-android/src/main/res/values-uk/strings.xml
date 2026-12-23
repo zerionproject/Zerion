@@ -3782,4 +3782,8 @@
 	<string name="set11_wipe_password_unreadable">Не вдалося прочитати пароль стирання. Перезапустіть Zerion.</string>
 	<string name="set11_password_checks_used_up">Пароль перевіряли надто часто. Спробуйте пізніше.</string>
 	<string name="st_about_motto">Приватність є правом, а не привілеєм.</string>
+	<string name="rem12_xmr_tx_locked">Заблоковано</string>
+	<string name="rem12_xmr_tx_locked_note">Відправник заблокував цей платіж. Його не можна витратити, доки блокування не закінчиться.</string>
+	<string name="rem12_eth_warning_goes_before">Попереднє надсилання застрягло за пропуском у порядку надсилань. Це надсилання займе місце пропуску. Коли пропуск буде заповнено, попереднє зможе пройти, тому не надсилайте його ще раз.</string>
+	<string name="vlt12_master_password_again">Введіть пароль сховища, щоб продовжити.</string>
 </resources>

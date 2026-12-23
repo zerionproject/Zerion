@@ -3710,4 +3710,8 @@
 	<string name="set11_wipe_password_unreadable">Impossibile leggere la password di cancellazione. Riavvia Zerion.</string>
 	<string name="set11_password_checks_used_up">La password è stata verificata troppe volte. Riprova più tardi.</string>
 	<string name="st_about_motto">La privacy è un diritto, non un privilegio.</string>
+	<string name="rem12_xmr_tx_locked">Bloccata</string>
+	<string name="rem12_xmr_tx_locked_note">Il mittente ha bloccato questo pagamento. Non può essere speso fino alla fine del blocco.</string>
+	<string name="rem12_eth_warning_goes_before">Un invio precedente è fermo dietro un posto vuoto nell\'ordine degli invii. Questo invio occupa quel posto. Quello precedente potrà passare quando il posto sarà occupato, quindi non inviarlo di nuovo.</string>
+	<string name="vlt12_master_password_again">Digita la password del vault per continuare.</string>
 </resources>

@@ -3622,4 +3622,8 @@
 	<string name="set11_wipe_password_unreadable">Ezin izan da ezabatze-pasahitza irakurri. Berrabiarazi Zerion.</string>
 	<string name="set11_password_checks_used_up">Pasahitza gehiegitan egiaztatu da. Saiatu berriro geroago.</string>
 	<string name="st_about_motto">Pribatutasuna eskubide bat da, ez pribilegio bat.</string>
+	<string name="rem12_xmr_tx_locked">Blokeatuta</string>
+	<string name="rem12_xmr_tx_locked_note">Bidaltzaileak ordainketa hau blokeatu du. Ezin da gastatu blokeoa amaitu arte.</string>
+	<string name="rem12_eth_warning_goes_before">Aurreko bidalketa bat trabatuta dago bidalketen ordenako hutsune baten atzean. Bidalketa honek hutsunea beteko du. Aurrekoa burutu ahal izango da hutsunea betetakoan, beraz ez bidali berriro.</string>
+	<string name="vlt12_master_password_again">Idatzi kutxaren pasahitza jarraitzeko.</string>
 </resources>

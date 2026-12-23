@@ -3572,4 +3572,8 @@
 	<string name="set11_wipe_password_unreadable">အပြီးဖျက် စကားဝှက်ကို ဖတ်၍ မရပါ။ Zerion ကို ပြန်စတင်ပါ။</string>
 	<string name="set11_password_checks_used_up">စကားဝှက်ကို အကြိမ်များလွန်းစွာ စစ်ဆေးခဲ့သည်။ နောက်မှ ထပ်ကြိုးစားပါ။</string>
 	<string name="st_about_motto">ကိုယ်ရေးလုံခြုံမှုသည် အခွင့်အရေးတစ်ရပ်ဖြစ်ပြီး အခွင့်ထူးတစ်ရပ် မဟုတ်ပါ။</string>
+	<string name="rem12_xmr_tx_locked">လော့ခ်ချထားသည်</string>
+	<string name="rem12_xmr_tx_locked_note">ပေးပို့သူက ဤငွေပေးချေမှုကို လော့ခ်ချထားသည်။ လော့ခ် မပြီးမချင်း ၎င်းကို သုံး၍ မရပါ။</string>
+	<string name="rem12_eth_warning_goes_before">ယခင် ပို့ခြင်းတစ်ခုသည် ပို့ခြင်းများ၏ အစီအစဉ်ထဲရှိ ကွက်လပ်တစ်ခု၏နောက်တွင် ပိတ်မိနေသည်။ ဤပို့ခြင်းသည် ထိုကွက်လပ်ထဲသို့ ဝင်သည်။ ကွက်လပ် ပြည့်သွားလျှင် ယခင်တစ်ခု ဆက်သွားနိုင်သဖြင့် ၎င်းကို ထပ်မပို့ပါနှင့်။</string>
+	<string name="vlt12_master_password_again">ဆက်လက်ရန် လုံခြုံသေတ္တာ စကားဝှက်ကို ရိုက်ထည့်ပါ။</string>
 </resources>

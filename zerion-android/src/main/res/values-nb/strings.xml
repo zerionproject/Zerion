@@ -3641,4 +3641,8 @@
 	<string name="set11_wipe_password_unreadable">Slettepassordet kunne ikke leses. Start Zerion på nytt.</string>
 	<string name="set11_password_checks_used_up">Passordet er kontrollert for mange ganger. Prøv igjen senere.</string>
 	<string name="st_about_motto">Personvern er en rettighet, ikke et privilegium.</string>
+	<string name="rem12_xmr_tx_locked">Låst</string>
+	<string name="rem12_xmr_tx_locked_note">Avsenderen har låst denne betalingen. Den kan ikke brukes før låsen utløper.</string>
+	<string name="rem12_eth_warning_goes_before">En tidligere sending står fast bak et hull i rekkefølgen av sendinger. Denne sendingen fyller hullet. Den tidligere kan gå gjennom når hullet er fylt, så ikke send den på nytt.</string>
+	<string name="vlt12_master_password_again">Skriv inn hvelvpassordet for å fortsette.</string>
 </resources>

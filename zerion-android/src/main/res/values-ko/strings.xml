@@ -3562,4 +3562,8 @@
 	<string name="set11_wipe_password_unreadable">삭제 비밀번호를 읽을 수 없습니다. Zerion을 다시 시작하세요.</string>
 	<string name="set11_password_checks_used_up">비밀번호를 너무 여러 번 확인했습니다. 나중에 다시 시도하세요.</string>
 	<string name="st_about_motto">프라이버시는 특권이 아니라 권리입니다.</string>
+	<string name="rem12_xmr_tx_locked">잠김</string>
+	<string name="rem12_xmr_tx_locked_note">보낸 사람이 이 결제를 잠갔습니다. 잠금이 끝날 때까지 사용할 수 없습니다.</string>
+	<string name="rem12_eth_warning_goes_before">이전 전송이 전송 순서의 빈자리 뒤에 막혀 있습니다. 이 전송이 그 빈자리에 들어갑니다. 빈자리가 채워지면 이전 전송이 처리될 수 있으니 다시 보내지 마세요.</string>
+	<string name="vlt12_master_password_again">계속하려면 보관함 비밀번호를 입력하세요.</string>
 </resources>

@@ -3718,4 +3718,8 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="set11_wipe_password_unreadable">Não foi possível ler a palavra-passe de limpeza. Reinicie o Zerion.</string>
 	<string name="set11_password_checks_used_up">A palavra-passe foi verificada demasiadas vezes. Tente novamente mais tarde.</string>
 	<string name="st_about_motto">A privacidade é um direito, não um privilégio.</string>
+	<string name="rem12_xmr_tx_locked">Bloqueado</string>
+	<string name="rem12_xmr_tx_locked_note">O remetente bloqueou este pagamento. Não pode ser gasto até o bloqueio terminar.</string>
+	<string name="rem12_eth_warning_goes_before">Um envio anterior está parado atrás de uma lacuna na ordem dos envios. Este envio entra na lacuna. O anterior poderá passar quando a lacuna estiver preenchida, por isso não o envie novamente.</string>
+	<string name="vlt12_master_password_again">Escreva a palavra-passe do cofre para continuar.</string>
 </resources>

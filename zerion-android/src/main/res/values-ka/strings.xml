@@ -3638,4 +3638,8 @@
 	<string name="set11_wipe_password_unreadable">წაშლის პაროლის წაკითხვა ვერ მოხერხდა. გადატვირთეთ Zerion.</string>
 	<string name="set11_password_checks_used_up">პაროლი ზედმეტად ხშირად შემოწმდა. მოგვიანებით ხელახლა სცადეთ.</string>
 	<string name="st_about_motto">კონფიდენციალურობა უფლებაა და არა პრივილეგია.</string>
+	<string name="rem12_xmr_tx_locked">დაბლოკილი</string>
+	<string name="rem12_xmr_tx_locked_note">გამგზავნმა ეს გადახდა დაბლოკა. მისი დახარჯვა შეუძლებელია, სანამ დაბლოკვა არ დასრულდება.</string>
+	<string name="rem12_eth_warning_goes_before">ადრინდელი გაგზავნა გაჭედილია გაგზავნების რიგში არსებული ცარიელი ადგილის უკან. ეს გაგზავნა ამ ცარიელ ადგილს იკავებს. როცა ცარიელი ადგილი შეივსება, ადრინდელი გაგზავნაც გაივლის, ამიტომ მას ხელახლა ნუ გაგზავნით.</string>
+	<string name="vlt12_master_password_again">გასაგრძელებლად აკრიფეთ სეიფის პაროლი.</string>
 </resources>

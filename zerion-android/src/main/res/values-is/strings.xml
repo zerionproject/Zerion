@@ -3636,4 +3636,8 @@
 	<string name="set11_wipe_password_unreadable">Ekki tókst að lesa eyðingarlykilorðið. Endurræstu Zerion.</string>
 	<string name="set11_password_checks_used_up">Lykilorðið var athugað of oft. Reyndu aftur síðar.</string>
 	<string name="st_about_motto">Friðhelgi einkalífs er réttur, ekki forréttindi.</string>
+	<string name="rem12_xmr_tx_locked">Læst</string>
+	<string name="rem12_xmr_tx_locked_note">Sendandinn læsti þessari greiðslu. Ekki er hægt að nota hana fyrr en læsingunni lýkur.</string>
+	<string name="rem12_eth_warning_goes_before">Fyrri sending er föst á bak við gat í röð sendinga. Þessi sending fer í gatið. Sú fyrri kemst í gegn þegar gatið hefur verið fyllt, svo ekki senda hana aftur.</string>
+	<string name="vlt12_master_password_again">Sláðu inn lykilorð hvelfingarinnar til að halda áfram.</string>
 </resources>

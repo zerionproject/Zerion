@@ -3570,4 +3570,8 @@
 	<string name="set11_wipe_password_unreadable">Silmə parolunu oxumaq mümkün olmadı. Zerion-u yenidən başladın.</string>
 	<string name="set11_password_checks_used_up">Parol həddən artıq çox yoxlanıldı. Sonra yenidən cəhd edin.</string>
 	<string name="st_about_motto">Məxfilik hüquqdur, imtiyaz deyil.</string>
+	<string name="rem12_xmr_tx_locked">Kilidli</string>
+	<string name="rem12_xmr_tx_locked_note">Göndərən bu ödənişi kilidləyib. Kilid bitənə qədər onu xərcləmək olmaz.</string>
+	<string name="rem12_eth_warning_goes_before">Əvvəlki göndərmə göndərmələrin sırasındakı boşluğun arxasında ilişib qalıb. Bu göndərmə həmin boşluğa düşür. Boşluq dolduqdan sonra əvvəlki göndərmə keçə bilər, ona görə onu yenidən göndərməyin.</string>
+	<string name="vlt12_master_password_again">Davam etmək üçün seyf parolunu yazın.</string>
 </resources>

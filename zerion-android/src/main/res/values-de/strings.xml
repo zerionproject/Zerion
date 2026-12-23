@@ -3648,4 +3648,8 @@
 	<string name="set11_wipe_password_unreadable">Das Lösch-Passwort konnte nicht gelesen werden. Starte Zerion neu.</string>
 	<string name="set11_password_checks_used_up">Das Passwort wurde zu oft geprüft. Versuche es später noch einmal.</string>
 	<string name="st_about_motto">Privatsphäre ist ein Recht, kein Privileg.</string>
+	<string name="rem12_xmr_tx_locked">Gesperrt</string>
+	<string name="rem12_xmr_tx_locked_note">Der Absender hat diese Zahlung gesperrt. Sie kann erst ausgegeben werden, wenn die Sperre endet.</string>
+	<string name="rem12_eth_warning_goes_before">Eine frühere Zahlung steckt hinter einer Lücke in der Reihenfolge der Zahlungen fest. Diese Zahlung füllt die Lücke. Die frühere kann durchgehen, sobald die Lücke gefüllt ist. Sende sie also nicht noch einmal.</string>
+	<string name="vlt12_master_password_again">Gib das Tresor-Passwort ein, um fortzufahren.</string>
 </resources>

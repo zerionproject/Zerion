@@ -3571,4 +3571,8 @@
 	<string name="set11_wipe_password_unreadable">消去パスワードを読み取れませんでした。Zerion を再起動してください。</string>
 	<string name="set11_password_checks_used_up">パスワードの確認回数が多すぎます。しばらくしてからもう一度お試しください。</string>
 	<string name="st_about_motto">プライバシーは権利であり、特権ではありません。</string>
+	<string name="rem12_xmr_tx_locked">ロック中</string>
+	<string name="rem12_xmr_tx_locked_note">送金元がこの支払いをロックしました。ロックが終わるまで使えません。</string>
+	<string name="rem12_eth_warning_goes_before">送金の順番に抜けがあり、以前の送金がその後ろで止まっています。この送金はその抜けに入ります。抜けが埋まれば以前の送金は処理されるので、もう一度送らないでください。</string>
+	<string name="vlt12_master_password_again">続けるには、保管庫のパスワードを入力してください。</string>
 </resources>

@@ -3642,4 +3642,8 @@
 	<string name="set11_wipe_password_unreadable">خواندن رمز عبور پاک‌سازی ممکن نشد. Zerion را دوباره راه‌اندازی کنید.</string>
 	<string name="set11_password_checks_used_up">رمز عبور بیش از حد بررسی شد. بعداً دوباره تلاش کنید.</string>
 	<string name="st_about_motto">حریم خصوصی یک حق است، نه یک امتیاز.</string>
+	<string name="rem12_xmr_tx_locked">قفل‌شده</string>
+	<string name="rem12_xmr_tx_locked_note">فرستنده این پرداخت را قفل کرده است. تا پایان قفل نمی‌توان آن را خرج کرد.</string>
+	<string name="rem12_eth_warning_goes_before">یک ارسال قبلی پشت یک جای خالی در ترتیب ارسال‌ها گیر کرده است. این ارسال در آن جای خالی قرار می‌گیرد. وقتی جای خالی پر شود، ارسال قبلی می‌تواند انجام شود، پس آن را دوباره ارسال نکنید.</string>
+	<string name="vlt12_master_password_again">برای ادامه، رمز عبور گاوصندوق را وارد کنید.</string>
 </resources>

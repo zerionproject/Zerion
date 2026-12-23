@@ -3644,4 +3644,8 @@
 	<string name="set11_wipe_password_unreadable">Lozinku za brisanje nije moguće pročitati. Ponovo pokreni Zerion.</string>
 	<string name="set11_password_checks_used_up">Lozinka je proveravana previše puta. Pokušaj ponovo kasnije.</string>
 	<string name="st_about_motto">Privatnost je pravo, a ne privilegija.</string>
+	<string name="rem12_xmr_tx_locked">Zaključano</string>
+	<string name="rem12_xmr_tx_locked_note">Pošiljalac je zaključao ovu uplatu. Ne može da se potroši dok zaključavanje ne istekne.</string>
+	<string name="rem12_eth_warning_goes_before">Ranije slanje je zastalo iza praznog mesta u redosledu slanja. Ovo slanje zauzima prazno mesto. Ranije slanje će moći da prođe kada se mesto popuni, zato ga ne šalji ponovo.</string>
+	<string name="vlt12_master_password_again">Upiši lozinku sefa da nastaviš.</string>
 </resources>
