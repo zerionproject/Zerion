@@ -26,9 +26,9 @@ public class TorBinaryPinsTest {
 	private static final String TOR_ARM32 =
 			"dc143d69e309a95fe80a7c5b88fefbc58fefe4eeda1cb7efb9dd673862d4130c";
 	private static final String LYREBIRD_ARM64 =
-			"9de80888ad67dfc30b8a0494e24f796a86fa7b3f589fb0bcdaef980ad6356ea1";
+			"d2d3f8c8f2c3b478cc85ddbeebd5fde57d4d931a813c490eedb1fc3c8d1b1149";
 	private static final String LYREBIRD_ARM32 =
-			"fbc7865b52623bcfc3efe670c0a56797067bcfe33c788b972e93a5e82d897be0";
+			"43c0b38b13d7026f0853f4edf3e71bca0be3cd45d33f8239a5a4dd6090f4f3a0";
 
 	@Rule
 	public final TemporaryFolder tmp = new TemporaryFolder();

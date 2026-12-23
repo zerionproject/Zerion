@@ -113,12 +113,12 @@ records the resolved commits in `out/SOURCES.txt` and the SHA-256 of each
   update can start from it.
 - libevent 2.1.13-stable and zlib 1.4 are still the newest stable releases
   of their projects; the newer libevent tags are 2.2 alpha releases.
-- lyrebird stays at 0.10.0 on Go 1.26.11 in this update and its hashes are
-  unchanged. lyrebird 0.10.1 (2026-12-01) and 0.10.2 (2026-12-17) move its
-  snowflake library to 2.15.5 with pion/dtls 3.1.14 and golang.org/x/net
-  0.64.0, which upstream names as security updates, and Go 1.26.12
-  (2026-12-08) has security fixes in mime, mime/multipart and net/http;
-  they are left to an update of `../lyrebird-android`.
+- lyrebird moved from 0.10.0 on Go 1.26.11 to 0.10.2 on Go 1.26.12 in a
+  second step on the same day. lyrebird 0.10.1 (2026-12-01) and 0.10.2
+  (2026-12-17) move its snowflake library to 2.15.5 with pion/dtls 3.1.14
+  and golang.org/x/net 0.64.0, which upstream names as security updates,
+  and Go 1.26.12 (2026-12-08) has security fixes in mime, mime/multipart
+  and net/http; the record is `../lyrebird-android/PROVENANCE.md`.
 
 ## Dependency review (2026-11-18)
 
@@ -282,9 +282,11 @@ all three places.
   directory. In both the sources resolved to the pinned commits, and the
   NDK r29 zip kept from the 2026-10-18 download was checked against the
   pinned SHA-256 inside each environment before it was unpacked there; the
-  lyrebird build that follows in the same recipe line gave the unchanged
-  hashes pinned in `../lyrebird-android/PROVENANCE.md` in both environments
-  as well. The executables are `DYN` with `BIND_NOW` and `NOW PIE` flags, no
+  lyrebird build that follows in the same recipe line gave the hashes of
+  lyrebird 0.10.0, unchanged, in both environments as well, and when both
+  environments ran the line again later that day with lyrebird 0.10.2 on
+  Go 1.26.12, they gave these Tor hashes once more and the lyrebird hashes
+  pinned in `../lyrebird-android/PROVENANCE.md`. The executables are `DYN` with `BIND_NOW` and `NOW PIE` flags, no
   text relocations, a `GNU_STACK` segment with `RW` only and `LOAD`
   alignment of 16 KB (arm64-v8a) and 4 KB (armeabi-v7a), and they contain
   the strings `Tor 0.4.9.18`, the git id `5c3821948ec0b73c`,

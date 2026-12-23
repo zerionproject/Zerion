@@ -69,7 +69,7 @@ the pin gates verify, so a checkout without them cannot produce an APK.
   lyrebird executable with `packaging/lyrebird-android/fdroid-build.sh`, from
   the NDK r29 it verified, so the line stays as it is and needs no Debian
   package beyond what the build image and the Tor build already use (curl, git,
-  tar, gzip and unzip, and gpgv or sqv for the tag signature; apt depends on
+  tar, gzip and unzip, and gpgv or sqv for the release signature; apt depends on
   one of the two, so the build server image carries at least one).
 - Then run the reproducible app build: `assembleOfficialRelease -Pfdroid`
   (`gradle.properties` already sets `fdroid=true` and the build refuses any
@@ -218,7 +218,7 @@ tarballs, so the pinned hashes would have to be re-recorded from that build.
 
 The Tor executable is built the same way by `packaging/tor-android/fdroid-build.sh`: the Tor release tag, libevent, OpenSSL and zlib are cloned at pinned commits that the script asserts, NDK r29 is downloaded and verified by hash, and the two `libtor.so` files land in `packaging/tor-android/out/`, where the Gradle build reads them and verifies them against `binaries.sha256` before packaging. The pins, the recorded hashes and the reproduction evidence are in `packaging/tor-android/PROVENANCE.md`.
 
-The lyrebird pluggable-transport executable is built by `packaging/lyrebird-android/fdroid-build.sh`, which the Tor script runs last: lyrebird is cloned at the commit of its release tag, which the script asserts, the tag's signature is verified against the signer's key committed in `packaging/lyrebird-android/keys/`, the official Go toolchain archive is downloaded and verified by hash, the Go modules are fetched through the Go module proxy and must match the tag's `go.sum`, and the two `liblyrebird.so` files land in `packaging/lyrebird-android/out/`, where the Gradle build reads them and verifies them against the same `binaries.sha256`. The step needs network access to `dl.google.com`, `gitlab.torproject.org` and `proxy.golang.org`, as the Tor step needs it for its sources and the NDK. The pins, the recorded hashes and the reproduction evidence are in `packaging/lyrebird-android/PROVENANCE.md`.
+The lyrebird pluggable-transport executable is built by `packaging/lyrebird-android/fdroid-build.sh`, which the Tor script runs last: lyrebird is cloned at the commit of its release tag, which the script asserts, the signature of the tag, or of the commit when the tag is not an annotated one, is verified against the signer's key committed in `packaging/lyrebird-android/keys/`, the official Go toolchain archive is downloaded and verified by hash, the Go modules are fetched through the Go module proxy and must match the tag's `go.sum`, and the two `liblyrebird.so` files land in `packaging/lyrebird-android/out/`, where the Gradle build reads them and verifies them against the same `binaries.sha256`. The step needs network access to `dl.google.com`, `gitlab.torproject.org` and `proxy.golang.org`, as the Tor step needs it for its sources and the NDK. The pins, the recorded hashes and the reproduction evidence are in `packaging/lyrebird-android/PROVENANCE.md`.
 
 ## Reproducibility of the shipped library
 

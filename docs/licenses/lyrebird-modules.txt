@@ -1,41 +1,41 @@
 Licence and notice texts of the lyrebird executable (liblyrebird.so)
 
 Written by packaging/lyrebird-android/build-lyrebird-android.sh from the
-pinned sources: lyrebird 0.10.0 at commit 59ac7e400c384773f5584dbe366516ad04a33d9f,
-Go 1.26.11 and the modules of lyrebird's go.sum that the build links
+pinned sources: lyrebird 0.10.2 at commit 0b5d00a0abb2ba558b242713be19a96b377a64fd,
+Go 1.26.12 and the modules of lyrebird's go.sum that the build links
 for arm64-v8a and armeabi-v7a. Each file is taken from the module root and
 from every directory between the root and a linked package. Each distinct
 text appears once, after a line of = signs and the list of the files that
 carry it; line endings are normalised to LF.
 
-Linked modules (61):
+Linked modules (62):
   filippo.io/edwards25519 v1.2.0
-  github.com/andybalholm/brotli v1.2.2
-  github.com/aws/aws-sdk-go-v2 v1.43.4
+  github.com/andybalholm/brotli v1.2.7
+  github.com/aws/aws-sdk-go-v2 v1.48.0
   github.com/aws/aws-sdk-go-v2/config v1.32.35
-  github.com/aws/aws-sdk-go-v2/credentials v1.19.34
-  github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.18.35
-  github.com/aws/aws-sdk-go-v2/internal/configsources v1.4.35
-  github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.7.35
-  github.com/aws/aws-sdk-go-v2/internal/v4a v1.4.36
-  github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.15
-  github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.13.35
-  github.com/aws/aws-sdk-go-v2/service/signin v1.5.4
+  github.com/aws/aws-sdk-go-v2/credentials v1.21.0
+  github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.9
+  github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.12
+  github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.12
+  github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.12
+  github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.25
+  github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.12
+  github.com/aws/aws-sdk-go-v2/service/signin v1.13.1
   github.com/aws/aws-sdk-go-v2/service/sqs v1.46.4
-  github.com/aws/aws-sdk-go-v2/service/sso v1.33.4
-  github.com/aws/aws-sdk-go-v2/service/ssooidc v1.38.4
-  github.com/aws/aws-sdk-go-v2/service/sts v1.45.4
-  github.com/aws/smithy-go v1.27.6
+  github.com/aws/aws-sdk-go-v2/service/sso v1.39.5
+  github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.5
+  github.com/aws/aws-sdk-go-v2/service/sts v1.52.0
+  github.com/aws/smithy-go v1.28.9
   github.com/dchest/siphash v1.2.3
   github.com/golang/mock v1.6.0
   github.com/google/uuid v1.6.0
-  github.com/klauspost/compress v1.19.2
+  github.com/klauspost/compress v1.20.2
   github.com/klauspost/cpuid/v2 v2.4.0
   github.com/klauspost/reedsolomon v1.14.1
   github.com/miekg/dns v1.1.72
   github.com/patrickmn/go-cache v2.1.0+incompatible
   github.com/pion/datachannel v1.6.2
-  github.com/pion/dtls/v3 v3.1.5
+  github.com/pion/dtls/v3 v3.1.14
   github.com/pion/ice/v4 v4.4.1
   github.com/pion/interceptor v0.1.47
   github.com/pion/logging v0.2.4
@@ -48,6 +48,7 @@ Linked modules (61):
   github.com/pion/srtp/v3 v3.0.13
   github.com/pion/stun/v3 v3.1.6
   github.com/pion/transport/v4 v4.1.0
+  github.com/pion/transport/v5 v5.0.0
   github.com/pion/turn/v5 v5.0.12
   github.com/pion/webrtc/v4 v4.2.18
   github.com/pkg/errors v0.9.1
@@ -63,21 +64,21 @@ Linked modules (61):
   gitlab.com/yawning/edwards25519-extra v0.0.0-20231005122941-2149dcafc266
   gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/goptlib v1.6.0
   gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/ptutil v0.0.0-20250815012447-418f76dcf315
-  gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake/v2 v2.15.3
+  gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake/v2 v2.15.5
   gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/webtunnel v0.0.7
-  golang.org/x/crypto v0.57.0
-  golang.org/x/net v0.59.0
-  golang.org/x/sys v0.48.0
-  golang.org/x/text v0.42.0
+  golang.org/x/crypto v0.60.0
+  golang.org/x/net v0.64.0
+  golang.org/x/sys v0.50.0
+  golang.org/x/text v0.44.0
   golang.org/x/time v0.15.0
 
 ================================================================================
 The text below is in:
-  Go standard library and runtime go1.26.11 LICENSE
-  golang.org/x/crypto v0.57.0 LICENSE
-  golang.org/x/net v0.59.0 LICENSE
-  golang.org/x/sys v0.48.0 LICENSE
-  golang.org/x/text v0.42.0 LICENSE
+  Go standard library and runtime go1.26.12 LICENSE
+  golang.org/x/crypto v0.60.0 LICENSE
+  golang.org/x/net v0.64.0 LICENSE
+  golang.org/x/sys v0.50.0 LICENSE
+  golang.org/x/text v0.44.0 LICENSE
   golang.org/x/time v0.15.0 LICENSE
 ================================================================================
 
@@ -111,11 +112,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
 The text below is in:
-  Go standard library and runtime go1.26.11 PATENTS
-  golang.org/x/crypto v0.57.0 PATENTS
-  golang.org/x/net v0.59.0 PATENTS
-  golang.org/x/sys v0.48.0 PATENTS
-  golang.org/x/text v0.42.0 PATENTS
+  Go standard library and runtime go1.26.12 PATENTS
+  golang.org/x/crypto v0.60.0 PATENTS
+  golang.org/x/net v0.64.0 PATENTS
+  golang.org/x/sys v0.50.0 PATENTS
+  golang.org/x/text v0.44.0 PATENTS
   golang.org/x/time v0.15.0 PATENTS
 ================================================================================
 
@@ -145,7 +146,7 @@ shall terminate as of the date such litigation is filed.
 ================================================================================
 The text below is in:
   filippo.io/edwards25519 v1.2.0 LICENSE
-  github.com/andybalholm/brotli v1.2.2 flate/LICENSE
+  github.com/aws/smithy-go v1.28.9 transport/http/protocol/internal/json/internal/stdlib/LICENSE
   github.com/refraction-networking/utls v1.8.2 LICENSE
 ================================================================================
 
@@ -179,7 +180,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
 The text below is in:
-  github.com/andybalholm/brotli v1.2.2 LICENSE
+  github.com/andybalholm/brotli v1.2.7 LICENSE
 ================================================================================
 
 Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
@@ -205,19 +206,19 @@ THE SOFTWARE.
 ================================================================================
 The text below is in:
   github.com/aws/aws-sdk-go-v2/config v1.32.35 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2/credentials v1.19.34 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.18.35 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2/internal/configsources v1.4.35 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.7.35 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2/internal/v4a v1.4.36 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.15 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.13.35 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2/service/signin v1.5.4 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2/credentials v1.21.0 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.9 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.12 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.12 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.12 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.25 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.12 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2/service/signin v1.13.1 LICENSE.txt
   github.com/aws/aws-sdk-go-v2/service/sqs v1.46.4 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2/service/ssooidc v1.38.4 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2/service/sso v1.33.4 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2/service/sts v1.45.4 LICENSE.txt
-  github.com/aws/aws-sdk-go-v2 v1.43.4 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.5 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2/service/sso v1.39.5 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2/service/sts v1.52.0 LICENSE.txt
+  github.com/aws/aws-sdk-go-v2 v1.48.0 LICENSE.txt
   github.com/golang/mock v1.6.0 LICENSE
 ================================================================================
 
@@ -426,7 +427,7 @@ The text below is in:
 
 ================================================================================
 The text below is in:
-  github.com/aws/aws-sdk-go-v2 v1.43.4 NOTICE.txt
+  github.com/aws/aws-sdk-go-v2 v1.48.0 NOTICE.txt
 ================================================================================
 
 AWS SDK for Go
@@ -435,8 +436,8 @@ Copyright 2014-2015 Stripe, Inc.
 
 ================================================================================
 The text below is in:
-  github.com/aws/aws-sdk-go-v2 v1.43.4 internal/sync/singleflight/LICENSE
-  github.com/aws/smithy-go v1.27.6 internal/sync/singleflight/LICENSE
+  github.com/aws/aws-sdk-go-v2 v1.48.0 internal/sync/singleflight/LICENSE
+  github.com/aws/smithy-go v1.28.9 internal/sync/singleflight/LICENSE
 ================================================================================
 
 Copyright (c) 2009 The Go Authors. All rights reserved.
@@ -470,7 +471,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
 The text below is in:
-  github.com/aws/smithy-go v1.27.6 LICENSE
+  github.com/aws/smithy-go v1.28.9 LICENSE
 ================================================================================
 
 
@@ -651,7 +652,7 @@ The text below is in:
 
 ================================================================================
 The text below is in:
-  github.com/aws/smithy-go v1.27.6 NOTICE
+  github.com/aws/smithy-go v1.28.9 NOTICE
 ================================================================================
 
 Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
@@ -819,7 +820,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
 The text below is in:
-  github.com/klauspost/compress v1.19.2 LICENSE
+  github.com/klauspost/compress v1.20.2 LICENSE
 ================================================================================
 
 Copyright (c) 2012 The Go Authors. All rights reserved.
@@ -1129,7 +1130,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ================================================================================
 The text below is in:
-  github.com/klauspost/compress v1.19.2 internal/snapref/LICENSE
+  github.com/klauspost/compress v1.20.2 internal/snapref/LICENSE
 ================================================================================
 
 Copyright (c) 2011 The Snappy-Go Authors. All rights reserved.
@@ -1162,7 +1163,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
 The text below is in:
-  github.com/klauspost/compress v1.19.2 zstd/internal/xxhash/LICENSE.txt
+  github.com/klauspost/compress v1.20.2 zstd/internal/xxhash/LICENSE.txt
 ================================================================================
 
 Copyright (c) 2016 Caleb Spare
@@ -1308,7 +1309,7 @@ THE SOFTWARE.
 ================================================================================
 The text below is in:
   github.com/pion/datachannel v1.6.2 LICENSE
-  github.com/pion/dtls/v3 v3.1.5 LICENSE
+  github.com/pion/dtls/v3 v3.1.14 LICENSE
   github.com/pion/ice/v4 v4.4.1 LICENSE
   github.com/pion/interceptor v0.1.47 LICENSE
   github.com/pion/rtcp v1.2.17 LICENSE
@@ -1317,6 +1318,7 @@ The text below is in:
   github.com/pion/srtp/v3 v3.0.13 LICENSE
   github.com/pion/stun/v3 v3.1.6 LICENSE
   github.com/pion/transport/v4 v4.1.0 LICENSE
+  github.com/pion/transport/v5 v5.0.0 LICENSE
   github.com/pion/turn/v5 v5.0.12 LICENSE
   github.com/pion/webrtc/v4 v4.2.18 LICENSE
 ================================================================================
@@ -1911,7 +1913,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
 The text below is in:
-  gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird 0.10.0 LICENSE-GPL3.txt
+  gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird 0.10.2 LICENSE-GPL3.txt
 ================================================================================
 
                     GNU GENERAL PUBLIC LICENSE
@@ -2591,7 +2593,7 @@ Public License instead of this License.  But first, please read
 
 ================================================================================
 The text below is in:
-  gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird 0.10.0 LICENSE
+  gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird 0.10.2 LICENSE
 ================================================================================
 
 Copyright (c) 2023, The Tor Project
@@ -2691,7 +2693,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
 The text below is in:
-  gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake/v2 v2.15.3 LICENSE
+  gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake/v2 v2.15.5 LICENSE
 ================================================================================
 
               This file contains the license for "Snowflake"

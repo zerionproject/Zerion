@@ -2,11 +2,11 @@
 # ABI and library: <abi>/<library> <sha256>. The build verifies the Tor
 # executables built by packaging/tor-android (Tor 0.4.9.18, see its
 # PROVENANCE.md) and the lyrebird executables built by
-# packaging/lyrebird-android (lyrebird 0.10.0, see its PROVENANCE.md) against
+# packaging/lyrebird-android (lyrebird 0.10.2, see its PROVENANCE.md) against
 # these values before they are packaged, and the app verifies the file it is
 # about to execute against them before every Tor start. Only the ABIs listed
 # here are packaged.
 arm64-v8a/libtor.so 12b2c04b957a7a7d326674fd9a59cb05bb7d0491ba8ff88097aef91208bff586
 armeabi-v7a/libtor.so dc143d69e309a95fe80a7c5b88fefbc58fefe4eeda1cb7efb9dd673862d4130c
-arm64-v8a/liblyrebird.so 9de80888ad67dfc30b8a0494e24f796a86fa7b3f589fb0bcdaef980ad6356ea1
-armeabi-v7a/liblyrebird.so fbc7865b52623bcfc3efe670c0a56797067bcfe33c788b972e93a5e82d897be0
+arm64-v8a/liblyrebird.so d2d3f8c8f2c3b478cc85ddbeebd5fde57d4d931a813c490eedb1fc3c8d1b1149
+armeabi-v7a/liblyrebird.so 43c0b38b13d7026f0853f4edf3e71bca0be3cd45d33f8239a5a4dd6090f4f3a0
