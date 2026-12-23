@@ -2705,6 +2705,60 @@ public class XmrWalletManagerTest {
 				heldPendingSends().isEmpty());
 	}
 
+	@Test
+	public void aSlowPriceFetchDoesNotHoldTheThreadThatChecksPasswords()
+			throws Exception {
+		java.util.concurrent.ExecutorService crypto =
+				java.util.concurrent.Executors.newSingleThreadExecutor();
+		java.util.concurrent.ExecutorService price =
+				java.util.concurrent.Executors.newSingleThreadExecutor();
+		java.util.concurrent.CountDownLatch fetching =
+				new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.CountDownLatch answer =
+				new java.util.concurrent.CountDownLatch(1);
+		try {
+			XmrWalletManager m = new XmrWalletManager(tmpBase, vault, store,
+					engine, crypto, Runnable::run);
+			m.setPriceExecutor(price);
+			m.setTorSocksPort(9050);
+			String[] thread = new String[1];
+			m.usePriceSource((port, tag) -> {
+				thread[0] = Thread.currentThread().getName();
+				fetching.countDown();
+				try {
+					answer.await(60, java.util.concurrent.TimeUnit.SECONDS);
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+				}
+				return new XmrPrice.Rates(150.0, 140.0);
+			});
+			m.loadPrice();
+			assertTrue(fetching.await(30,
+					java.util.concurrent.TimeUnit.SECONDS));
+			java.util.concurrent.CountDownLatch answered =
+					new java.util.concurrent.CountDownLatch(1);
+			m.whenNeedsPassword("id", needs -> answered.countDown());
+			assertTrue("work on the password thread runs while the price "
+					+ "is still being fetched", answered.await(10,
+					java.util.concurrent.TimeUnit.SECONDS));
+			assertNull(m.getXmrRates().getValue());
+			answer.countDown();
+			awaitTrue(() -> m.getXmrRates().getValue() != null, AWAIT_MS);
+			assertEquals(150.0, m.getXmrRates().getValue().usd, 0);
+		} finally {
+			answer.countDown();
+			crypto.shutdownNow();
+			price.shutdownNow();
+		}
+		String source = new String(Files.readAllBytes(java.nio.file.Paths.get(
+				"src/main/java/com/professor/zerion/android/vault/wallet/xmr/"
+						+ "XmrWalletManager.java")),
+				java.nio.charset.StandardCharsets.UTF_8);
+		assertTrue("the app gives the price fetch its own thread",
+				source.contains("priceExecutor = XmrSessionThreads"
+						+ ".singleThread(\"XmrPrice\");"));
+	}
+
 	private static final class FakeVaultGate implements VaultGate {
 		boolean unlocked = true;
 		long generation = 5;

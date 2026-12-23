@@ -34,6 +34,7 @@ public final class XmrWalletManager
 
 	private final java.util.concurrent.Executor cryptoExecutor;
 	private final java.util.concurrent.Executor sessionExecutor;
+	private volatile java.util.concurrent.Executor priceExecutor;
 
 	private final XmrSyncManager syncManager;
 	private volatile int torSocksPort = -1;
@@ -121,6 +122,7 @@ public final class XmrWalletManager
 				"xmr"), vaultManager, walletStore, engine,
 				XmrSessionThreads.singleThread("XmrCrypto"),
 				XmrSessionThreads.singleThread("XmrSession"));
+		priceExecutor = XmrSessionThreads.singleThread("XmrPrice");
 		bindToSection();
 	}
 
@@ -141,6 +143,7 @@ public final class XmrWalletManager
 		this.engine = engine;
 		this.cryptoExecutor = cryptoExecutor;
 		this.sessionExecutor = sessionExecutor;
+		this.priceExecutor = cryptoExecutor;
 		this.syncManager = new XmrSyncManager(sessionExecutor,
 				this::syncOwnsCurrent, this::publishStatusWithOverlay, 10000);
 		this.syncManager.setHistorySink(this::publishHistoryWithOverlay);
@@ -1215,6 +1218,7 @@ public final class XmrWalletManager
 	}
 
 	private final Object priceLock = new Object();
+	private long priceFetchedAt;
 	private volatile com.professor.zerion.android.vault.wallet.PriceAge
 			priceAge = com.professor.zerion.android.vault.wallet.PriceAge
 			.none();
@@ -1299,8 +1303,12 @@ public final class XmrWalletManager
 		});
 	}
 
+	void setPriceExecutor(java.util.concurrent.Executor executor) {
+		priceExecutor = executor;
+	}
+
 	public void loadPrice() {
-		cryptoExecutor.execute(() -> {
+		priceExecutor.execute(() -> {
 			try {
 				if (!fiatShown()) return;
 				int port = torSocksPort;
@@ -1308,11 +1316,12 @@ public final class XmrWalletManager
 				String tag = com.professor.zerion.android.vault.wallet.btc
 						.TorIsolation.price("xmr");
 				XmrPrice.Rates r = priceSource.fetch(port, tag);
-				if (r != null && !r.isEmpty()) {
-					persistXmrRates(r);
+				if (r != null && !r.isEmpty() && fiatShown()) {
+					long at = persistXmrRates(r);
 					synchronized (priceLock) {
+						priceFetchedAt = at;
 						priceAge = com.professor.zerion.android.vault.wallet
-								.PriceAge.of(r, System.currentTimeMillis());
+								.PriceAge.of(r, at);
 						xmrRates.postValue(r);
 					}
 				}
@@ -1337,6 +1346,7 @@ public final class XmrWalletManager
 					XmrPrice.Rates r = XmrPrice.Rates.fromJson(cached);
 					if (!r.isEmpty()) {
 						synchronized (priceLock) {
+							if (at < priceFetchedAt) return;
 							priceAge = com.professor.zerion.android.vault
 									.wallet.PriceAge.of(r, at);
 							xmrRates.postValue(r);
@@ -1348,16 +1358,18 @@ public final class XmrWalletManager
 		});
 	}
 
-	private void persistXmrRates(XmrPrice.Rates r) {
+	private long persistXmrRates(XmrPrice.Rates r) {
+		long at = System.currentTimeMillis();
 		try {
 			synchronized (walletStore.settingsMonitor()) {
 				org.json.JSONObject o = settingsObject();
 				o.put("xmrPriceRates", r.toJson());
-				o.put("xmrPriceAt", System.currentTimeMillis());
+				o.put("xmrPriceAt", at);
 				walletStore.writeSettings(o.toString());
 			}
 		} catch (Throwable ignored) {
 		}
+		return at;
 	}
 
 	private boolean syncOwnsCurrent(String walletId, long epoch) {
