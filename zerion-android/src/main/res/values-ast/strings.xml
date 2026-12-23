@@ -3565,4 +3565,9 @@
 	<string name="eth_ux10_swap_status_checking">Comprobando l\'estáu</string>
 	<string name="eth_ux10_refresh_running">Anovar, anovando agora</string>
 	<string name="st_about_thanks">Gracies a toles persones que prueben Zerion, informen de problemes y ayuden a ameyoralu.</string>
+	<string name="set11_password_checking">Comprobando la contraseña</string>
+	<string name="set11_password_check_failed">Nun se pudo comprobar la contraseña nesti momentu. Nun se camudó nada. Volvi tentalo.</string>
+	<string name="set11_usb_connected_now">Hai un ordenador conectáu per USB agora mesmo. L\'espantu per USB va actuar en cuantes que lu actives.</string>
+	<string name="set11_wipe_password_unreadable">Nun se pudo lleer la contraseña de desaniciu. Reanicia Zerion.</string>
+	<string name="set11_password_checks_used_up">La contraseña comprobóse demasiaes vegaes. Volvi tentalo más tarde.</string>
 </resources>

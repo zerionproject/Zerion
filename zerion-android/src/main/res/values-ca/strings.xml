@@ -3635,4 +3635,9 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="eth_ux10_swap_status_checking">S\'està comprovant l\'estat</string>
 	<string name="eth_ux10_refresh_running">Actualitza, s\'està actualitzant ara</string>
 	<string name="st_about_thanks">Gràcies a totes les persones que proven Zerion, informen de problemes i ajuden a millorar-lo.</string>
+	<string name="set11_password_checking">S\'està comprovant la contrasenya</string>
+	<string name="set11_password_check_failed">Ara mateix no s\'ha pogut comprovar la contrasenya. No s\'ha canviat res. Torna-ho a provar.</string>
+	<string name="set11_usb_connected_now">Ara mateix hi ha un ordinador connectat per USB. El pànic per USB actuarà tan bon punt l\'activis.</string>
+	<string name="set11_wipe_password_unreadable">No s\'ha pogut llegir la contrasenya d\'esborrat. Reinicia Zerion.</string>
+	<string name="set11_password_checks_used_up">La contrasenya s\'ha comprovat massa vegades. Torna-ho a provar més tard.</string>
 </resources>

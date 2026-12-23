@@ -3716,4 +3716,9 @@
 	<string name="eth_ux10_swap_status_checking">Comprobando el estado</string>
 	<string name="eth_ux10_refresh_running">Actualizar, actualizando ahora</string>
 	<string name="st_about_thanks">Gracias a todas las personas que prueban Zerion, informan de problemas y ayudan a mejorarlo.</string>
+	<string name="set11_password_checking">Comprobando la contraseña</string>
+	<string name="set11_password_check_failed">No se pudo comprobar la contraseña en este momento. No se ha cambiado nada. Vuelve a intentarlo.</string>
+	<string name="set11_usb_connected_now">Hay un ordenador conectado por USB ahora mismo. El pánico por USB actuará en cuanto lo actives.</string>
+	<string name="set11_wipe_password_unreadable">No se pudo leer la contraseña de borrado. Reinicia Zerion.</string>
+	<string name="set11_password_checks_used_up">La contraseña se ha comprobado demasiadas veces. Vuelve a intentarlo más tarde.</string>
 </resources>

@@ -3781,4 +3781,9 @@
 	<string name="eth_ux10_swap_status_checking">O wiriañ ar stad</string>
 	<string name="eth_ux10_refresh_running">Freskaat, o hizivaat bremañ</string>
 	<string name="st_about_thanks">Trugarez d\'an holl re a amprou Zerion, a zanevell kudennoù hag a sikour d\'e wellaat.</string>
+	<string name="set11_password_checking">O wiriañ ar ger-tremen</string>
+	<string name="set11_password_check_failed">N\'eus ket bet gallet gwiriañ ar ger-tremen bremañ. N\'eus bet kemmet netra. Klaskit en-dro.</string>
+	<string name="set11_usb_connected_now">Kevreet eo un urzhiataer dre USB bremañ. Ar panik USB a raio e labour kerkent ha ma weredekaot anezhañ.</string>
+	<string name="set11_wipe_password_unreadable">N\'eus ket bet gallet lenn ar ger-tremen skarzhañ. Adloc\'hit Zerion.</string>
+	<string name="set11_password_checks_used_up">Re alies eo bet gwiriet ar ger-tremen. Klaskit en-dro diwezhatoc\'h.</string>
 </resources>

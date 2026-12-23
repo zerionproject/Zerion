@@ -3638,4 +3638,9 @@
 	<string name="eth_ux10_swap_status_checking">در حال بررسی وضعیت</string>
 	<string name="eth_ux10_refresh_running">به‌روزرسانی، اکنون در حال به‌روزرسانی</string>
 	<string name="st_about_thanks">سپاس از همه کسانی که Zerion را آزمایش می‌کنند، مشکلات را گزارش می‌دهند و به بهتر شدن آن کمک می‌کنند.</string>
+	<string name="set11_password_checking">در حال بررسی رمز عبور</string>
+	<string name="set11_password_check_failed">بررسی رمز عبور در حال حاضر ممکن نشد. چیزی تغییر نکرد. دوباره تلاش کنید.</string>
+	<string name="set11_usb_connected_now">هم‌اکنون رایانه‌ای از طریق USB متصل است. هراس USB به‌محض اینکه آن را فعال کنید عمل می‌کند.</string>
+	<string name="set11_wipe_password_unreadable">خواندن رمز عبور پاک‌سازی ممکن نشد. Zerion را دوباره راه‌اندازی کنید.</string>
+	<string name="set11_password_checks_used_up">رمز عبور بیش از حد بررسی شد. بعداً دوباره تلاش کنید.</string>
 </resources>

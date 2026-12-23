@@ -3618,4 +3618,9 @@
 	<string name="eth_ux10_swap_status_checking">Egoera egiaztatzen</string>
 	<string name="eth_ux10_refresh_running">Eguneratu, orain eguneratzen</string>
 	<string name="st_about_thanks">Eskerrik asko Zerion probatzen, arazoen berri ematen eta hobetzen laguntzen duten guztiei.</string>
+	<string name="set11_password_checking">Pasahitza egiaztatzen</string>
+	<string name="set11_password_check_failed">Ezin izan da pasahitza egiaztatu une honetan. Ez da ezer aldatu. Saiatu berriro.</string>
+	<string name="set11_usb_connected_now">Ordenagailu bat USB bidez konektatuta dago une honetan. USB larrialdiak berehala jardungo du gaitzen duzunean.</string>
+	<string name="set11_wipe_password_unreadable">Ezin izan da ezabatze-pasahitza irakurri. Berrabiarazi Zerion.</string>
+	<string name="set11_password_checks_used_up">Pasahitza gehiegitan egiaztatu da. Saiatu berriro geroago.</string>
 </resources>

@@ -3568,4 +3568,9 @@
 	<string name="eth_ux10_swap_status_checking">အခြေအနေကို စစ်ဆေးနေသည်</string>
 	<string name="eth_ux10_refresh_running">ပြန်လည်ဆန်းသစ်မည်၊ ယခု အပ်ဒိတ်လုပ်နေသည်</string>
 	<string name="st_about_thanks">Zerion ကို စမ်းသပ်ပေးသူ၊ ပြဿနာများကို တင်ပြပေးသူနှင့် ပိုမိုကောင်းမွန်အောင် ကူညီပေးသူ အားလုံးကို ကျေးဇူးတင်ပါသည်။</string>
+	<string name="set11_password_checking">စကားဝှက်ကို စစ်ဆေးနေသည်</string>
+	<string name="set11_password_check_failed">စကားဝှက်ကို ယခု စစ်ဆေး၍ မရပါ။ ဘာမှ မပြောင်းလဲခဲ့ပါ။ ထပ်ကြိုးစားပါ။</string>
+	<string name="set11_usb_connected_now">ယခု ကွန်ပျူတာတစ်လုံးကို USB ဖြင့် ချိတ်ဆက်ထားသည်။ USB ထိတ်လန့်ခလုတ်ကို ဖွင့်လိုက်သည်နှင့် ချက်ချင်း အလုပ်လုပ်ပါမည်။</string>
+	<string name="set11_wipe_password_unreadable">အပြီးဖျက် စကားဝှက်ကို ဖတ်၍ မရပါ။ Zerion ကို ပြန်စတင်ပါ။</string>
+	<string name="set11_password_checks_used_up">စကားဝှက်ကို အကြိမ်များလွန်းစွာ စစ်ဆေးခဲ့သည်။ နောက်မှ ထပ်ကြိုးစားပါ။</string>
 </resources>

@@ -3637,4 +3637,9 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="eth_ux10_swap_status_checking">Az állapot ellenőrzése</string>
 	<string name="eth_ux10_refresh_running">Frissítés, frissítés folyamatban</string>
 	<string name="st_about_thanks">Köszönjük mindenkinek, aki teszteli a Zeriont, hibákat jelent, és segít jobbá tenni.</string>
+	<string name="set11_password_checking">Jelszó ellenőrzése</string>
+	<string name="set11_password_check_failed">A jelszót most nem sikerült ellenőrizni. Semmi sem változott. Próbálja újra.</string>
+	<string name="set11_usb_connected_now">Most egy számítógép csatlakozik USB-n keresztül. Az USB-pánik azonnal közbelép, amint bekapcsolja.</string>
+	<string name="set11_wipe_password_unreadable">A törlési jelszót nem sikerült beolvasni. Indítsa újra a Zeriont.</string>
+	<string name="set11_password_checks_used_up">A jelszó ellenőrzése túl sokszor történt meg. Próbálja újra később.</string>
 </resources>

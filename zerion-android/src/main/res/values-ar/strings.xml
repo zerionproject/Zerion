@@ -3929,4 +3929,9 @@
 	<string name="eth_ux10_swap_status_checking">جارٍ التحقق من الحالة</string>
 	<string name="eth_ux10_refresh_running">تحديث، جارٍ التحديث الآن</string>
 	<string name="st_about_thanks">شكرًا لكل من يختبر Zerion ويبلّغ عن المشكلات ويساعد في تحسينه.</string>
+	<string name="set11_password_checking">جارٍ التحقق من كلمة المرور</string>
+	<string name="set11_password_check_failed">تعذّر التحقق من كلمة المرور الآن. لم يتغيّر شيء. حاول مرة أخرى.</string>
+	<string name="set11_usb_connected_now">يوجد حاسوب متصل عبر USB الآن. سيُنفَّذ ذعر USB فور تشغيله.</string>
+	<string name="set11_wipe_password_unreadable">تعذّرت قراءة كلمة مرور المسح. أعد تشغيل Zerion.</string>
+	<string name="set11_password_checks_used_up">تم التحقق من كلمة المرور مرات كثيرة جدًا. حاول مرة أخرى لاحقًا.</string>
 </resources>

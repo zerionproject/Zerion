@@ -3778,4 +3778,9 @@
 	<string name="eth_ux10_swap_status_checking">Sprawdzanie stanu</string>
 	<string name="eth_ux10_refresh_running">Odśwież, trwa aktualizowanie</string>
 	<string name="st_about_thanks">Dziękujemy wszystkim, którzy testują Zerion, zgłaszają problemy i pomagają go ulepszać.</string>
+	<string name="set11_password_checking">Sprawdzanie hasła</string>
+	<string name="set11_password_check_failed">Nie udało się teraz sprawdzić hasła. Nic nie zostało zmienione. Spróbuj ponownie.</string>
+	<string name="set11_usb_connected_now">Komputer jest teraz podłączony przez USB. Reakcja awaryjna na USB zadziała, gdy tylko ją włączysz.</string>
+	<string name="set11_wipe_password_unreadable">Nie udało się odczytać hasła kasującego. Uruchom ponownie Zerion.</string>
+	<string name="set11_password_checks_used_up">Hasło było sprawdzane zbyt wiele razy. Spróbuj ponownie później.</string>
 </resources>

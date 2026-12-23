@@ -3558,4 +3558,9 @@
 	<string name="eth_ux10_swap_status_checking">상태 확인 중</string>
 	<string name="eth_ux10_refresh_running">새로고침, 지금 업데이트 중</string>
 	<string name="st_about_thanks">Zerion을 테스트하고, 문제를 알려 주고, 더 나아지도록 도와주시는 모든 분께 감사드립니다.</string>
+	<string name="set11_password_checking">비밀번호 확인 중</string>
+	<string name="set11_password_check_failed">지금은 비밀번호를 확인할 수 없습니다. 변경된 내용은 없습니다. 다시 시도하세요.</string>
+	<string name="set11_usb_connected_now">지금 컴퓨터가 USB로 연결되어 있습니다. USB 비상 기능은 켜는 즉시 작동합니다.</string>
+	<string name="set11_wipe_password_unreadable">삭제 비밀번호를 읽을 수 없습니다. Zerion을 다시 시작하세요.</string>
+	<string name="set11_password_checks_used_up">비밀번호를 너무 여러 번 확인했습니다. 나중에 다시 시도하세요.</string>
 </resources>

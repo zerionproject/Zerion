@@ -3714,4 +3714,9 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="eth_ux10_swap_status_checking">A verificar o estado</string>
 	<string name="eth_ux10_refresh_running">Atualizar, a atualizar agora</string>
 	<string name="st_about_thanks">Obrigado a todas as pessoas que testam o Zerion, comunicam problemas e ajudam a melhorá-lo.</string>
+	<string name="set11_password_checking">A verificar a palavra-passe</string>
+	<string name="set11_password_check_failed">Não foi possível verificar a palavra-passe neste momento. Nada foi alterado. Tente novamente.</string>
+	<string name="set11_usb_connected_now">Está um computador ligado por USB neste momento. O pânico USB vai atuar assim que o ativar.</string>
+	<string name="set11_wipe_password_unreadable">Não foi possível ler a palavra-passe de limpeza. Reinicie o Zerion.</string>
+	<string name="set11_password_checks_used_up">A palavra-passe foi verificada demasiadas vezes. Tente novamente mais tarde.</string>
 </resources>

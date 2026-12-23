@@ -3618,4 +3618,9 @@
 	<string name="eth_ux10_swap_status_checking">Се проверува статусот</string>
 	<string name="eth_ux10_refresh_running">Освежи, се ажурира сега</string>
 	<string name="st_about_thanks">Благодарност до сите што го тестираат Zerion, пријавуваат проблеми и помагаат да биде подобар.</string>
+	<string name="set11_password_checking">Се проверува лозинката</string>
+	<string name="set11_password_check_failed">Лозинката не можеше да се провери во моментов. Ништо не е променето. Обиди се повторно.</string>
+	<string name="set11_usb_connected_now">Во моментов има компјутер поврзан преку USB. USB паниката ќе дејствува штом ќе ја вклучиш.</string>
+	<string name="set11_wipe_password_unreadable">Лозинката за бришење не можеше да се прочита. Рестартирај го Zerion.</string>
+	<string name="set11_password_checks_used_up">Лозинката беше проверувана премногу често. Обиди се повторно подоцна.</string>
 </resources>

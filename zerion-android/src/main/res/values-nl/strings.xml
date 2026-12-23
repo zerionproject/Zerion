@@ -3638,4 +3638,9 @@ De link opent in je browser, die geen Tor gebruikt.</string>
 	<string name="eth_ux10_swap_status_checking">Status wordt gecontroleerd</string>
 	<string name="eth_ux10_refresh_running">Vernieuwen, wordt nu bijgewerkt</string>
 	<string name="st_about_thanks">Dank aan iedereen die Zerion test, problemen meldt en helpt het beter te maken.</string>
+	<string name="set11_password_checking">Wachtwoord controleren</string>
+	<string name="set11_password_check_failed">Het wachtwoord kon nu niet worden gecontroleerd. Er is niets gewijzigd. Probeer het nog een keer.</string>
+	<string name="set11_usb_connected_now">Er is nu een computer via USB aangesloten. USB-paniek grijpt in zodra je het inschakelt.</string>
+	<string name="set11_wipe_password_unreadable">Het wiswachtwoord kon niet worden gelezen. Start Zerion opnieuw.</string>
+	<string name="set11_password_checks_used_up">Het wachtwoord is te vaak gecontroleerd. Probeer het later nog een keer.</string>
 </resources>

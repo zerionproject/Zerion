@@ -3566,4 +3566,9 @@
 	<string name="eth_ux10_swap_status_checking">Status yoxlanılır</string>
 	<string name="eth_ux10_refresh_running">Yenilə, indi yenilənir</string>
 	<string name="st_about_thanks">Zerion-u sınaqdan keçirən, problemlər barədə məlumat verən və onu daha yaxşı etməyə kömək edən hər kəsə təşəkkür edirik.</string>
+	<string name="set11_password_checking">Parol yoxlanılır</string>
+	<string name="set11_password_check_failed">Parolu hazırda yoxlamaq mümkün olmadı. Heç nə dəyişdirilmədi. Yenidən cəhd edin.</string>
+	<string name="set11_usb_connected_now">Hazırda USB ilə kompüter qoşulub. USB təhlükəsi onu aktiv edən kimi işə düşəcək.</string>
+	<string name="set11_wipe_password_unreadable">Silmə parolunu oxumaq mümkün olmadı. Zerion-u yenidən başladın.</string>
+	<string name="set11_password_checks_used_up">Parol həddən artıq çox yoxlanıldı. Sonra yenidən cəhd edin.</string>
 </resources>
