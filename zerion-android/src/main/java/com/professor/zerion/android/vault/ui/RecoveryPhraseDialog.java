@@ -52,8 +52,7 @@ final class RecoveryPhraseDialog {
 		DialogThemes.applyOverlays(dialog.getContext());
 		View v = LayoutInflater.from(dialog.getContext())
 				.inflate(R.layout.fragment_xmr_recovery, null, false);
-		dialog.setContentView(VaultSecureScreen.tapSafe(dialog.getContext(),
-				v, VaultSecureScreen.activityOf(ctx)));
+		dialog.setContentView(v);
 		Window w = dialog.getWindow();
 		if (w != null) {
 			w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT,

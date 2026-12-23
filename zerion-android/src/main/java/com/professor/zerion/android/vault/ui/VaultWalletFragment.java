@@ -1606,6 +1606,7 @@ public class VaultWalletFragment extends BaseFragment {
 		VaultSendFrame frame = VaultSendFrame.open(ctx, titleRes, v);
 		frame.pill.setText(R.string.wallet_auth_send_title);
 		frame.primary.setText(R.string.wallet_xmr_send_confirm);
+		VaultSecureScreen.guarded(frame.primary);
 		frame.secondary.setText(R.string.wallet_xmr_send_edit);
 		frame.dialog.setOnDismissListener(d -> clearField(field));
 		return new BtcReview(frame, til, field, empty);
@@ -1975,6 +1976,7 @@ public class VaultWalletFragment extends BaseFragment {
 						: R.string.uw_btc_delete_subtitle_password),
 				R.string.wallet_delete)
 				.icon(R.drawable.ic_delete)
+				.guardConfirm()
 				.closeOnSubmit()
 				.onSubmit(entry -> viewModel.deleteWalletWithAuth(id,
 						entry.password))
@@ -1991,6 +1993,7 @@ public class VaultWalletFragment extends BaseFragment {
 				getString(R.string.wallet_backup_title), openWalletTitle(),
 				R.string.wallet_show_recovery)
 				.icon(R.drawable.ic_key)
+				.guardConfirm()
 				.closeOnSubmit()
 				.onSubmit(entry -> seedAsked =
 						viewModel.revealSeed(id, entry.password))
@@ -2932,6 +2935,11 @@ public class VaultWalletFragment extends BaseFragment {
 						if (viewModel.walletSessionValid()) {
 							swapModel.caseChecked(chain, entered);
 						}
+					}
+
+					@Override
+					public boolean walletPasswordThrottled(String id) {
+						return viewModel.walletPasswordThrottled(id);
 					}
 
 					@Override

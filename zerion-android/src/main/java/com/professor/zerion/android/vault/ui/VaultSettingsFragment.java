@@ -484,6 +484,9 @@ public class VaultSettingsFragment extends BaseFragment {
 						.setNegativeButton(R.string.cancel, null)
 						.create();
 		asked.setOnDismissListener(dismissed -> field.clearPassword());
+		asked.setOnShowListener(shown -> VaultSecureScreen.guarded(
+				asked.getButton(
+						androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)));
 		asked.show();
 	}
 
@@ -655,6 +658,7 @@ public class VaultSettingsFragment extends BaseFragment {
 				sheetView.findViewById(R.id.lostPasswordErase);
 		wipe.setText(R.string.vault_wipe_confirm_action);
 		wipe.setEnabled(false);
+		VaultSecureScreen.guarded(wipe);
 		com.google.android.material.bottomsheet.BottomSheetDialog sheet =
 				com.professor.zerion.android.channel.ChannelSheets.create(
 						requireContext(), sheetView, true);

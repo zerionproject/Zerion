@@ -853,6 +853,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		});
 		dlg.setOnCancelListener(d -> returnToForm(p));
 		frame.primary.setText(R.string.wallet_xmr_send_continue);
+		VaultSecureScreen.guarded(frame.primary);
 		frame.primary.setOnClickListener(x -> {
 			char[] typed = extract(pw);
 			if (typed.length == 0) {
@@ -1048,6 +1049,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			reviewHint = null;
 		});
 		frame.primary.setText(R.string.wallet_xmr_send_confirm);
+		VaultSecureScreen.guarded(frame.primary);
 		frame.primary.setOnClickListener(x -> {
 			char[] cred = heldSendPassword;
 			heldSendPassword = null;
@@ -1591,7 +1593,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				requireContext(), WalletCoin.XMR, walletName,
 				getString(R.string.wallet_show_recovery), walletName,
 				R.string.wallet_show_recovery)
-				.icon(R.drawable.ic_key);
+				.icon(R.drawable.ic_key)
+				.guardConfirm();
 		screen.onClose(() -> {
 			if (revealScreen == screen) {
 				revealScreen = null;
@@ -1685,11 +1688,13 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	private void promptPassword(int titleRes, PwSink sink) {
 		if (!isAdded()) return;
-		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.XMR,
+		WalletPasswordScreen asked = WalletPasswordScreen.forWallet(
+				requireContext(), WalletCoin.XMR,
 				walletName, getString(titleRes), walletName, titleRes)
 				.icon(titleRes == R.string.wallet_delete ? R.drawable.ic_delete
-						: R.drawable.ic_key)
-				.closeOnSubmit()
+						: R.drawable.ic_key);
+		if (titleRes == R.string.wallet_delete) asked.guardConfirm();
+		track(asked.closeOnSubmit()
 				.onSubmit(entry -> sink.accept(entry.password))
 				.show().dialog);
 	}

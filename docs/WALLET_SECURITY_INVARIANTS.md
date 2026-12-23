@@ -125,11 +125,15 @@ release blocker, not a refactor.
 
 10. **Wallet screens give nothing to other apps.** Every wallet fragment of
     the three coins forces the screenshot block, whatever the vault setting
-    says. On Android 10 and 11 every full wallet screen (review, confirm,
-    swap review, speed up, cancel, recovery phrase, password prompts) and the
-    delete button of an Ethereum wallet refuse a touch while another window
-    covers any part of the screen; from Android 12 the system hides such
-    windows. Paste reads only the plain text of a clip, up to 2048 characters,
+    says. On Android 10 and 11 the button that confirms an action refuses a
+    press while another window covers any part of the screen: the confirm or
+    authorize button of a send of each coin (for Ethereum also speed up and
+    cancel), the swap confirm, the prompts that show a recovery phrase or
+    delete a wallet, and the vault password prompt and the wipe button of
+    the vault settings. Every other touch on a wallet screen is refused only
+    under a window that covers the touched spot, as on all screens; a system
+    notice at the bottom of the screen therefore blocks only those buttons
+    while it shows. From Android 12 the system hides such windows. Paste reads only the plain text of a clip, up to 2048 characters,
     and never asks another app for content. A toast never carries a
     transaction id or a wallet name. On Android 14 and later the recovery
     words and the words of the phrase check are marked as sensitive for

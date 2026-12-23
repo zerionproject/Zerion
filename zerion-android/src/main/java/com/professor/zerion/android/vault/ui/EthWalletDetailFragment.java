@@ -1019,6 +1019,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 					}
 
 					@Override
+					public boolean walletPasswordThrottled(String id) {
+						return viewModel.walletPasswordThrottled(id);
+					}
+
+					@Override
 					public long checkWallet(String id, @Nullable char[] password) {
 						if (!walletOpen()) {
 							if (password != null) Arrays.fill(password, '\0');
@@ -2150,21 +2155,23 @@ public class EthWalletDetailFragment extends BaseFragment {
 
 	private void askPhrase() {
 		if (hasPassword) {
-			track(EthPasswordPrompt.forWallet(requireContext(), walletName,
+			track(VaultSecureScreen.guardedPrompt(
+					EthPasswordPrompt.forWallet(requireContext(), walletName,
 					R.string.eth_show_phrase, R.string.eth_show_phrase_body,
 					android.R.string.ok,
 					pw -> {
 						secretAsk.wallet(walletName);
 						viewModel.revealPhrase(walletId, true, pw);
-					})).show();
+					}))).show();
 		} else {
-			track(EthPasswordPrompt.forSection(requireContext(),
+			track(VaultSecureScreen.guardedPrompt(EthPasswordPrompt.forSection(
+					requireContext(),
 					viewModel.credentialIsPin(), R.string.eth_show_phrase,
 					R.string.eth_show_phrase_body, android.R.string.ok,
 					c -> {
 						secretAsk.section();
 						viewModel.revealPhrase(walletId, false, c);
-					})).show();
+					}))).show();
 		}
 	}
 
@@ -2271,7 +2278,7 @@ public class EthWalletDetailFragment extends BaseFragment {
 				.setNegativeButton(android.R.string.cancel, null)
 				.create();
 		dlg.setOnShowListener(d -> VaultSecureScreen.guarded(
-				dlg.getButton(AlertDialog.BUTTON_POSITIVE), getActivity())
+				dlg.getButton(AlertDialog.BUTTON_POSITIVE))
 				.setOnClickListener(x -> {
 					if (pending && !ack.isChecked()) {
 						toast(getString(R.string.eth_delete_pending_needed));

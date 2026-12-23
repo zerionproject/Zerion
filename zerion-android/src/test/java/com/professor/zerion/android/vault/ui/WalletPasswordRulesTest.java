@@ -95,6 +95,44 @@ public class WalletPasswordRulesTest {
 	}
 
 	@Test
+	public void aDelayedBitcoinWalletPasswordForASwapDestinationIsSaidAsADelay()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		String id = rig.store.createWallet(WalletCoin.BTC, "Own",
+				WORDS.toCharArray(), RIGHT.toCharArray());
+		rig.unlockWalletSection(vm, "section secret");
+		String wrong = ctx.getString(R.string.wallet_wrong_password);
+		String wait = ctx.getString(R.string.wallet_auth_too_many);
+
+		for (int i = 0; i < 3; i++) {
+			vm.bitcoinSwapDestination(id, "wallet own pasz".toCharArray());
+			assertEquals(wrong, destinationError(vm));
+		}
+		assertTrue(vm.walletPasswordThrottled(id));
+		vm.bitcoinSwapDestination(id, RIGHT.toCharArray());
+		String delayed = destinationError(vm);
+		assertEquals(wait, delayed);
+		assertEquals(wait, EthSwapScreens.destinationError(ctx, delayed,
+				null));
+
+		ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
+		vm.bitcoinSwapDestination(id, RIGHT.toCharArray());
+		assertNull(destinationError(vm));
+		assertFalse(vm.walletPasswordThrottled(id));
+	}
+
+	private static String destinationError(VaultViewModel vm)
+			throws Exception {
+		VaultViewModelRig.settle();
+		Event<VaultViewModel.BtcSwapDestination> e =
+				vm.getBtcSwapDestination().getValue();
+		VaultViewModel.BtcSwapDestination d =
+				e == null ? null : e.getIfNotHandled();
+		return d == null ? "none" : d.error;
+	}
+
+	@Test
 	public void aShortBitcoinWalletPasswordIsRefusedWithTheFloorText()
 			throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();

@@ -377,7 +377,8 @@ public class EthWalletFragment extends BaseFragment {
 
 	private void askBackupPassword(EthViewModel.Backup b) {
 		if (!requireOpen()) return;
-		track(EthPasswordPrompt.forWallet(requireContext(), b.name,
+		track(VaultSecureScreen.guardedPrompt(
+				EthPasswordPrompt.forWallet(requireContext(), b.name,
 				R.string.eth_backup_pending_title,
 				R.string.eth_backup_pending_password, android.R.string.ok,
 				pw -> {
@@ -385,7 +386,7 @@ public class EthWalletFragment extends BaseFragment {
 					askedWalletId = b.walletId;
 					phraseAsked = b.walletId;
 					viewModel.revealPhrase(b.walletId, true, pw);
-				})).show();
+				}))).show();
 	}
 
 	private boolean sectionShowing() {

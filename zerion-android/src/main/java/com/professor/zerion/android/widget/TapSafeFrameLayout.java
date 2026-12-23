@@ -24,7 +24,6 @@ public class TapSafeFrameLayout extends FrameLayout {
 
 	@Nullable
 	private OnTapFilteredListener listener;
-	private boolean refusePartlyCovered;
 
 	public TapSafeFrameLayout(Context context) {
 		super(context);
@@ -46,14 +45,10 @@ public class TapSafeFrameLayout extends FrameLayout {
 		this.listener = listener;
 	}
 
-	public void setRefusePartlyCovered(boolean refuse) {
-		refusePartlyCovered = refuse;
-	}
-
-	public static void refuseCoveredTaps(View button,
+	public static void refusePartlyCoveredTaps(View button,
 			@Nullable OnTapFilteredListener listener) {
 		button.setOnTouchListener((touched, e) -> {
-			if (!covered(e.getFlags(), true, SDK_INT)) return false;
+			if (!partlyCovered(e.getFlags(), SDK_INT)) return false;
 			if (e.getActionMasked() == MotionEvent.ACTION_DOWN
 					&& listener != null) {
 				listener.shouldAllowTap();
@@ -62,20 +57,16 @@ public class TapSafeFrameLayout extends FrameLayout {
 		});
 	}
 
-	static boolean covered(int flags, boolean refusePartlyCovered, int sdk) {
-		if ((flags & FLAG_WINDOW_IS_OBSCURED) != 0) return true;
-		return refusePartlyCovered && sdk < PARTLY_COVERED_HIDDEN_FROM_SDK
+	static boolean partlyCovered(int flags, int sdk) {
+		return sdk < PARTLY_COVERED_HIDDEN_FROM_SDK
 				&& (flags & FLAG_WINDOW_IS_PARTIALLY_OBSCURED) != 0;
 	}
 
 	@Override
 	public boolean onFilterTouchEventForSecurity(MotionEvent e) {
-		boolean obscured =
-				covered(e.getFlags(), refusePartlyCovered, SDK_INT);
-		if (!obscured) return true;
-		if (listener == null) return false;
-		boolean allowed = listener.shouldAllowTap();
-		return allowed && !refusePartlyCovered;
+		boolean obscured = (e.getFlags() & FLAG_WINDOW_IS_OBSCURED) != 0;
+		if (obscured && listener != null) return listener.shouldAllowTap();
+		else return !obscured;
 	}
 
 	public interface OnTapFilteredListener {

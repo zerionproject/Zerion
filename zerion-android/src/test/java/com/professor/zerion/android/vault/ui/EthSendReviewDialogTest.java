@@ -190,6 +190,32 @@ public class EthSendReviewDialogTest {
 	}
 
 	@Test
+	@Config(sdk = 30)
+	public void aPartlyCoveredConfirmSendsNothingAndTheOtherButtonsWork()
+			throws Exception {
+		int partly = android.view.MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED;
+		FragmentActivity a = host();
+		Recorder r = new Recorder();
+		EthSendReviewDialog d = open(a, ethPlan(), false, null, null, r);
+		d.credential.setText("2468");
+		com.professor.zerion.android.widget.TapSafeFrameLayoutTest.tap(
+				d.confirm, partly);
+		assertTrue(r.credentials.isEmpty());
+		assertTrue(d.dialog.isShowing());
+		com.professor.zerion.android.widget.TapSafeFrameLayoutTest.tap(
+				d.confirm, 0);
+		assertEquals(Collections.singletonList("2468"), r.credentials);
+
+		Recorder second = new Recorder();
+		EthSendReviewDialog again =
+				open(a, ethPlan(), false, null, null, second);
+		com.professor.zerion.android.widget.TapSafeFrameLayoutTest.tap(
+				again.edit, partly);
+		assertEquals(1, second.cancelled);
+		assertFalse(again.dialog.isShowing());
+	}
+
+	@Test
 	public void aHighFeeNeedsItsOwnConfirmation() throws Exception {
 		FragmentActivity a = host();
 		Recorder r = new Recorder();
