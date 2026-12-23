@@ -138,7 +138,7 @@ public class WalletScreenGuardsTest {
 	public void noToastCarriesATransactionIdOrAWalletName() throws Exception {
 		Pattern named = Pattern.compile(
 				"(toast\\(|Toast\\.makeText\\()[^;]*([wW]alletName|"
-						+ "askedWallet|txid|\\.name\\b)[^;]*;");
+						+ "askedWallet|checkingName|txid|\\.name\\b)[^;]*;");
 		for (String file : new String[] {"VaultWalletFragment.java",
 				"XmrWalletFragment.java", "XmrWalletDetailFragment.java",
 				"EthWalletFragment.java", "EthWalletDetailFragment.java",

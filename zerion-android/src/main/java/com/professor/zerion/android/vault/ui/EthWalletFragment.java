@@ -567,7 +567,9 @@ public class EthWalletFragment extends BaseFragment {
 				: secretAsk.wrongUnnamed(requireContext(), WalletCoin.ETH,
 						viewModel.credentialIsPin(), sectionThrottled,
 						walletThrottled);
-		return wrong == null ? getString(res) : wrong;
+		if (wrong != null) return wrong;
+		return getString(walletThrottled ? R.string.wallet_auth_too_many
+				: res);
 	}
 
 	private void changeAnswered(EthViewModel.SectionChange c) {
@@ -799,6 +801,7 @@ public class EthWalletFragment extends BaseFragment {
 					}
 					dlg.dismiss();
 					secretAsk.forget();
+					askedWalletId = btc.id;
 					viewModel.reuseBitcoin(btc.id, cred, bp, nm, p1, from);
 				}));
 		dlg.setOnDismissListener(d -> {

@@ -105,7 +105,7 @@ public class WalletSectionCycleTest {
 			throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();
 		rig.store.createWallet(WalletCoin.XMR, "Savings", WORDS.toCharArray(),
-				"own".toCharArray());
+				"own-pass".toCharArray());
 		rig.unlockWalletSection(rig.newModel(), "bitcoin-pass");
 		VaultViewModel vm = rig.newModel();
 		vm.beginMoneroAccess();

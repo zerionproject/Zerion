@@ -499,13 +499,13 @@ public class EthWalletNavigationTest {
 	}
 
 	@Test
-	public void aWrongPasswordForTheRecoveryPhraseNamesTheWallet()
+	public void aWrongPasswordForTheRecoveryPhraseIsSaidWithoutTheWalletName()
 			throws Exception {
 		openWithPassword();
 		VaultViewModelRig.invoke(detail(), "askPhrase", new Class<?>[0]);
 		WalletScreensRig.settle();
 		typeInto(latestPrompt(), "not-the-one");
-		assertEquals("Wrong password of wallet Savings.", toast());
+		assertEquals("Incorrect password", toast());
 		detail();
 		assertEquals(walletId, vm.openWalletId());
 	}

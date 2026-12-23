@@ -1403,7 +1403,7 @@ final class EthSwapScreens {
 			ThorSwapService.CheckedWallet w = result.wallet;
 			if (w == null) {
 				Toast.makeText(ctx, walletCheckError(ctx, result.error,
-						checkingName), Toast.LENGTH_LONG).show();
+						null), Toast.LENGTH_LONG).show();
 				return true;
 			}
 			if (!w.walletId.equals(checking)
@@ -1998,7 +1998,17 @@ final class EthSwapScreens {
 	}
 
 	static String walletCheckError(Context ctx, @StringRes int error,
-			String walletName) {
+			@Nullable String walletName) {
+		if (walletName == null) {
+			if (error == R.string.eth_error_wrong_password) {
+				return ctx.getString(R.string.wallet_wrong_password);
+			}
+			if (error == R.string.eth_error_password_needed) {
+				return ctx.getString(R.string.uw_password_empty);
+			}
+			return ctx.getString(
+					error == 0 ? R.string.eth_error_generic : error);
+		}
 		if (error == R.string.eth_error_wrong_password) {
 			return ctx.getString(R.string.eth_swf_wrong_wallet_password,
 					walletName);
