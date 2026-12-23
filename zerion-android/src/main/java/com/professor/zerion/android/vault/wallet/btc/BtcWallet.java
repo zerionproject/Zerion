@@ -657,8 +657,14 @@ public class BtcWallet {
 			proofKey = lastUnspentHost;
 			endpointsThen = endpointsGeneration.get();
 			String accepting = acceptingKey(p);
+			Set<String> configured = configuredKeys();
 			if (accepting.isEmpty()) {
-				mustAsk.addAll(configuredKeys());
+				mustAsk.addAll(configured);
+			} else if (!configured.contains(accepting)) {
+				if (configured.isEmpty()) {
+					throw new IOException(ERR_CHECK_LATER);
+				}
+				mustAsk.addAll(configured);
 			} else if (!accepting.equals(proofKey)) {
 				mustAsk.add(accepting);
 			}
