@@ -36,6 +36,7 @@ Release notes for every published version. The current architecture and its secu
 - Monero wallet: a wallet whose view files on the phone are damaged or incomplete could not be opened and never asked for its password. It now asks for the wallet password and rebuilds the view files from the recovery phrase; the wallet then scans again from its restore height.
 - Bitcoin wallet: "Stop waiting for this payment" could never succeed when the payment had been handed to a node that is no longer configured, so the coins of such a payment stayed held. The configured nodes are now asked instead, and the coins are released only when every one of them answers that it does not have the payment.
 - Bitcoin wallet: the line under the wallet name now follows the node in use. With a node on a private or loopback address it says "Bitcoin, own local node" also when routing is left on Tor, because such a node is contacted directly on the local network.
+- Monero wallet: the Monero library is updated from v0.18.5.4 to v0.18.5.5, a maintenance release of the Monero project with fixes for malformed data and one more built-in checkpoint, and the DNS resolver code linked into it is updated from unbound 1.22.0 to 1.26.3, which brings the memory safety fixes its project made in between; the wallet never asks that resolver anything.
 
 ## 3.0.19 (November 2026)
 

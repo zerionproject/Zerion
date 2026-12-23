@@ -22,10 +22,10 @@ hashes, and never replaced by an opaque prebuilt download.
 
 | Component | Pin |
 |---|---|
-| Monero | tag `v0.18.5.4`, commit `85f036ba7019cd36f08e8a38a27c37ea7b522618` |
+| Monero | tag `v0.18.5.5`, commit `618450bc6b3c9fc87f82156c9b6153f6af00b814` (tag object `92b033f6233141c2e58040183a9a44b9767758d0`, signed with the key `8777AB8F778EE89487A2F8E7F4ACA0183641E010`; how it was checked is in the accepted hashes section) |
 | OpenSSL | `3.5.9` (LTS; openssl.org source tarball, SHA-256 `603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a`, identical on openssl.org and the GitHub release asset with its published `.sha256`; its `.asc` signature verifies with subkey `C46ED3F2CBEFDA1FDAADA44264ED7B1DCCE71CB2` of the OpenSSL signing certificate `B146647E45A7B33947AB226B2A2C87D161692D40`, the trust anchor named on openssl-library.org/source) |
-| expat | `2.8.5` (SHA-256 `952c03c33a6b337f12dae7a9b0f9dee86f867550d35c994d6bdaaddd37dc8454`, identical from the GitHub release asset and the SourceForge mirror) |
-| unbound | `1.22.0` (SHA-256 `c5dd1bdef5d5685b2cedb749158dd152c52d44f65529a34ac15cd88d4b1b3d43`) |
+| expat | `2.11.0` (SHA-256 `e4fad0deffe151dbb4ba23226211a4c607765bebfbe02772db3644a928482777`, identical from the GitHub release asset and the SourceForge mirror; its `.asc` signature verifies with subkey `CB8DE70A90CFBF6C3BF5CC5696262ACFFBD3AEC6` of Sebastian Pipping's key `3176EF7DB2367F1FCA4F306B1F9B0E909AF37285`) |
+| unbound | `1.26.3` (SHA-256 `9a5d920d9bfbfda561a9e14fad286f3d76906d037c5a152c75c895539da5df04`, equal to the `.sha256` file on nlnetlabs.nl; its `.asc` signature verifies with the NLnet Labs release key `231018690C4D903EF419146AA144323DEAACDF45`, which carries a certification by W.C.A. Wijngaards' key `EDFAA3F2CA4E6EB05681AF8E9F6F1C2D7E045F8D`, the key that signed the 1.22.0 tarball pinned before) |
 | Boost | `1.84.0` (archives.boost.io) |
 | libsodium | `1.0.19` |
 | Android NDK | r27b (== Android Studio `ndkVersion 27.1.12297006`) |
@@ -43,10 +43,12 @@ become the expected gate on subsequent builds.
 ## Build flags relevant to security / compatibility
 
 - `-DUSE_DEVICE_TREZOR=OFF`: no hardware-wallet transport. Monero's build has
-  no switch to leave unbound out: `wallet2` links `libunbound` (and through it
-  expat) for OpenAlias resolution, so both are compiled from the pinned
-  tarballs above and linked statically; the app never calls the OpenAlias
-  path, because every daemon address is validated as an onion, an IP
+  no switch to leave unbound out: its common library links `libunbound` for
+  OpenAlias, update and checkpoint lookups, so unbound is compiled from the
+  pinned tarball above and linked statically. expat is compiled only because
+  unbound's configure step asks for it; no expat code ends up in the library.
+  No call the app makes reaches the resolver (see "DNS resolver in the
+  library" below), every daemon address is validated as an onion, an IP
   literal, or a hostname handed to Tor unresolved (Direct mode: resolved by
   the device) before it reaches the wallet, and OpenSSL, unbound and expat
   are kept at maintained versions. The shim passes `use_ssl=false`, but
@@ -79,7 +81,7 @@ become the expected gate on subsequent builds.
 
 ```
 cd packaging/monero-android
-docker build -t zerion-monero-build:v0.18.5.4 .
+docker build -t zerion-monero-build:v0.18.5.5 .
 ./docker-run.sh arm64-v8a
 ./docker-run.sh armeabi-v7a
 # artifacts: out/<abi>/libzmonero.so (+ .sha256, SOURCES.sha256)
@@ -91,8 +93,8 @@ hard-codes the container flags and runs exactly this command, shown
 here for both ABIs:
 
 ```
-docker run --rm --cap-drop=ALL --security-opt=no-new-privileges -e ABI=arm64-v8a   -v "$PWD/out:/build/out" zerion-monero-build:v0.18.5.4
-docker run --rm --cap-drop=ALL --security-opt=no-new-privileges -e ABI=armeabi-v7a -v "$PWD/out:/build/out" zerion-monero-build:v0.18.5.4
+docker run --rm --cap-drop=ALL --security-opt=no-new-privileges -e ABI=arm64-v8a   -v "$PWD/out:/build/out" zerion-monero-build:v0.18.5.5
+docker run --rm --cap-drop=ALL --security-opt=no-new-privileges -e ABI=armeabi-v7a -v "$PWD/out:/build/out" zerion-monero-build:v0.18.5.5
 ```
 
 The image runs the build as the unprivileged user `builder` (uid 1000), not as
@@ -136,13 +138,13 @@ file does not have the pinned hash.
 
 ## Additional pinned dependencies (required by Monero)
 
-Monero v0.18.5.4 hard-requires these; all are built from source, none prebuilt:
+Monero v0.18.5.5 hard-requires these; all are built from source, none prebuilt:
 
 | Component | Pin |
 |---|---|
 | libiconv | 1.17 (Boost.Locale backend on Android) |
-| expat | 2.8.5 (unbound dependency) |
-| unbound | 1.22.0 (built, DNS never invoked - onion/IP daemons only) |
+| expat | 2.11.0 (needed to configure unbound; no expat code is linked into the library) |
+| unbound | 1.26.3 (linked; no call the app makes reaches the resolver, see "DNS resolver in the library") |
 | ZeroMQ | 4.3.5 |
 
 Notes recorded during bring-up:
@@ -243,9 +245,170 @@ features CMake settled on and the SHA-256 of every archive in the link), and
 the Gradle gate prints that file when it refuses a library, so a host that
 builds different bytes can be compared with the reference stage by stage.
 
-## Accepted hashes (reply header and chunk size line caps, 2026-11-25)
+## DNS resolver in the library
 
-These are the values the Gradle gate enforces since the two patches that bound
+Monero's common code holds one DNS resolver (`tools::DNSResolver`, built on
+libunbound and created on first use). In the pinned source, v0.18.5.5, it is
+reached from four places only:
+
+- `WalletManager::resolveOpenAlias` and
+  `get_account_address_from_str_or_url` (OpenAlias: a TXT lookup for a name
+  given in place of an address);
+- `WalletManager::checkUpdates` (TXT lookups of `updates.moneropulse.*`);
+- `checkpoints::load_checkpoints_from_dns` (TXT lookups of
+  `checkpoints.moneropulse.*`), which only the daemon's blockchain code
+  calls;
+- `net::dnssec::resolve_hostname`, which nothing in the pinned source calls.
+
+The object files of the built archives agree with this list: only the
+files that hold these functions, and the daemon's `blockchain.cpp` and
+`cryptonote_core.cpp`, refer to the resolver. One more function touches
+libunbound without asking it anything: the startup check behind
+`Utils::onStartup` creates and deletes an unbound context to see whether it
+was built with threads. The shim does not call it.
+
+The shim calls none of them and nothing that leads to them. It has no entry
+point for OpenAlias or for the update check. It validates addresses with
+`Wallet::addressValid` and `get_account_address_from_str`, which parse the
+text and look nothing up. The wallet calls it does make (create, restore,
+open, `init`, refresh, `createTransaction`, commit, history, background sync
+and the transaction lookup over `invoke_http_json`) contain no resolver
+call: `wallet2` keeps a `m_use_dns` flag that no code reads, the segregation
+height is a constant, the wallet loads only the built-in checkpoints, and
+the local-address check in `init` parses an IP literal without a lookup.
+The host names and the `/etc/resolv.conf` string are in the library because
+the object files that hold the four functions are linked as a whole. The
+app's use of the library therefore sends no DNS query through unbound. How
+the daemon's own host name is handled is a separate matter, described under
+the build flags: it goes to the SOCKS proxy unresolved, or to the device's
+resolver in Direct mode.
+
+There is no switch for the resolver. Monero's CMake requires libunbound and
+has no option to build without it; `wallet2::enable_dns(false)` only sets
+the flag that nothing reads; the `DNS_PUBLIC` environment variable only
+chooses which resolvers are asked, over TCP. If the resolver were ever
+reached on Android, where `/etc/resolv.conf` does not exist, libunbound
+would resolve by itself from the root servers, from the device and outside
+Tor, and Monero would then fall back to five public resolvers compiled into
+it. Making that impossible, and not only unreachable, needs either one more
+patch in the build script (a resolver that returns no records) or a
+`DNS_PUBLIC` value set by the shim before the first use. Neither is done:
+nothing reaches the resolver today, and both would change the library.
+
+## Accepted hashes (Monero v0.18.5.5, unbound 1.26.3 and expat 2.11.0, 2026-12-23)
+
+These are the values for the Gradle gate since the Monero pin moved from
+v0.18.5.4 (`85f036ba`) to v0.18.5.5 (`618450bc`), the newest release of the
+0.18 line (tagged 3 December 2026), and unbound and expat moved to their
+current releases.
+
+How the Monero pin was checked. The tag object
+`92b033f6233141c2e58040183a9a44b9767758d0` points at the pinned commit and
+its signature verifies with luigi1111's key
+`8777AB8F778EE89487A2F8E7F4ACA0183641E010`, read from
+`utils/gpg_keys/luigi1111.asc` of the previously pinned commit, so the trust
+anchor is the tree this recipe already built from. As a second check,
+getmonero.org's `hashes.txt` (signed 7 December 2026 by binaryFate, key
+`81AC591FE9C4B65C5806AFC3F0AF4D462A0BDF92`, from the same directory of the
+previously pinned commit) names v0.18.5.5, and the source tarball it lists
+(`monero-source-v0.18.5.5.tar.bz2`, SHA-256
+`8f50ff05ec98187168c21d938beedf284a75e5bf12edd33b12e71e4eb4195fc4`) holds
+1371 files outside the four submodules, each byte for byte the file of the
+git tree at the pinned commit; the git tree has twelve more, all git and CI
+metadata.
+
+What changed in Monero for the wallet. v0.18.5.5 rejects truncated varints,
+handles the smallest 64-bit value in the portable archive format, accepts an
+offline-signed transaction set without key images when the wallet already
+knows them (a path the app does not use), adds one built-in checkpoint
+(height 3819000), and fixes a data race and header scanning in the
+connection code that serves requests, which is not the HTTP client the
+wallet uses; the rest concerns the daemon and its peer-to-peer code. The
+supercop submodule moved (`633500ad` to `7934c2ee`); it is compiled for
+amd64 only, and these builds use Monero's internal wallet crypto, as the
+build log states. The RandomX submodule is unchanged (`12f2c2ff`). None of
+the files the recipe patches changed between the two tags
+(`contrib/epee/include/net/http_client.h`, `src/wallet/api/wallet.cpp`,
+`wallet.h`, `pending_transaction.h`, RandomX), so every documented patch
+applies as before, exactly once, which the build asserts. The shim and the
+export map are unchanged and compile unchanged against the new headers.
+
+Dependencies. unbound moves from 1.22.0 to 1.26.3 and expat from 2.8.5 to
+2.11.0; the pins table says how each tarball was checked. NLnet Labs
+fixed several rounds of security issues in unbound in between, the latest
+in 1.26.3 on 9 December 2026, with memory errors in DNSSEC validation and
+in reply handling among them (for example CVE-2026-33278, CVE-2026-81642
+and CVE-2026-82717). No call of the app reaches the resolver (see "DNS
+resolver in the library"), but its code is in the library, so it follows
+the current release. expat 2.9.0, 2.10.0 and 2.11.0 each fix security
+issues in the parser; expat is only a build dependency of unbound here. The
+other pins were reviewed and stay:
+
+- OpenSSL 3.5.9. OpenSSL 3.5.10 (1 December 2026) fixes thirteen issues, the
+  most severe rated Low by the project. None is in code this library runs:
+  the TLS 1.3 key share issue needs a server with the Suite B flag, the
+  others are in QUIC, DANE, CMS and PKCS#7 with CRL checking, AES-SIV and
+  AES-GCM-SIV, and a PEM reader that is affected only when an application
+  hands it a list of its own. The pinned Monero source was searched for
+  these interfaces and calls none of them: no CMS or PKCS#7, no DANE call
+  (its TLSA lookup returns text from unbound, is never given to OpenSSL and
+  has no caller), no CRL checking, no Suite B flag. The pin therefore stays
+  at the patch release the Tor build uses (`docs/SUPPLY_CHAIN.md`); the two
+  move together. For that move: the 3.5.10 tarball has SHA-256
+  `809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03`, equal
+  to the published `.sha256`, and its signature verifies with the subkey
+  named in the pins table.
+- libsodium 1.0.19. With the hardware wallet code off, the library uses
+  libsodium for a constant-time comparison and SipHash only. The one
+  security fix since (point validation in
+  `crypto_core_ed25519_is_valid_point`, released with 1.0.21) is in a
+  function Monero does not call.
+- Boost 1.84.0. The Boost project publishes no security releases or
+  advisories of its own, and the release notes of 1.85 to 1.93 were not
+  read line by line for this update. A move to a new Boost is a larger
+  change than this one; Monero's own build of this tag pins 1.69.0.
+- libiconv 1.17. Releases 1.18, 1.19 and 1.19.1 list no security fix.
+- ZeroMQ 4.3.5, still the newest release. Monero's configure step needs it;
+  it is not on the link line of the library.
+
+Every dependency archive other than `libunbound.a` and `libexpat.a` (`dep`
+lines of `buildinfo.txt`) hashes exactly as in the `buildinfo.txt` kept from
+the build of 2026-11-20, whose dependency archives the later sections record
+as unchanged, and the tool lines are the same. The library embeds
+`0.18.5.5-release`, `OpenSSL 3.5.9 29 Sep 2026`, the unbound version
+`1.26.3`, the cap messages of the documented patches and no expat code. The
+dynamic symbol table holds the
+same 54 `Java_` and `JNI_` entry points as before, name for name. The ELF
+facts are unchanged: four LOAD segments aligned to 16 KB on arm64-v8a (4 KB
+on armeabi-v7a), `BIND_NOW`, no symbol table and no debug sections, and
+only `liblog.so`, `libm.so`, `libdl.so` and `libc.so` as `NEEDED`. Sizes:
+16995056 bytes (arm64-v8a) and 12379368 bytes (armeabi-v7a).
+
+Produced in two independent environments that agree byte for byte: the
+pinned image of this directory's Dockerfile (`docker build -t
+zerion-monero-build:v0.18.5.5 .`, then `docker-run.sh` per ABI, one fresh
+container each, as the `builder` user with every capability dropped) and
+F-Droid's `registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie` image
+(digest `sha256:9cb68105642ca4e7b295f0ceab10f069f5b3247dc18fa7c36046e9d81aa469a8`),
+prepared as the recipe's `sudo` step prepares it, where `fdroid-build.sh`
+ran as `vagrant` with NDK r27b, its zip hash checked, under
+`/opt/android-sdk/ndk/27.1.12297006`. The two differ in their host tools
+(CMake 3.25.1 against 3.31.6, and the make, Perl, git and Python versions).
+Every dependency archive is identical in both, the Monero archives, which
+are compiled with `-g`, differ, and the stripped libraries are identical;
+`out/<abi>/buildinfo.txt` records both.
+
+- **libzmonero.so arm64-v8a SHA-256:
+  `f7f347b63241d7defb864413c1d070314cf6a89f76f28f5cd51fc891f0bba660`**
+- **libzmonero.so armeabi-v7a SHA-256:
+  `58445bd32f4f2515f7580e2831f933321f2f1e9cf1e8888893d2288917d03310`**
+
+They supersede `54651364…` / `e52735b3…` (Monero v0.18.5.4, unbound 1.22.0
+and expat 2.8.5), listed below for the record.
+
+## Previous hashes (reply header and chunk size line caps, 2026-11-25)
+
+These were the values the Gradle gate enforced since the two patches that bound
 the reply header and the chunk size line, and the patch that empties the chunk
 buffer for every chunked reply (build flags above), were added.
 Nothing else in the recipe changed: the Monero commit, the four body cap
