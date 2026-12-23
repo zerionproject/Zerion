@@ -152,21 +152,28 @@ public final class ExternalHandoff {
 		if (!asksFirst(ExternalViewerTypes.handedOver(
 				ExternalViewerTypes.effectiveType(type)))) {
 			stageAndLaunch(activity, io, content, type, onRefused, onNoApp,
-					owned);
+					owned, false);
 			return;
 		}
+		ask(activity, () -> stageAndLaunch(activity, io, content, type,
+				onRefused, onNoApp, owned, true), () -> {
+			if (owned) wipe(content);
+		});
+	}
+
+	private static void ask(Activity activity, Runnable onConfirmed,
+			Runnable onDeclined) {
 		boolean[] confirmed = {false};
 		new SecureAlertDialogBuilder(activity)
 				.setTitle(R.string.external_open_title)
 				.setMessage(R.string.external_open_message)
 				.setPositiveButton(R.string.external_open_confirm, (d, w) -> {
 					confirmed[0] = true;
-					stageAndLaunch(activity, io, content, type, onRefused,
-							onNoApp, owned);
+					onConfirmed.run();
 				})
 				.setNegativeButton(android.R.string.cancel, null)
 				.setOnDismissListener(d -> {
-					if (owned && !confirmed[0]) wipe(content);
+					if (!confirmed[0]) onDeclined.run();
 				})
 				.show();
 	}
@@ -177,7 +184,7 @@ public final class ExternalHandoff {
 
 	private static void stageAndLaunch(Activity activity, Executor io,
 			byte[] content, String type, Runnable onRefused, Runnable onNoApp,
-			boolean owned) {
+			boolean owned, boolean asked) {
 		Context app = activity.getApplicationContext();
 		io.execute(() -> {
 			File file;
@@ -200,13 +207,22 @@ public final class ExternalHandoff {
 			activity.runOnUiThread(() -> {
 				if (activity.isFinishing() || activity.isDestroyed()) {
 					endIfStaged(app, file);
-				} else if (launchStaged(activity, file, shown)
-						== Launch.NOT_OPENED) {
-					endIfStaged(app, file);
-					onNoApp.run();
+				} else if (!asked && asksFirst(shown)) {
+					ask(activity, () -> launchOrEnd(activity, app, file,
+							shown, onNoApp), () -> endIfStaged(app, file));
+				} else {
+					launchOrEnd(activity, app, file, shown, onNoApp);
 				}
 			});
 		});
+	}
+
+	private static void launchOrEnd(Activity activity, Context app, File file,
+			String shown, Runnable onNoApp) {
+		if (launchStaged(activity, file, shown) == Launch.NOT_OPENED) {
+			endIfStaged(app, file);
+			onNoApp.run();
+		}
 	}
 
 	static String checkedType(String declared, byte[] content)

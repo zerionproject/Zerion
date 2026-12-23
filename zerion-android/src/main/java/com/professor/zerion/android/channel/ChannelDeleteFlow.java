@@ -250,23 +250,22 @@ final class ChannelDeleteFlow {
 		Executor io = ioExecutor;
 		byte[] id = channelId;
 		boolean here = work.here;
-		ioExecutor.execute(() -> check(w, manager, accounts, io, id, duress,
-				chars, here));
+		Context app = activity.getApplicationContext();
+		ioExecutor.execute(() -> check(w, app, manager, accounts, io, id,
+				duress, chars, here));
 	}
 
-	private static void check(ChannelDeleteWork work, ChannelManager manager,
-			AccountManager accounts, Executor io, byte[] channelId,
-			AccountPasswordCheck.DuressCheck duress, char[] chars,
-			boolean here) {
+	static void check(ChannelDeleteWork work, Context app,
+			ChannelManager manager, AccountManager accounts, Executor io,
+			byte[] channelId, AccountPasswordCheck.DuressCheck duress,
+			char[] chars, boolean here) {
 		AccountPasswordGate.Result check =
 				AccountPasswordGate.verify(accounts, duress, chars);
 		switch (check.outcome) {
 			case ERASE:
 				Context context = work.context();
-				if (context != null) {
-					AccountPasswordGate.eraseFromSession(context, accounts,
-							io);
-				}
+				AccountPasswordGate.eraseFromSession(
+						context != null ? context : app, accounts, io);
 				deliver(work, new Outcome(Kind.ERASE, 0L, null));
 				return;
 			case LOCKED:

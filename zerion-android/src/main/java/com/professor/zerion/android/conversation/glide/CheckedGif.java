@@ -5,6 +5,7 @@ import com.bumptech.glide.load.ResourceDecoder;
 import com.bumptech.glide.load.engine.Resource;
 import com.bumptech.glide.load.resource.gif.ByteBufferGifDecoder;
 import com.bumptech.glide.load.resource.gif.GifDrawable;
+import com.professor.zerion.android.untrusted.ReceivedImageGate;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
@@ -18,8 +19,14 @@ final class CheckedGif {
 
 	final byte[] bytes;
 
-	CheckedGif(byte[] bytes) {
+	private CheckedGif(byte[] bytes) {
 		this.bytes = bytes;
+	}
+
+	@Nullable
+	static CheckedGif of(byte[] checkedImage) {
+		if (!ReceivedImageGate.isAnimatable(checkedImage)) return null;
+		return new CheckedGif(checkedImage);
 	}
 
 	static final class Decoder

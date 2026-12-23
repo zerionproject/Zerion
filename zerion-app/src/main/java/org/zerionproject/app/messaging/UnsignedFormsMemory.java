@@ -48,8 +48,7 @@ public class UnsignedFormsMemory implements RemoteVersionHook,
 		if (held(txn, c)) return Form.UNSIGNED;
 		int minor = messagingManager.getContactClientMinorVersion(txn, c);
 		if (minor >= MIN_VERSION) return Form.UNSIGNED;
-		if (minor < 0) return Form.UNKNOWN;
-		return Form.SIGNED;
+		return Form.UNKNOWN;
 	}
 
 	public Form form(ContactId c) throws DbException {

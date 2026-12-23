@@ -57,8 +57,10 @@ binds an identity to content in a way a third party can check.
   carried over the authenticated contact connection and is no longer
   certified by an identity signature towards a contact that has announced
   messaging version 17 at any time, so such a contact can assert, but not
-  prove, whose key it is. Towards a contact that never announced version 17
-  the binding is still signed by the account key.
+  prove, whose key it is. Up to 3.0.19 the binding towards a contact
+  that never announced version 17 was still signed by the account key; from
+  3.0.20 no binding is made for such a contact, and no binding a phone sends
+  is signed by the account key.
 - **Groups created before 3.0.18** sign with the account key. Those records
   prove to anyone that the account key produced them.
 - **Channel feeds** are signed by the channel key, and comments and reactions
@@ -110,8 +112,9 @@ binds an identity to content in a way a third party can check.
 From 3.0.20 the mesh envelope and the prekey bundle have only their unsigned
 forms, for every contact: a phone seals a mesh envelope only under a link
 key, sends a prekey bundle only in version 2, and accepts nothing else. What
-follows decides only the group member key binding, which is a group record
-and keeps both forms.
+follows decides only the group member key binding, a group record that a
+phone still accepts in both forms and from 3.0.20 sends only without the
+identity signature.
 
 From 3.0.19, once a contact has announced messaging version 17 this phone
 remembers it and sends that contact only the unsigned forms: up to 3.0.19
@@ -131,24 +134,27 @@ which a new contact sends over the first connection) this phone sends it no
 prekey bundle, seals no mesh envelope to it and makes no group member key
 binding for it: accepting a group invitation from such a contact fails and
 can be repeated, a key binding it sent is answered once its version is known,
-and the bundle follows when the version arrives. The signed binding goes only
-to a contact whose known version is below 17 and that never announced 17.
-From 3.0.20 such a contact gets no prekey bundle and no mesh envelope at all,
+and the bundle follows when the version arrives. Up to 3.0.19 the signed
+binding went only to a contact whose known version is below 17 and that
+never announced 17. From 3.0.20 such a contact is treated like one whose version is not
+known: no binding is made for it, and it gets no prekey bundle and no mesh
+envelope at all,
 and a mesh send for which this phone holds no usable link key, to any
 contact, is not sent over the mesh (Tor delivery is unchanged); a mesh send
 to someone who is not a contact, or during a database error, is not sent.
 A received binding is accepted in both forms; a received bundle or envelope
 only in the unsigned form.
 
-What a contact can still obtain: a contact that announces a version below 17
-from the start and never announces 17, such as a modified 3.0.19 phone,
-receives account-signed group bindings (and, up to 3.0.19, mesh envelopes and
-prekey bundles), and so does a contact after the user removes it and adds it
-again. A backup
+What a contact could obtain up to 3.0.19: a contact that announced a version
+below 17 from the start and never announced 17, such as a modified 3.0.19
+phone, received account-signed group bindings, mesh envelopes and prekey
+bundles, and so did a contact after the user removed it and added it again.
+From 3.0.20 a phone sends none of these forms, whatever version a contact
+announces. A backup
 made on 3.0.19 can be chosen on 3.0.18, but the account does not open there
 (its database is newer), so a contact cannot return to 3.0.18 under the same
-identity; one that starts over on 3.0.18 is a new contact and gets the
-signed forms like any 3.0.18 contact. A contact that once announced 17 and
+identity; one that starts over on 3.0.18 is a new contact, which up to 3.0.19 got the
+signed forms like any 3.0.18 contact and from 3.0.20 cannot pair. A contact that once announced 17 and
 then runs a build below 17 cannot take the unsigned group bindings this phone
 keeps sending, so group invitations and key probes between the two do not
 complete until it announces 17 again; Android does not install an older

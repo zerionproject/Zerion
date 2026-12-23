@@ -80,14 +80,23 @@ public class UnsignedFormsMemoryTest extends BrambleMockTestCase {
 	public void theFormFollowsTheStoredFlagAndTheKnownVersion()
 			throws Exception {
 		assertEquals(Form.UNKNOWN, formWith(false, -1));
-		assertEquals(Form.SIGNED, formWith(false, 0));
-		assertEquals(Form.SIGNED, formWith(false, 13));
-		assertEquals(Form.SIGNED, formWith(false,
-				UnsignedFormsMemory.MIN_VERSION - 1));
 		assertEquals(Form.UNSIGNED, formWith(false,
 				UnsignedFormsMemory.MIN_VERSION));
+		assertEquals(Form.UNSIGNED, formWith(false,
+				UnsignedFormsMemory.MIN_VERSION + 1));
 		assertEquals(Form.UNSIGNED, formWith(true, -1));
 		assertEquals(Form.UNSIGNED, formWith(true, 13));
+	}
+
+	@Test
+	public void aContactBelowVersion17IsNeverGivenTheSignedForm()
+			throws Exception {
+		assertEquals(17, UnsignedFormsMemory.MIN_VERSION);
+		for (int minor = -1; minor < UnsignedFormsMemory.MIN_VERSION;
+				minor++) {
+			assertEquals("minor version " + minor, Form.UNKNOWN,
+					formWith(false, minor));
+		}
 	}
 
 	private Form formWith(boolean held, int minor) throws Exception {
