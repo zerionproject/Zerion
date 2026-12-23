@@ -975,6 +975,9 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				showSendQuarantined();
 				break;
 			case CANCELLED:
+				dropSendPassword();
+				finishSend();
+				break;
 			case INPUT:
 			default:
 				break;

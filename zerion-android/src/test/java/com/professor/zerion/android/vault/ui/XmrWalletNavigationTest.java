@@ -928,6 +928,33 @@ public class XmrWalletNavigationTest {
 	}
 
 	@Test
+	public void aReviewCancelledByTheManagerClosesAndWipesTheKeptPassword()
+			throws Exception {
+		openWithPassword();
+		FakeMoneroEngine.FakePrepared staged = askToSend();
+		authorize();
+		XmrWalletDetailFragment screen = detail();
+		java.lang.reflect.Field held = XmrWalletDetailFragment.class
+				.getDeclaredField("heldSendPassword");
+		held.setAccessible(true);
+		char[] kept = (char[]) held.get(screen);
+		assertNotNull("the password typed before the review is kept", kept);
+		assertEquals(WALLET, new String(kept));
+		android.app.Dialog review = sendScreen();
+		manager.cancelSend();
+		await(() -> kit.sendKind() == XmrSendUiState.Kind.CANCELLED);
+		quiet();
+		assertFalse("the review is closed", review.isShowing());
+		assertNull(pill());
+		assertNull("the kept password is dropped", held.get(screen));
+		assertEquals("the kept password is wiped",
+				new String(new char[WALLET.length()]), new String(kept));
+		assertEquals(0, staged.commits);
+		detail();
+		await(() -> manager.walletOpen(walletId));
+	}
+
+	@Test
 	public void aRebuiltActivityDoesNotBringTheWalletScreenBack()
 			throws Exception {
 		openWithPassword();
