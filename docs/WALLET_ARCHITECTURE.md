@@ -145,8 +145,16 @@ All wallet network I/O is **Tor by default with no silent clearnet downgrade**.
 Fallbacks are other configured servers over the same proxy; a direct (non-Tor)
 mode, where offered, is explicit opt-in behind a warning. Each purpose (scan,
 broadcast, price, and per wallet) uses its own Tor stream-isolation context, and
-broadcast prefers a different server from scanning. BTC and XMR daemon/server
-addresses are onion or IP (no clearnet DNS). ETH and THORChain endpoints are
+broadcast prefers a different server from scanning. The Monero price fetch is
+the one exception to per wallet: it uses a single fixed context shared by all
+Monero wallets and sends no wallet data. XMR daemon addresses are onion or IP
+(no clearnet DNS). Bitcoin nodes are onion services, IP addresses or TLS host
+names: the built-in TLS node is the host name `electrum.blockstream.info`.
+Over Tor a host name is handed to Tor and resolved there; in the opt-in Direct
+mode the built-in TLS node is the only node used and its name is resolved by
+the phone's DNS. A Bitcoin node on a private or loopback address is contacted
+directly on the local network, not through Tor, whatever the routing choice,
+and the wallet header then says own local node. ETH and THORChain endpoints are
 onion services or HTTPS host names that Tor resolves; ETH has no non-Tor mode,
 reads from two endpoints of different operators and compares their answers, and
 refuses to broadcast unless the send endpoint's operator differs from every
