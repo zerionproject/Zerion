@@ -19,7 +19,7 @@
   "recommended_min_amount_in": "202840",
   "recommended_gas_rate": "1",
   "gas_rate_units": "gwei",
-  "memo": "=:r:thor1kwm6mqsuwk4zhhhxups3uf8wcjdf8nd5ndhdny:159858492338/1/0:thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs:50",
+  "memo": "=:r:thor1kwm6mqsuwk4zhhhxups3uf8wcjdf8nd5ndhdny:159858492338/1/0:thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw:50",
   "expected_amount_out": "161473224584",
   "max_streaming_quantity": 1,
   "streaming_swap_blocks": 0

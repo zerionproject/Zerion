@@ -38,7 +38,7 @@ public class EthSameReviewTest {
 			EthAddress.parse(EthAddressGuard.ROUTER_V4_1);
 	private static final String MEMO =
 			"=:ETH.ETH:0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed:1e6/1/0"
-					+ ":thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs:50";
+					+ ":thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw:50";
 	private static final byte[] FINGERPRINT = EthNetFake.filled(32, 7);
 	private static final BigInteger HELD = BigInteger.TEN.pow(24);
 	private static final BigInteger TOKENS = BigInteger.valueOf(5_000_000L);

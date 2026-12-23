@@ -24,7 +24,7 @@ public class ThorMemoTest {
 	private static final String BTC_DEST =
 			"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4";
 	private static final String AFF =
-			":thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs:50";
+			":thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw:50";
 	private static final List<String> POOLS = Arrays.asList(
 			ThorAsset.BTC.pool(), ThorAsset.ETH.pool(), ThorAsset.DAI.pool(),
 			ThorAsset.USDT.pool());
@@ -58,9 +58,9 @@ public class ThorMemoTest {
 				ThorAffiliate.THOR_ADDRESS.toUpperCase(), "thor"));
 		assertFalse(ThorAffiliate.validAddress(
 				ThorAffiliate.THOR_ADDRESS.substring(0, 42) + "x", "thor"));
-		assertEquals("thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs",
+		assertEquals("thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw",
 				ThorAffiliate.THOR_ADDRESS);
-		assertEquals("maya1d20kzrq530qd087ed9wugermq4y807sjdj6jkq",
+		assertEquals("maya1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s4z2ua7",
 				ThorAffiliate.MAYA_ADDRESS);
 		assertEquals(50, ThorAffiliate.BPS);
 	}
@@ -105,7 +105,7 @@ public class ThorMemoTest {
 			ThorAffiliate.Fee fallback = ThorAffiliate.forSwap(
 					ThorAffiliate.Route.THORCHAIN, from, false);
 			assertNotNull(fallback);
-			assertEquals("thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs",
+			assertEquals("thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw",
 					fallback.name);
 			assertEquals(50, fallback.bps);
 			assertFalse(ThorAffiliate.byName(fallback));
@@ -132,7 +132,7 @@ public class ThorMemoTest {
 		assertFalse(ThorAffiliate.named(good, new ThorName("zerionproject",
 				owner, 39_647_150L), height, height));
 		ThorName other = new ThorName("zerionproject",
-				ThorAffiliate.THOR_ADDRESS, 39_647_149L);
+				"thor1kwm6mqsuwk4zhhhxups3uf8wcjdf8nd5ndhdny", 39_647_149L);
 		assertFalse(ThorAffiliate.named(other, other, height, height));
 		ThorName renamed = new ThorName("zerionprojec", owner, 39_647_149L);
 		assertFalse(ThorAffiliate.named(renamed, renamed, height, height));
@@ -341,7 +341,7 @@ public class ThorMemoTest {
 				"=:" + pool + ":" + ETH_DEST_LOWER + ":0/1/0",
 				"=:" + pool + ":" + ETH_DEST_LOWER + ":0/1/0:thor1other:50",
 				"=:" + pool + ":" + ETH_DEST_LOWER + ":0/1/0"
-						+ ":thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs:20",
+						+ ":thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw:20",
 				"=:" + pool + ":" + ETH_DEST_LOWER + ":29800000001/1/0" + AFF,
 				"=:" + pool + ":" + ETH_DEST_LOWER + ":0/3/0" + AFF,
 				"=:ETH.DAI-0X6B175474E89094C44DA98B954EEDEAC495271D0F:"

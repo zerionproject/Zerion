@@ -1288,9 +1288,9 @@ different operators.
   swap from ETH, DAI, USDT or USDC, and on a swap from Bitcoin when the whole memo
   with the name still fits in 80 bytes for the longest limit the app can
   write, with exactly the asset field the memo without a fee would carry
-  (`ThorMemo.carries`, `LONGEST_LIMIT`). Pinned in the code: the name, its owner
-  `thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw` and the fallback address
-  `thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs`.
+  (`ThorMemo.carries`, `LONGEST_LIMIT`). Pinned in the code: the name and its
+  owner `thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw`, which is also the
+  fallback address.
   - **Name check** (`ThorAffiliate.named`). The name is written into a memo
     only when it has just been seen to resolve. With every state read of a
     swap, both THORNodes are asked for `/thorchain/thorname/zerionproject` on
@@ -1330,7 +1330,7 @@ different operators.
     name.
   The review shows the fee and its percent, or that none is taken on this swap.
 - **Maya.** A Maya route (`/mayachain`, fee address
-  `maya1d20kzrq530qd087ed9wugermq4y807sjdj6jkq`) is prepared and disabled; no
+  `maya1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s4z2ua7`) is prepared and disabled; no
   code path uses it.
 - **Two THORNodes** (`ThorEndpoints`, `ThorClient`). The default A is
   `https://gateway.liquify.com/chain/thorchain_api` (Liquify) and the default

@@ -365,8 +365,8 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
    have just resolved it, with equal answers, to the pinned owner
    `thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw` and with at least 100,800
    blocks left before it expires; the lookup uses the same two nodes and
-   isolation tags as the quote. Otherwise an Ethereum-origin swap carries the
-   pinned address `thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs` and a
+   isolation tags as the quote. Otherwise an Ethereum-origin swap carries that
+   same pinned address as the receiver and a
    Bitcoin-origin swap carries no fee, as it does when the memo with the name
    does not fit in 80 bytes with the same asset field as without a fee. The
    fee never blocks a swap: the lookup is one attempt of at most 15 s per

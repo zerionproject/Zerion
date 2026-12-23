@@ -57,6 +57,8 @@ public class ThorSwapGuardsTest {
 			+ "272faf4ezsngwh773wjdfkus8m4f860u3g5ka22v28";
 	private static final String INACTIVE = "InactiveVault";
 	private static final String BY_NAME = ":" + ThorAffiliate.NAME + ":50";
+	private static final String OTHER_OWNER =
+			"thor1kwm6mqsuwk4zhhhxups3uf8wcjdf8nd5ndhdny";
 	private static final String BY_ADDRESS = ":" + ThorAffiliate.THOR_ADDRESS
 			+ ":50";
 
@@ -1151,9 +1153,9 @@ public class ThorSwapGuardsTest {
 		net.a.nameOwner = ThorAffiliate.NAME_OWNER;
 		net.b.nameOwner = ThorAffiliate.NAME_OWNER;
 
-		net.a.nameOwner = ThorAffiliate.THOR_ADDRESS;
+		net.a.nameOwner = OTHER_OWNER;
 		fallsBack("another owner at one source");
-		net.b.nameOwner = ThorAffiliate.THOR_ADDRESS;
+		net.b.nameOwner = OTHER_OWNER;
 		fallsBack("another owner at both sources");
 		net.a.nameOwner = ThorAffiliate.NAME_OWNER;
 		net.b.nameOwner = ThorAffiliate.NAME_OWNER;
@@ -1284,7 +1286,7 @@ public class ThorSwapGuardsTest {
 				.endsWith(BY_NAME));
 		for (String other : new String[] {":zerionprojecu:50",
 				":" + ThorAffiliate.NAME + ":51", ":" + ThorAffiliate.NAME + ":5",
-				BY_ADDRESS, ":" + ThorAffiliate.NAME_OWNER + ":50", ":t:50",
+				BY_ADDRESS, ":" + OTHER_OWNER + ":50", ":t:50",
 				":" + ThorAffiliate.NAME, ""}) {
 			net.a.memoOverride = start + other;
 			reason(SwapException.Reason.MEMO_MISMATCH,

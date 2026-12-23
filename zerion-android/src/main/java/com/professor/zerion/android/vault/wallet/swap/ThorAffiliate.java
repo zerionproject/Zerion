@@ -11,9 +11,9 @@ import javax.annotation.Nullable;
 public final class ThorAffiliate {
 
 	public static final String THOR_ADDRESS =
-			"thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs";
+			"thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw";
 	public static final String MAYA_ADDRESS =
-			"maya1d20kzrq530qd087ed9wugermq4y807sjdj6jkq";
+			"maya1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s4z2ua7";
 	public static final int BPS = 50;
 	public static final int MAX_BPS = 1000;
 

@@ -43,7 +43,7 @@ public class ThorUsdcSwapTest {
 	private static final String ETH_DEST_LOWER =
 			"0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed";
 	private static final String AFF =
-			":thor1d20kzrq530qd087ed9wugermq4y807sjd9y7qs:50";
+			":thor1d4nqvdxlxp4altn8z7gcckt8mt3nqg4s445stw:50";
 	private static final List<String> POOLS = Arrays.asList(
 			ThorAsset.BTC.pool(), ThorAsset.ETH.pool(), ThorAsset.DAI.pool(),
 			ThorAsset.USDT.pool(), ThorAsset.USDC.pool());

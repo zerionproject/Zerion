@@ -630,7 +630,8 @@ public class ThorLiveAnswersTest {
 		assertFalse(ThorAffiliate.named(a, null, heightA, heightB));
 		assertFalse(ThorAffiliate.named(null, b, heightA, heightB));
 		String other = text("thorname_zerionproject_B.json").replace(
-				ThorAffiliate.NAME_OWNER, ThorAffiliate.THOR_ADDRESS);
+				ThorAffiliate.NAME_OWNER,
+				"thor1kwm6mqsuwk4zhhhxups3uf8wcjdf8nd5ndhdny");
 		assertFalse(ThorAffiliate.named(a, ThorName.parse(other), heightA,
 				heightB));
 		assertFalse(ThorAffiliate.named(ThorName.parse(other),
