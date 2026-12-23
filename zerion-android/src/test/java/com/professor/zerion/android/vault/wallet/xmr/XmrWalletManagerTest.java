@@ -2656,6 +2656,55 @@ public class XmrWalletManagerTest {
 		assertEquals(first.address, again.address);
 	}
 
+	@SuppressWarnings("unchecked")
+	private List<XmrPendingSend> heldPendingSends() throws Exception {
+		java.lang.reflect.Field f =
+				XmrWalletManager.class.getDeclaredField("pendingSends");
+		f.setAccessible(true);
+		return (List<XmrPendingSend>) f.get(mgr);
+	}
+
+	private boolean persistPending(String walletId, List<XmrPendingSend> list)
+			throws Exception {
+		java.lang.reflect.Method m = XmrWalletManager.class.getDeclaredMethod(
+				"persistPendingSends", String.class, List.class);
+		m.setAccessible(true);
+		return (Boolean) m.invoke(mgr, walletId, list);
+	}
+
+	private static XmrPendingSend pendingOf(String walletId, String txid) {
+		return new XmrPendingSend(walletId, new String[] {txid},
+				1_000_000_000_000L, 30_000_000L, 1_000_030_000_000L,
+				1_500_000_000_000L, 1_700_000_000_000L, false, false);
+	}
+
+	@Test
+	public void reservationsWrittenForAnotherWalletDoNotReplaceTheOpenWallets()
+			throws Exception {
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		mgr.openWallet("A", "correct".toCharArray());
+		assertEquals("A", mgr.openWalletId());
+		List<XmrPendingSend> own = new ArrayList<>();
+		own.add(pendingOf("A", T1));
+		assertTrue(persistPending("A", own));
+		assertEquals(1, heldPendingSends().size());
+		assertEquals("A", heldPendingSends().get(0).walletId);
+		List<XmrPendingSend> other = new ArrayList<>();
+		other.add(pendingOf("B", T1.replace('1', '2')));
+		assertTrue(persistPending("B", other));
+		assertEquals("the open wallet keeps its own reservations", 1,
+				heldPendingSends().size());
+		assertEquals("A", heldPendingSends().get(0).walletId);
+		assertEquals("the other wallet's reservations are stored", 1,
+				mgr.pendingSendsFor("B").size());
+		assertEquals("B", mgr.pendingSendsFor("B").get(0).walletId);
+		assertEquals(1, mgr.pendingSendsFor("A").size());
+		mgr.closeSession();
+		assertTrue(persistPending("B", new ArrayList<>()));
+		assertTrue("nothing is held for a wallet that is not open",
+				heldPendingSends().isEmpty());
+	}
+
 	private static final class FakeVaultGate implements VaultGate {
 		boolean unlocked = true;
 		long generation = 5;

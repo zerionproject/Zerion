@@ -511,7 +511,7 @@ public final class XmrWalletManager
 			return false;
 		}
 		unpersistedPending.remove(walletId);
-		pendingSends = list;
+		if (walletId.equals(openWalletId)) pendingSends = list;
 		return true;
 	}
 
