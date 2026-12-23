@@ -319,7 +319,7 @@ public class WalletPasswordThrottleTest {
 		assertNotNull(content);
 		byte[] bytes = Files.readAllBytes(content.toPath());
 		byte[] damaged = bytes.clone();
-		for (int i = 0; i < damaged.length; i++) damaged[i] ^= 0x5A;
+		damaged[40] ^= 0x5A;
 		Files.write(content.toPath(), damaged);
 		for (int i = 0; i < 4; i++) {
 			assertEquals("failed", open(s, id, RIGHT));
