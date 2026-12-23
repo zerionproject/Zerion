@@ -464,6 +464,19 @@ public class ChannelDeleteFlowTest {
 	}
 
 	@Test
+	public void theDuressAnswerErasesAlsoWhenTheWorkHoldsNoScreenAtAll()
+			throws Exception {
+		when(accounts.isEraseRequested()).thenReturn(true);
+		ChannelDeleteWork work = new ChannelDeleteWork();
+		Context app = ApplicationProvider.getApplicationContext();
+		ChannelDeleteFlow.check(work, app, manager, accounts, Runnable::run,
+				id, typed -> false, "my duress password".toCharArray(),
+				false);
+		verify(accounts).shredDatabaseKey();
+		assertNothingDeleted();
+	}
+
+	@Test
 	public void thePasswordStepIsKeptOutOfScreenshots() {
 		start();
 		BottomSheetDialog sheet = typeTheWordAndContinue();
