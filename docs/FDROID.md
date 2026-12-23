@@ -28,7 +28,7 @@ The reproducible build is defined by `packaging/monero-android/Dockerfile` and
 
 | Component | Pin |
 |---|---|
-| Monero | tag `v0.18.5.4`, commit `85f036ba7019cd36f08e8a38a27c37ea7b522618` |
+| Monero | tag `v0.18.5.5`, commit `618450bc6b3c9fc87f82156c9b6153f6af00b814` |
 | OpenSSL | `3.5.9` |
 | Boost | `1.84.0` |
 | libsodium | `1.0.19` |

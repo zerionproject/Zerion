@@ -180,8 +180,8 @@ EOF
 fi
 [ -f "${DEPS}/lib/libboost_locale.a" ] || { echo "Boost locale build failed"; exit 3; }
 
-EXPAT_VERSION=2.8.5
-UNBOUND_VERSION=1.22.0
+EXPAT_VERSION=2.11.0
+UNBOUND_VERSION=1.26.3
 echo "=== [3a] expat ${EXPAT_VERSION} (${ABI}) ==="
 if [ -f "${DEPS}/lib/libexpat.a" ]; then
   echo "cached, skipping"
@@ -190,7 +190,7 @@ else
   EXPAT_TAG=R_$(echo ${EXPAT_VERSION} | tr . _)
   [ -f expat.tar.bz2 ] || curl -fsSL -o expat.tar.bz2 \
     https://github.com/libexpat/libexpat/releases/download/${EXPAT_TAG}/expat-${EXPAT_VERSION}.tar.bz2
-  verify_sha256 expat.tar.bz2 952c03c33a6b337f12dae7a9b0f9dee86f867550d35c994d6bdaaddd37dc8454
+  verify_sha256 expat.tar.bz2 e4fad0deffe151dbb4ba23226211a4c607765bebfbe02772db3644a928482777
   rm -rf expat-${EXPAT_VERSION}; tar xf expat.tar.bz2
   cd expat-${EXPAT_VERSION}
   ./configure --host=${BINTRIPLE} --prefix=${DEPS} --disable-shared \
@@ -208,7 +208,7 @@ else
   cd ${SRC}
   [ -f unbound.tar.gz ] || curl -fsSL -o unbound.tar.gz \
     https://nlnetlabs.nl/downloads/unbound/unbound-${UNBOUND_VERSION}.tar.gz
-  verify_sha256 unbound.tar.gz c5dd1bdef5d5685b2cedb749158dd152c52d44f65529a34ac15cd88d4b1b3d43
+  verify_sha256 unbound.tar.gz 9a5d920d9bfbfda561a9e14fad286f3d76906d037c5a152c75c895539da5df04
   rm -rf unbound-${UNBOUND_VERSION}; tar xf unbound.tar.gz
   cd unbound-${UNBOUND_VERSION}
   ./configure --host=${BINTRIPLE} --prefix=${DEPS} --disable-shared \

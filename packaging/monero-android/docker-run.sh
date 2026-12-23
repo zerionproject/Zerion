@@ -5,7 +5,7 @@
 # library lands in out/<abi>/ next to this script.
 #
 # Usage: docker-run.sh <arm64-v8a|armeabi-v7a> [image]
-#        image defaults to zerion-monero-build:v0.18.5.4 (see PROVENANCE.md)
+#        image defaults to zerion-monero-build:v0.18.5.5 (see PROVENANCE.md)
 set -eu
 
 usage() {
@@ -19,7 +19,7 @@ case "$ABI" in
   arm64-v8a|armeabi-v7a) ;;
   *) usage ;;
 esac
-IMAGE="${2:-zerion-monero-build:v0.18.5.4}"
+IMAGE="${2:-zerion-monero-build:v0.18.5.5}"
 
 CDPATH= cd -- "$(dirname -- "$0")"
 mkdir -p out
