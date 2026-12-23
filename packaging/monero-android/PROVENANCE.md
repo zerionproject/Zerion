@@ -126,6 +126,14 @@ protects it today; the build-time reproducible-hash gate is the meaningful
 control and is the one to extend to the Monero library (see the release
 checklist).
 
+The build has two gates on this library. `verifyMoneroNativeArtifacts` checks the
+files in `zerion-android/src/main/jniLibs`. `verifyMoneroMergedNative<Variant>`
+checks the library after the Android plugin merged every source folder, which is
+the file that is packaged: a `libzmonero.so` placed in a flavor or build type
+folder (`src/official/jniLibs`, `src/release/jniLibs`) replaces the one in
+`src/main` during the merge, and the second gate stops the build when the merged
+file does not have the pinned hash.
+
 ## Additional pinned dependencies (required by Monero)
 
 Monero v0.18.5.4 hard-requires these; all are built from source, none prebuilt:

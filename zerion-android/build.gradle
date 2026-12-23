@@ -399,9 +399,12 @@ project.afterEvaluate {
         useJUnit()
         def suites = ['com.professor.zerion.android.vault.wallet.btc.',
                       'com.professor.zerion.android.vault.wallet.xmr.',
+                      'com.professor.zerion.android.vault.wallet.eth.',
+                      'com.professor.zerion.android.vault.wallet.swap.',
                       'com.professor.zerion.android.vault.crypto.']
         filter {
             suites.each { includeTestsMatching "${it}*" }
+            excludeTestsMatching 'com.professor.zerion.android.vault.wallet.eth.EthSameReviewTest'
         }
         def ran = [] as Set
         beforeTest { d -> ran << d.className }

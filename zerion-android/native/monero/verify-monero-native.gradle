@@ -59,6 +59,37 @@ tasks.register('verifyMoneroNativeArtifacts') {
 
 android.applicationVariants.all { variant ->
     def cap = variant.name.capitalize()
+    def mergeTask = tasks.named("merge${cap}NativeLibs")
+    def mergedGate = tasks.register("verifyMoneroMergedNative${cap}") {
+        group = 'verification'
+        description = "Verifies the merged Monero native library of ${variant.name} against pinned SHA-256."
+        dependsOn mergeTask
+        doLast {
+            def libRoot = mergeTask.get().outputs.files.files.find { it.isDirectory() }
+            if (libRoot == null) throw new GradleException('merged native libraries not found')
+            def lib = new File(libRoot, 'lib')
+            if (!lib.isDirectory()) lib = libRoot
+            moneroAccepted.each { abi, want ->
+                def merged = new File(new File(lib, abi), moneroExpectedLib)
+                if (!merged.isFile()) {
+                    throw new GradleException("No merged Monero native library for ABI ${abi}")
+                }
+                def got = moneroSha256Of(merged)
+                if (got != want) {
+                    throw new GradleException("Merged Monero native library SHA-256 mismatch for ${abi}: expected ${want}, got ${got} (a library from another source folder replaced the pinned one)")
+                }
+            }
+        }
+    }
+    tasks.matching {
+        it.name == "package${cap}" || it.name == "package${cap}Bundle"
+                || it.name == "strip${cap}DebugSymbols"
+                || it.name == "extract${cap}NativeSymbolTables"
+                || it.name == "mergeNativeDebugMetadata${cap}"
+                || it.name == "assemble${cap}" || it.name == "bundle${cap}"
+    }.configureEach {
+        it.dependsOn(mergedGate)
+    }
     tasks.matching {
         it.name == "merge${cap}JniLibFolders" || it.name == "merge${cap}NativeLibs"
                 || it.name == "package${cap}" || it.name == "package${cap}Bundle"
