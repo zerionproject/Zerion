@@ -123,7 +123,7 @@ public class ProfilePasswordCheckThrottleTest extends BrambleMockTestCase {
 		try {
 			accountManager.changePassword(DECOY.toCharArray(), fresh(3));
 			fail();
-		} catch (DecryptionException expected) {
+		} catch (PasswordChecksUsedUpException expected) {
 		}
 		accountManager.verifyPassword(DECOY.toCharArray());
 	}

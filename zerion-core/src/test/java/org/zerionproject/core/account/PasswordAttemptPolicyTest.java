@@ -15,6 +15,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.Assert.assertEquals;
@@ -29,19 +31,20 @@ public class PasswordAttemptPolicyTest {
 	private static final String RIGHT = "right password 3#Mn";
 	private static final String WRONG = "wrong password 3#Mn";
 
-	private static final class SimulatedProcessDeath extends Error {
-		SimulatedProcessDeath() {
-			super("injected process death");
-		}
-	}
-
 	private interface Attempt {
 		void run() throws DecryptionException;
 	}
 
 	private final File testDir = getTestDirectory();
 	private final DatabaseConfig config = new TestDatabaseConfig(testDir);
-	private final AtomicBoolean dieInDerivation = new AtomicBoolean(false);
+	private final AtomicBoolean watchDerivation = new AtomicBoolean(false);
+	private final AtomicInteger countedInDerivation = new AtomicInteger(-1);
+	private final AtomicReference<Throwable> failDerivation =
+			new AtomicReference<>();
+	private final AtomicReference<Throwable> failSealing =
+			new AtomicReference<>();
+	private final AtomicInteger derivationsBeforeFailure =
+			new AtomicInteger(0);
 	private final AtomicLong clock = new AtomicLong(1_000_000L);
 	private final CryptoComponent crypto = (CryptoComponent)
 			Proxy.newProxyInstance(CryptoComponent.class.getClassLoader(),
@@ -49,11 +52,19 @@ public class PasswordAttemptPolicyTest {
 					(proxy, method, args) -> {
 						switch (method.getName()) {
 							case "encryptWithPassword":
+								Throwable noSeal = failSealing.get();
+								if (noSeal != null) throw noSeal;
 								return seal((byte[]) args[0],
 										(char[]) args[1]);
 							case "decryptWithPassword":
-								if (dieInDerivation.get()) {
-									throw new SimulatedProcessDeath();
+								if (watchDerivation.get()) {
+									countedInDerivation.set(
+											process().failedSignInAttempts());
+								}
+								Throwable noKey = failDerivation.get();
+								if (noKey != null && derivationsBeforeFailure
+										.getAndDecrement() <= 0) {
+									throw noKey;
 								}
 								return open((byte[]) args[0],
 										(char[]) args[1]);
@@ -144,22 +155,120 @@ public class PasswordAttemptPolicyTest {
 	}
 
 	@Test
-	public void anAttemptStoppedWhileThePasswordIsCheckedStaysCounted() {
+	public void anAttemptIsAlreadyCountedWhileThePasswordIsChecked() {
 		process().createAccount("me", RIGHT.toCharArray());
-		dieInDerivation.set(true);
+		watchDerivation.set(true);
 		String outcome;
 		try {
 			process().signIn(WRONG.toCharArray());
 			outcome = "returned";
-		} catch (SimulatedProcessDeath e) {
-			outcome = "process died";
 		} catch (DecryptionException e) {
 			outcome = "refused";
 		}
-		dieInDerivation.set(false);
-		assertEquals("process died, counted after restart 1",
-				outcome + ", counted after restart "
-						+ process().failedSignInAttempts());
+		watchDerivation.set(false);
+		assertEquals("refused, counted on disk while checking 1",
+				outcome + ", counted on disk while checking "
+						+ countedInDerivation.get());
+	}
+
+	private String uncheckable(Throwable failure, Attempt a) {
+		failDerivation.set(failure);
+		try {
+			return attempt(a) + ", counted "
+					+ process().failedSignInAttempts();
+		} finally {
+			failDerivation.set(null);
+		}
+	}
+
+	@Test
+	public void aSignInThatRunsOutOfMemoryIsNotCountedAsAWrongPassword() {
+		process().createAccount("me", RIGHT.toCharArray());
+		assertEquals("KEY_STRENGTHENER_ERROR, counted 0",
+				uncheckable(new OutOfMemoryError("injected"),
+						() -> process().signIn(RIGHT.toCharArray())));
+		assertEquals("KEY_STRENGTHENER_ERROR, counted 0",
+				uncheckable(new IllegalStateException("injected"),
+						() -> process().signIn(WRONG.toCharArray())));
+		assertEquals("opens", attempt(
+				() -> process().signIn(RIGHT.toCharArray())));
+	}
+
+	@Test
+	public void aVouchedBackupThatCannotBeCheckedIsNotAWrongPassword()
+			throws Exception {
+		process().createAccount("me", RIGHT.toCharArray());
+		String other = toHexString(seal(getRandomBytes(SecretKey.LENGTH),
+				WRONG.toCharArray()));
+		java.nio.file.Files.write(keyFile().toPath(),
+				other.getBytes(StandardCharsets.UTF_8));
+		derivationsBeforeFailure.set(1);
+		try {
+			assertEquals("KEY_STRENGTHENER_ERROR, counted 0",
+					uncheckable(new OutOfMemoryError("injected"),
+							() -> process().signIn(RIGHT.toCharArray())));
+		} finally {
+			derivationsBeforeFailure.set(0);
+		}
+		assertEquals("opens", attempt(
+				() -> process().signIn(RIGHT.toCharArray())));
+	}
+
+	@Test
+	public void aPasswordCheckThatRunsOutOfMemoryIsNotCounted()
+			throws Exception {
+		process().createAccount("me", RIGHT.toCharArray());
+		AccountManagerImpl m = processErasingAfterSix();
+		m.signIn(RIGHT.toCharArray());
+		for (int i = 0; i < 8; i++) {
+			assertEquals("KEY_STRENGTHENER_ERROR, counted 0",
+					uncheckable(new OutOfMemoryError("injected"),
+							() -> m.verifyPassword(WRONG.toCharArray())));
+		}
+		assertEquals("KEY_STRENGTHENER_ERROR, counted 0",
+				uncheckable(new IllegalStateException("injected"),
+						() -> m.verifyPassword(RIGHT.toCharArray())));
+		assertEquals("erase not recorded, key file kept, key loaded",
+				afterwards(m));
+		assertEquals("opens",
+				attempt(() -> m.verifyPassword(RIGHT.toCharArray())));
+	}
+
+	@Test
+	public void aPasswordChangeWhoseCheckRunsOutOfMemoryChangesNothing()
+			throws Exception {
+		process().createAccount("me", RIGHT.toCharArray());
+		AccountManagerImpl m = process();
+		m.signIn(RIGHT.toCharArray());
+		assertEquals("KEY_STRENGTHENER_ERROR, counted 0",
+				uncheckable(new OutOfMemoryError("injected"),
+						() -> m.changePassword(RIGHT.toCharArray(),
+								"new password 7^Pq".toCharArray())));
+		assertEquals("opens", attempt(
+				() -> process().signIn(RIGHT.toCharArray())));
+	}
+
+	@Test
+	public void aPasswordChangeThatRunsOutOfMemoryForTheNewKeyChangesNothing()
+			throws Exception {
+		process().createAccount("me", RIGHT.toCharArray());
+		AccountManagerImpl m = process();
+		m.signIn(RIGHT.toCharArray());
+		failSealing.set(new OutOfMemoryError("injected"));
+		String outcome;
+		try {
+			outcome = attempt(() -> m.changePassword(RIGHT.toCharArray(),
+					"new password 7^Pq".toCharArray()));
+		} finally {
+			failSealing.set(null);
+		}
+		assertEquals("KEY_STRENGTHENER_ERROR, counted 0, old password opens,"
+						+ " new password INVALID_PASSWORD",
+				outcome + ", counted " + process().failedSignInAttempts()
+						+ ", old password " + attempt(() -> process().signIn(
+						RIGHT.toCharArray())) + ", new password "
+						+ attempt(() -> process().signIn(
+						"new password 7^Pq".toCharArray())));
 	}
 
 	@Test

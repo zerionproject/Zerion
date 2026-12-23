@@ -536,8 +536,7 @@ public class AndroidAccountManager extends AccountManagerImpl
 			startStrengthenerGeneration();
 			ciphertext = crypto.encryptWithPassword(plaintext, password,
 					databaseConfig.getKeyStrengthener());
-		} catch (org.zerionproject.core.api.crypto
-				.KeyStrengthenerException keepExisting) {
+		} catch (RuntimeException | Error keepExisting) {
 			return;
 		}
 		storeEncryptedDatabaseKey(toHexString(ciphertext));
@@ -877,7 +876,7 @@ public class AndroidAccountManager extends AccountManagerImpl
 				if (hasDatabaseKey() && !isEmptyPassword(newForms.normal)) {
 					verifyPassword(oldPassword);
 					if (!admitPasswordCheck()) {
-						throw new DecryptionException(INVALID_CIPHERTEXT);
+						throw new PasswordChecksUsedUpException();
 					}
 					if (passwordOpensAnyProfile(newForms,
 							profileManager.getActiveProfileId())) {

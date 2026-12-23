@@ -30,6 +30,51 @@ public class PasswordBasedEncryptionTest extends BrambleMockTestCase {
 					new ScryptKdf(new SystemClock()),
 					new Argon2idKdf(new SystemClock()));
 
+	private static final class FailingKdf extends Argon2idKdf {
+
+		private volatile Throwable failure;
+
+		FailingKdf() {
+			super(new SystemClock());
+		}
+
+		@Override
+		public SecretKey deriveKey(char[] password, byte[] salt, int cost) {
+			Throwable t = failure;
+			if (t instanceof Error) throw (Error) t;
+			if (t instanceof RuntimeException) throw (RuntimeException) t;
+			return super.deriveKey(password, salt, cost);
+		}
+	}
+
+	@Test
+	public void aDerivationThatFailsIsNotAWrongPasswordOrADamagedFile()
+			throws Exception {
+		FailingKdf kdf = new FailingKdf();
+		CryptoComponentImpl failing = new CryptoComponentImpl(
+				new TestSecureRandomProvider(),
+				new ScryptKdf(new SystemClock()), kdf);
+		byte[] input = getRandomBytes(64);
+		char[] password = "password".toCharArray();
+		byte[] ciphertext = failing.encryptWithPassword(input, password, null);
+		Throwable[] failures = {new OutOfMemoryError("injected"),
+				new IllegalStateException("injected")};
+		for (Throwable t : failures) {
+			kdf.failure = t;
+			try {
+				failing.decryptWithPassword(ciphertext, password, null);
+				fail();
+			} catch (DecryptionException expected) {
+				assertEquals(t.getClass().getSimpleName(),
+						KEY_STRENGTHENER_ERROR,
+						expected.getDecryptionResult());
+			}
+		}
+		kdf.failure = null;
+		assertArrayEquals(input,
+				failing.decryptWithPassword(ciphertext, password, null));
+	}
+
 	@Test
 	public void testEncryptionAndDecryption() throws Exception {
 		byte[] input = getRandomBytes(1234);
