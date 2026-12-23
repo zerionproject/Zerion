@@ -85,45 +85,82 @@ public class WalletStore
 		return throttle != null && throttle.isThrottled();
 	}
 
+	static final int UNREADABLE_TRIES =
+			WalletCredentialThrottle.FREE_FAILURES - 1;
+
 	private WalletCredentialThrottle passwordThrottle(String walletId) {
 		WalletCredentialThrottle known = passwordThrottles.get(walletId);
 		if (known != null) return known;
 		WalletCredentialThrottle made =
 				new WalletCredentialThrottle(monotonicClock);
-		int stored;
-		try {
-			stored = readPasswordTries(walletId);
-		} catch (Exception e) {
-			return made;
-		}
-		made.restoreFailures(stored);
+		made.restoreFailures(storedPasswordTries(walletId));
 		passwordThrottles.put(walletId, made);
 		return made;
 	}
 
-	private int readPasswordTries(String walletId) throws Exception {
-		byte[] stored = readWalletSecret(walletId, PASSWORD_TRIES);
-		if (stored == null) return 0;
+	private static int triesIn(byte[] stored) {
 		try {
 			return Math.max(0, Integer.parseInt(
 					new String(stored, StandardCharsets.US_ASCII)));
 		} catch (NumberFormatException e) {
-			return 0;
+			return UNREADABLE_TRIES;
 		}
 	}
 
-	private int savePasswordTries(String walletId, int failures) {
+	private int storedPasswordTries(String walletId) {
+		String wanted = secretName(walletId, PASSWORD_TRIES);
+		List<VaultItem> found = new ArrayList<>();
+		VaultItem highestItem = null;
+		int highest = 0;
 		try {
-			if (failures == 0) {
-				removeWalletSecret(walletId, PASSWORD_TRIES);
-				return 0;
+			for (VaultItem item : vaultManager.listItems()) {
+				if (item.type != VaultItem.ItemType.WALLET
+						|| !wanted.equals(item.name)) {
+					continue;
+				}
+				found.add(item);
+				int tries;
+				try {
+					tries = triesIn(vaultManager.getItemContent(item.id));
+				} catch (Exception unreadable) {
+					tries = UNREADABLE_TRIES;
+				}
+				if (highestItem == null || tries > highest) {
+					highestItem = item;
+					highest = tries;
+				}
 			}
-			int next = Math.max(readPasswordTries(walletId) + 1, failures);
-			writeWalletSecret(walletId, PASSWORD_TRIES,
-					Integer.toString(next).getBytes(StandardCharsets.US_ASCII));
-			return next;
+		} catch (Exception unreadable) {
+			return Math.max(highest, UNREADABLE_TRIES);
+		}
+		for (VaultItem item : found) {
+			if (item == highestItem) continue;
+			try {
+				vaultManager.deleteItem(item.id);
+			} catch (Exception ignored) {
+			}
+		}
+		return highest;
+	}
+
+	private int countPasswordTry(String walletId, int known)
+			throws Exception {
+		int next = Math.max(storedPasswordTries(walletId), known) + 1;
+		writeWalletSecret(walletId, PASSWORD_TRIES,
+				Integer.toString(next).getBytes(StandardCharsets.US_ASCII));
+		return next;
+	}
+
+	private void storePasswordTries(String walletId, int tries) {
+		try {
+			if (tries <= 0) {
+				removeWalletSecret(walletId, PASSWORD_TRIES);
+			} else {
+				writeWalletSecret(walletId, PASSWORD_TRIES,
+						Integer.toString(tries)
+								.getBytes(StandardCharsets.US_ASCII));
+			}
 		} catch (Throwable ignored) {
-			return failures;
 		}
 	}
 
@@ -134,22 +171,23 @@ public class WalletStore
 			if (throttle.isThrottled()) {
 				throw new PasswordThrottledException();
 			}
+			int counted = countPasswordTry(walletId, throttle.failures());
 			byte[] content;
 			try {
 				content = vaultManager.getItemContentWithPassword(walletId,
 						password);
 			} catch (VaultManager.WrongItemPasswordException wrong) {
 				throttle.recordFailure();
-				int counted = savePasswordTries(walletId, throttle.failures());
 				if (counted > throttle.failures()) {
 					throttle.restoreFailures(counted);
 				}
 				throw wrong;
+			} catch (Exception | Error notTested) {
+				storePasswordTries(walletId, counted - 1);
+				throw notTested;
 			}
-			if (throttle.failures() > 0) {
-				throttle.recordSuccess();
-				savePasswordTries(walletId, 0);
-			}
+			throttle.recordSuccess();
+			storePasswordTries(walletId, 0);
 			return content;
 		}
 	}

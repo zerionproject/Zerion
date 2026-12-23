@@ -10,7 +10,7 @@ import javax.annotation.concurrent.ThreadSafe;
 @NotNullByDefault
 public final class WalletCredentialThrottle {
 
-	static final int FREE_FAILURES = 3;
+	public static final int FREE_FAILURES = 3;
 	static final int FAILURES_BEFORE_RELOCK = 3;
 	static final long BASE_DELAY_MS = 1_000;
 	static final long MAX_DELAY_MS = 300_000;

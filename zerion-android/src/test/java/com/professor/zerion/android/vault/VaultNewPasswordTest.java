@@ -485,18 +485,15 @@ public class VaultNewPasswordTest {
 		VaultManager m = created();
 		m.addItem(VaultItem.ItemType.NOTE, "note", bytes("kept"));
 
+		for (char[] refused : new char[][] {ONLY_PICTURES, ONLY_INVISIBLE,
+				WIPED, FOUR_AND_PICTURES, "Seven7&".toCharArray()}) {
+			VaultManager.MasterConfirmation asked =
+					m.confirmMasterPassword(PASSWORD.clone());
+			assertThrows(IllegalArgumentException.class, () ->
+					m.exportVault(asked, refused.clone()));
+		}
 		VaultManager.MasterConfirmation confirmed =
 				m.confirmMasterPassword(PASSWORD.clone());
-		assertThrows(IllegalArgumentException.class, () ->
-				m.exportVault(confirmed, ONLY_PICTURES.clone()));
-		assertThrows(IllegalArgumentException.class, () ->
-				m.exportVault(confirmed, ONLY_INVISIBLE.clone()));
-		assertThrows(IllegalArgumentException.class, () ->
-				m.exportVault(confirmed, WIPED.clone()));
-		assertThrows(IllegalArgumentException.class, () ->
-				m.exportVault(confirmed, FOUR_AND_PICTURES.clone()));
-		assertThrows(IllegalArgumentException.class, () ->
-				m.exportVault(confirmed, "Seven7&".toCharArray()));
 
 		VaultViewModel vm = screens(m);
 		String[] reported = new String[1];

@@ -2147,13 +2147,13 @@ public class VaultManager
 		byte[] exportSalt = new byte[32];
 		new SecureRandom().nextBytes(exportSalt);
 
+		if (!redeem(confirmed)) {
+			throw new SecurityException(NOT_CONFIRMED);
+		}
 		char[] normalExportPassword =
 				NewPassword.normalForm(exportPassword, MIN_PASSWORD_LENGTH);
 		DerivedKey derived;
 		try {
-			if (!redeem(confirmed)) {
-				throw new SecurityException(NOT_CONFIRMED);
-			}
 			derived = derivePortable(normalExportPassword, exportSalt);
 		} finally {
 			java.util.Arrays.fill(normalExportPassword, '\0');
