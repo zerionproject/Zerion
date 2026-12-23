@@ -23,8 +23,8 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-TOR_TAG="${TOR_TAG:-tor-0.4.9.17}"
-TOR_COMMIT="${TOR_COMMIT:-a00b3e0bd288e9ae8eada8af2258a3002dfab6ff}"
+TOR_TAG="${TOR_TAG:-tor-0.4.9.18}"
+TOR_COMMIT="${TOR_COMMIT:-5c3821948ec0b73c670decad8cfbd07302c56d25}"
 TOR_URL=https://gitlab.torproject.org/tpo/core/tor.git
 
 LIBEVENT_TAG=release-2.1.13-stable

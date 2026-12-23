@@ -22,9 +22,9 @@ import static org.junit.Assert.fail;
 public class TorBinaryPinsTest {
 
 	private static final String TOR_ARM64 =
-			"a083169439bee6689b35d615dcaa714887d5a0b91e05631b7d66f15bba960409";
+			"12b2c04b957a7a7d326674fd9a59cb05bb7d0491ba8ff88097aef91208bff586";
 	private static final String TOR_ARM32 =
-			"de2d37d054783a0cff6ee667a6b4bfbaeef2d59a84c140b382c24eb4c1741f90";
+			"dc143d69e309a95fe80a7c5b88fefbc58fefe4eeda1cb7efb9dd673862d4130c";
 	private static final String LYREBIRD_ARM64 =
 			"9de80888ad67dfc30b8a0494e24f796a86fa7b3f589fb0bcdaef980ad6356ea1";
 	private static final String LYREBIRD_ARM32 =
