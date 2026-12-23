@@ -107,6 +107,55 @@ public class XmrSendFlowTest {
 	}
 
 	@Test
+	public void aFeeAboveTheCeilingIsRefusedBeforeTheReview() throws Exception {
+		FakeMoneroEngine.FakePrepared p = prepared(T1);
+		p.fee = XmrFeeCeiling.ABSOLUTE_ATOMIC + 1;
+		XmrSendFlow f = flow();
+		session.nextPrepared = p;
+		try {
+			f.prepare(DEST, 1_000_000_000_000L, 0, fp32());
+			fail("a fee above the ceiling must not reach the review");
+		} catch (XmrError.XmrException e) {
+			assertEquals(XmrError.FEE_TOO_HIGH, e.error);
+		}
+		assertEquals(XmrSendFlow.State.FAILED, f.state());
+		assertTrue(f.snapshot() == null);
+		assertTrue("the refused transaction is disposed", p.disposed);
+		assertEquals(0, p.commits);
+	}
+
+	@Test
+	public void maxWithAFeeAboveTheCeilingIsRefusedBeforeTheReview()
+			throws Exception {
+		long unlocked = 10_000_000_000L;
+		long fee = 3_000_000_000L;
+		session.unlockedValue = unlocked;
+		engine.preparer = amount -> {
+			FakeMoneroEngine.FakePrepared p =
+					new FakeMoneroEngine.FakePrepared();
+			if (amount <= 0 || amount + fee > unlocked) {
+				p.status = 1;
+				p.error = "not enough money to transfer";
+			} else {
+				p.ids.add(T1);
+				p.count = 1;
+				p.amount = amount;
+				p.fee = fee;
+			}
+			return p;
+		};
+		XmrSendFlow f = flow();
+		try {
+			f.prepareAll(DEST, unlocked, 0, fp32());
+			fail("Max must not shrink the amount to fit a huge fee");
+		} catch (XmrError.XmrException e) {
+			assertEquals(XmrError.FEE_TOO_HIGH, e.error);
+		}
+		assertEquals(XmrSendFlow.State.FAILED, f.state());
+		assertTrue(f.snapshot() == null);
+	}
+
+	@Test
 	public void quarantinedWalletCannotPrepare() throws Exception {
 		store.journals.put(WALLET, journalString());
 		XmrSendFlow f = flow();

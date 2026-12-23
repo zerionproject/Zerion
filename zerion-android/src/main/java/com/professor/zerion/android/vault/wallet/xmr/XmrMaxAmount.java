@@ -27,14 +27,15 @@ public final class XmrMaxAmount {
 	}
 
 	public static long fit(MoneroEngine.Session session, String destination,
-			long capAtomic, int priority, long account) throws NoFit {
+			long capAtomic, int priority, long account)
+			throws NoFit, XmrError.XmrException {
 		return fit(session, destination, capAtomic, priority, account,
 				() -> true);
 	}
 
 	public static long fit(MoneroEngine.Session session, String destination,
 			long capAtomic, int priority, long account,
-			BooleanSupplier keepGoing) throws NoFit {
+			BooleanSupplier keepGoing) throws NoFit, XmrError.XmrException {
 		long unlocked = session.unlockedBalance(account);
 		long budget = Math.min(unlocked, capAtomic);
 		if (budget <= 0) throw new NoFit(null);
@@ -68,6 +69,9 @@ public final class XmrMaxAmount {
 				p.close();
 			}
 			if (fee <= 0) break;
+			if (XmrFeeCeiling.exceeded(fee, Math.max(0, budget - fee))) {
+				throw new XmrError.XmrException(XmrError.FEE_TOO_HIGH);
+			}
 			if (fee <= budget - amount) {
 				best = amount;
 			} else {

@@ -27,6 +27,10 @@ final class XmrTxViews {
 	}
 
 	static WalletTxView of(Context ctx, XmrTxInfo tx) {
+		return of(ctx, tx, System.currentTimeMillis() / 1000L);
+	}
+
+	static WalletTxView of(Context ctx, XmrTxInfo tx, long nowSec) {
 		boolean received = tx.direction == XmrTxInfo.Direction.IN;
 		String amount = amount(tx.amountAtomic);
 		WalletTxView.Builder b = new WalletTxView.Builder(WalletCoin.XMR,
@@ -57,6 +61,13 @@ final class XmrTxViews {
 			b.state(WalletTxView.Group.PENDING, s,
 					ctx.getString(R.string.wtx_pill_pending), s,
 					WalletTxView.Tone.PLAIN);
+		} else if (tx.lockedBySender(nowSec)) {
+			String s = ctx.getString(R.string.rem12_xmr_tx_locked);
+			b.state(WalletTxView.Group.HISTORY, s, s, s,
+					WalletTxView.Tone.WARN);
+			b.note(ctx.getString(R.string.rem12_xmr_tx_locked_note));
+			b.confirmations(String.valueOf(tx.confirmations));
+			if (tx.height > 0) b.block(String.valueOf(tx.height));
 		} else {
 			String s = ctx.getString(R.string.wallet_xmr_tx_state_confirmed);
 			b.state(WalletTxView.Group.HISTORY, ctx.getString(

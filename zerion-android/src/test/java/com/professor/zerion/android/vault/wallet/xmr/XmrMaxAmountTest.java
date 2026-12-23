@@ -117,7 +117,7 @@ public class XmrMaxAmountTest {
 	}
 
 	@Test
-	public void tooLittleToPayTheFeeIsReportedWithTheWalletMessage() {
+	public void tooLittleToPayTheFeeIsReportedWithTheWalletMessage() throws Exception {
 		FakeMoneroEngine.FakeSession s =
 				wallet(150_000_000L, a -> 200_000_000L);
 		try {
@@ -130,7 +130,7 @@ public class XmrMaxAmountTest {
 	}
 
 	@Test
-	public void anEmptyWalletPreparesNothing() {
+	public void anEmptyWalletPreparesNothing() throws Exception {
 		FakeMoneroEngine.FakeSession s = wallet(0, a -> 30_000_000L);
 		try {
 			XmrMaxAmount.fit(s, DEST, XMR, 0, 0);
@@ -143,7 +143,7 @@ public class XmrMaxAmountTest {
 	}
 
 	@Test
-	public void anyOtherWalletErrorStopsAtOnce() {
+	public void anyOtherWalletErrorStopsAtOnce() throws Exception {
 		FakeMoneroEngine.FakeSession s = engine.new FakeSession(0);
 		s.unlockedValue = XMR;
 		engine.preparer = amount -> {
@@ -165,7 +165,7 @@ public class XmrMaxAmountTest {
 	}
 
 	@Test
-	public void noPreparedTransactionMeansNoAmount() {
+	public void noPreparedTransactionMeansNoAmount() throws Exception {
 		FakeMoneroEngine.FakeSession s = engine.new FakeSession(0);
 		s.unlockedValue = XMR;
 		engine.preparer = amount -> null;
@@ -242,7 +242,7 @@ public class XmrMaxAmountTest {
 	}
 
 	@Test
-	public void aStopRequestEndsTheRounds() {
+	public void aStopRequestEndsTheRounds() throws Exception {
 		FakeMoneroEngine.FakeSession s =
 				wallet(XMR, a -> 3 * XmrMaxAmount.FIRST_FEE_ESTIMATE);
 		int[] asked = {0};

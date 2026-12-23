@@ -25,7 +25,8 @@ public enum XmrError {
 	RELAY_UNRESOLVED,
 	SPEND_CACHE_INCOMPLETE,
 	UNKNOWN,
-	SEND_ALL_NO_FIT;
+	SEND_ALL_NO_FIT,
+	FEE_TOO_HIGH;
 
 	public static final class XmrException extends Exception {
 		public final XmrError error;

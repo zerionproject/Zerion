@@ -4,10 +4,12 @@ import androidx.annotation.Nullable;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 @NotNullByDefault
 public final class XmrNodeSelector {
@@ -19,7 +21,27 @@ public final class XmrNodeSelector {
 					XmrNode.parse("44uevwj7nwnyad6chjd4jvg4gopgoegb4flto4g7kxaeteejlxq5ufqd.onion:18089", XmrNode.Source.VETTED, false),
 					XmrNode.parse("6ojekl3uqinseoiigf3zgfj7hvxvjld76fguygpn7u74cxbkvegtidid.onion:18089", XmrNode.Source.VETTED, false)));
 
+	private static final int FIRST_VETTED =
+			firstVetted(new SecureRandom(), VETTED_DEFAULT.size());
+
 	private XmrNodeSelector() {
+	}
+
+	static int firstVetted(Random random, int count) {
+		return random.nextInt(count);
+	}
+
+	public static List<XmrNode> vettedOrder() {
+		return vettedFrom(FIRST_VETTED);
+	}
+
+	static List<XmrNode> vettedFrom(int first) {
+		int count = VETTED_DEFAULT.size();
+		List<XmrNode> out = new ArrayList<>(count);
+		for (int i = 0; i < count; i++) {
+			out.add(VETTED_DEFAULT.get(Math.floorMod(first + i, count)));
+		}
+		return out;
 	}
 
 	public static List<XmrNode> failoverOrder(@Nullable XmrNode userOwned,
@@ -36,7 +58,7 @@ public final class XmrNodeSelector {
 		}
 		List<XmrNode> out = new ArrayList<>();
 		if (userOwned != null) out.add(userOwned);
-		if (useVettedDefault) out.addAll(VETTED_DEFAULT);
+		if (useVettedDefault) out.addAll(vettedOrder());
 		out.addAll(custom);
 		List<XmrNode> deduped = new ArrayList<>();
 		for (XmrNode n : out) {

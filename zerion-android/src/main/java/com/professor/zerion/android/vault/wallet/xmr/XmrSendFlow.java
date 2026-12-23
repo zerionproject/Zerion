@@ -184,6 +184,10 @@ public final class XmrSendFlow {
 			if (!stillPreparing()) throw fail(XmrError.SESSION_INVALIDATED);
 			state = State.FAILED;
 			throw noFit;
+		} catch (XmrError.XmrException refused) {
+			resumeRefresh();
+			if (!stillPreparing()) throw fail(XmrError.SESSION_INVALIDATED);
+			throw fail(refused.error);
 		} catch (RuntimeException e) {
 			resumeRefresh();
 			throw fail(XmrError.UNKNOWN);
