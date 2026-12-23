@@ -361,6 +361,9 @@ public final class EthEndpointConfig {
 		static final long LIMITED_REST_MS = 60_000;
 		static final long CIRCUIT_EVERY_MS = 10_000;
 		static final int ANSWERS_TO_FORGET = 10;
+		static final int DISAGREEMENTS_TO_REST = 3;
+		static final long DISAGREEMENTS_APART_MS = 10_000;
+		static final long DISAGREEMENTS_FORGOTTEN_MS = 600_000;
 		private static final long NEVER = Long.MIN_VALUE / 2;
 
 		private static final class Entry {
@@ -394,6 +397,12 @@ public final class EthEndpointConfig {
 		private List<String> inUse = Collections.emptyList();
 		private long inUseSince;
 		private long failures;
+		private List<String> disputed = Collections.emptyList();
+		private int disputes;
+		private long disputedAt = NEVER;
+		private List<String> settled = Collections.emptyList();
+		private String settledKept = "";
+		private long settledAt = NEVER;
 		private volatile boolean retired;
 
 		public Health() {
@@ -544,6 +553,37 @@ public final class EthEndpointConfig {
 					!= EthRpc.RpcException.Kind.TRANSPORT) {
 				failed(e, false, startedAt);
 			}
+		}
+
+		public synchronized void disagreed(EthEndpoint higher,
+				EthEndpoint lower) {
+			long now = now();
+			List<String> pair = Arrays.asList(higher.id(), lower.id());
+			boolean running = pair.equals(disputed) && disputedAt != NEVER
+					&& now >= disputedAt
+					&& now - disputedAt <= DISAGREEMENTS_FORGOTTEN_MS;
+			if (!running) {
+				disputed = pair;
+				disputes = 1;
+				disputedAt = now;
+				return;
+			}
+			if (now - disputedAt < DISAGREEMENTS_APART_MS) return;
+			disputes++;
+			disputedAt = now;
+			if (disputes < DISAGREEMENTS_TO_REST) return;
+			boolean follows = settledAt != NEVER && now >= settledAt
+					&& now - settledAt <= DISAGREEMENTS_FORGOTTEN_MS
+					&& !pair.equals(settled);
+			EthEndpoint rest = follows && higher.id().equals(settledKept)
+					? higher : lower;
+			settled = pair;
+			settledKept = rest == lower ? higher.id() : lower.id();
+			settledAt = now;
+			disputed = Collections.emptyList();
+			disputes = 0;
+			disputedAt = NEVER;
+			failed(rest, false, now);
 		}
 
 		public synchronized void markWrongChain(EthEndpoint e) {

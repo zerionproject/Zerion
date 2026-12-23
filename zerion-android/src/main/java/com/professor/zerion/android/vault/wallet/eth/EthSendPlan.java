@@ -48,7 +48,8 @@ public final class EthSendPlan {
 		NO_CHECKSUM,
 		HIGH_FEE_RATIO,
 		PREVIOUS_PENDING,
-		LOOKALIKE_CONFIRMED
+		LOOKALIKE_CONFIRMED,
+		GOES_BEFORE_EARLIER
 	}
 
 	public static final class Step {

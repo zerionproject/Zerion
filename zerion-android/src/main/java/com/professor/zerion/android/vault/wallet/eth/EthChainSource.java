@@ -178,16 +178,25 @@ public interface EthChainSource {
 	final class Nonces {
 
 		public final BigInteger pending;
+		public final BigInteger pendingLow;
 		public final BigInteger latestLow;
 		public final BigInteger latestHigh;
 
 		public Nonces(BigInteger pending, BigInteger latestLow,
 				BigInteger latestHigh) {
+			this(pending, pending, latestLow, latestHigh);
+		}
+
+		public Nonces(BigInteger pending, BigInteger pendingLow,
+				BigInteger latestLow, BigInteger latestHigh) {
 			if (pending.signum() < 0 || latestLow.signum() < 0
-					|| latestHigh.compareTo(latestLow) < 0) {
+					|| latestHigh.compareTo(latestLow) < 0
+					|| pendingLow.signum() < 0
+					|| pendingLow.compareTo(pending) > 0) {
 				throw new IllegalArgumentException("nonces");
 			}
 			this.pending = pending;
+			this.pendingLow = pendingLow;
 			this.latestLow = latestLow;
 			this.latestHigh = latestHigh;
 		}

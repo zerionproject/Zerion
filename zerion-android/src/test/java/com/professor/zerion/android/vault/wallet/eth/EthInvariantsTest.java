@@ -194,12 +194,19 @@ public class EthInvariantsTest {
 				BigInteger.valueOf(7), BigInteger.valueOf(7));
 		f.sendEth();
 		assertEquals(BigInteger.valueOf(8), f.journal().localFloor());
-		f.source.nonces = new EthChainSource.Nonces(BigInteger.valueOf(3),
-				BigInteger.valueOf(3), BigInteger.valueOf(3));
+		f.source.nonces = new EthChainSource.Nonces(BigInteger.valueOf(7),
+				BigInteger.valueOf(3), BigInteger.valueOf(3),
+				BigInteger.valueOf(7));
 		EthSendPlan next = f.prepareEth();
 		assertEquals(BigInteger.valueOf(8), next.firstNonce());
 		assertTrue(next.warnings().contains(
 				EthSendPlan.Warning.PREVIOUS_PENDING));
+		f.source.nonces = new EthChainSource.Nonces(BigInteger.valueOf(3),
+				BigInteger.valueOf(3), BigInteger.valueOf(3));
+		EthSendPlan before = f.prepareEth();
+		assertEquals(BigInteger.valueOf(3), before.firstNonce());
+		assertTrue(before.warnings().contains(
+				EthSendPlan.Warning.GOES_BEFORE_EARLIER));
 		f.source.nonces = new EthChainSource.Nonces(BigInteger.valueOf(12),
 				BigInteger.valueOf(9), BigInteger.valueOf(10));
 		assertEquals(BigInteger.valueOf(12), f.prepareEth().firstNonce());
