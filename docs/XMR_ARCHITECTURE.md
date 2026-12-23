@@ -340,9 +340,13 @@ decimal handling (atomic piconero via BigDecimal).
 
 ## Intentionally absent / deferred
 
-- **Max / sweep.** A "send max" sweep is **removed**, not hidden: a guessed
-  reserve on a money path was unacceptable, and a fee-exact sweep needs a native
-  wallet2 sweep path that is future work.
+- **Native sweep.** Max on the send form is present, but it is not a wallet2
+  sweep: `XmrMaxAmount` fits the largest amount whose fee still fits in the
+  unlocked balance by preparing trial transactions (at most six rounds), and the
+  fitted amount is then prepared, reviewed and authorized like a typed amount.
+  No reserve is guessed; when no amount fits, the send fails and nothing is
+  committed. A fee-exact native wallet2 sweep path is future work, so a small
+  remainder can stay in the wallet.
 - **Daemon-based key-image import.** The `export_key_images` /
   `import_key_images(check_spent)` round-trip against a trusted daemon is not
   used; external-spend reconciliation is done locally through the background

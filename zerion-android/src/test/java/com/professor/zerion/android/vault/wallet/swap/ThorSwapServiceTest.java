@@ -949,6 +949,58 @@ public class ThorSwapServiceTest {
 	}
 
 	@Test
+	public void aPreparedSwapNoWalletJournalHoldsIsClosedAfterItsExpiry()
+			throws Exception {
+		ThorSwapService.Review r = service.quote(ethToUsdt());
+		moveOn();
+		crashOnSend = true;
+		try {
+			service.confirm(r, CREDENTIAL.clone(), null);
+			fail();
+		} catch (IllegalStateException expected) {
+		}
+		crashOnSend = false;
+		SwapJournal.Record prepared = service.records(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.PREPARED, prepared.stage);
+		assertEquals(0, rig.broadcasts());
+		net.a.status = "{}";
+		net.b.status = "{}";
+		assertEquals("not before its expiry", SwapJournal.Stage.PREPARED,
+				service.refreshStatus(rig.walletId()).get(0).stage);
+		wall.set(prepared.expiry * 1000L);
+		assertEquals(SwapJournal.Stage.PREPARED,
+				service.refreshStatus(rig.walletId()).get(0).stage);
+		wall.set((prepared.expiry + 1) * 1000L);
+		net.b.status = null;
+		assertEquals("not while a source does not answer",
+				SwapJournal.Stage.PREPARED,
+				service.refreshStatus(rig.walletId()).get(0).stage);
+		net.b.status = "{}";
+		SwapJournal.Record closed =
+				service.refreshStatus(rig.walletId()).get(0);
+		assertEquals(SwapJournal.Stage.NOT_SENT, closed.stage);
+		assertEquals(prepared.depositHashes, closed.depositHashes);
+		assertEquals(0, rig.broadcasts());
+	}
+
+	@Test
+	public void aPreparedSwapTheWalletJournalHoldsIsNeverClosedByItsExpiry()
+			throws Exception {
+		ThorSwapService.Review r = service.quote(ethToUsdt());
+		moveOn();
+		ThorSwapService.Sent sent = service.confirm(r, CREDENTIAL.clone(), null);
+		SwapJournal j = service.readJournal(rig.walletId());
+		SwapJournal.Record cur = j.find(sent.record.id);
+		service.writeJournal(rig.walletId(), j.put(cur.with(
+				SwapJournal.Stage.PREPARED, cur.depositHashes, "")));
+		net.a.status = "{}";
+		net.b.status = "{}";
+		wall.set((cur.expiry + 1000) * 1000L);
+		assertEquals(SwapJournal.Stage.PREPARED,
+				service.refreshStatus(rig.walletId()).get(0).stage);
+	}
+
+	@Test
 	public void secondSwapWaitsForTheFirstToBeMined() throws Exception {
 		ThorSwapService.Review r = service.quote(ethToUsdt());
 		moveOn();

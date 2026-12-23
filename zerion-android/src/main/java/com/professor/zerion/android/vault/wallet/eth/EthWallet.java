@@ -2022,7 +2022,7 @@ public final class EthWallet {
 				try {
 					next = EthPendingTracker.poll(journal, asked, own, now);
 					if (way != null && way.gaveWay()) next = journal;
-					else next = rebroadcastSigned(next, now);
+					else next = rebroadcastSigned(next, now, src);
 				} catch (EthSourceException | RuntimeException e) {
 					next = journal;
 				}
@@ -2172,14 +2172,14 @@ public final class EthWallet {
 		return out;
 	}
 
-	private EthJournal rebroadcastSigned(EthJournal journal, long now)
-			throws EthSourceException {
+	private EthJournal rebroadcastSigned(EthJournal journal, long now,
+			EthChainSource reads) throws EthSourceException {
 		List<EthJournal.Record> signed = new ArrayList<>();
 		for (EthJournal.Record r : journal.records()) {
 			if (r.state == EthJournal.State.SIGNED) signed.add(r);
 		}
 		if (signed.isEmpty()) return journal;
-		EthChainSource.Nonces nonces = source.nonces(own,
+		EthChainSource.Nonces nonces = reads.nonces(own,
 				journal.unconsumedNonces());
 		EthJournal j = journal;
 		for (EthJournal.Record r : signed) {

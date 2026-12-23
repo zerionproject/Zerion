@@ -424,6 +424,10 @@ public class BtcWallet {
 		endpointsGeneration.incrementAndGet();
 	}
 
+	public String network() {
+		return BtcNodeRouting.networkOf(scanEndpoint, broadcastEndpoint);
+	}
+
 	public void updateEndpoints(ElectrumEndpoint scan,
 			ElectrumEndpoint broadcast, List<ElectrumEndpoint> scanFbs,
 			List<ElectrumEndpoint> broadcastFbs) {
@@ -657,8 +661,14 @@ public class BtcWallet {
 			proofKey = lastUnspentHost;
 			endpointsThen = endpointsGeneration.get();
 			String accepting = acceptingKey(p);
+			Set<String> configured = configuredKeys();
 			if (accepting.isEmpty()) {
-				mustAsk.addAll(configuredKeys());
+				mustAsk.addAll(configured);
+			} else if (!configured.contains(accepting)) {
+				if (configured.isEmpty()) {
+					throw new IOException(ERR_CHECK_LATER);
+				}
+				mustAsk.addAll(configured);
 			} else if (!accepting.equals(proofKey)) {
 				mustAsk.add(accepting);
 			}
@@ -1248,6 +1258,14 @@ public class BtcWallet {
 		} catch (Exception unreadable) {
 			return true;
 		}
+	}
+
+	public boolean holdsPendingTx(String txid) throws IOException {
+		requireOpen();
+		for (PendingTx p : readPending()) {
+			if (p.txid.equalsIgnoreCase(txid)) return true;
+		}
+		return false;
 	}
 
 	public Set<String> openDepositTxids() {

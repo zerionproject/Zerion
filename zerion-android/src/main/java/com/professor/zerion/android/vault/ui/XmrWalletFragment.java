@@ -193,7 +193,7 @@ public class XmrWalletFragment extends BaseFragment {
 				dismissOpening();
 				if (unlockScreenShowing()) {
 					unlockScreen.error(messageFor(e));
-				} else {
+				} else if (!asksPasswordInstead(e)) {
 					openRequest.drop();
 					toast(messageFor(e));
 				}
@@ -473,6 +473,15 @@ public class XmrWalletFragment extends BaseFragment {
 			showOpening();
 			openRequest.submitted(viewModel.openWalletForView(w.id));
 		}
+	}
+
+	private boolean asksPasswordInstead(XmrError e) {
+		if (e != XmrError.WALLET_NEEDS_PASSWORD) return false;
+		String asked = openRequest.askedWithoutPrompt();
+		WalletRecord w = asked == null ? null : record(asked);
+		if (w == null) return false;
+		showUnlockDialog(w);
+		return true;
 	}
 
 	private void showUnlockDialog(WalletRecord w) {

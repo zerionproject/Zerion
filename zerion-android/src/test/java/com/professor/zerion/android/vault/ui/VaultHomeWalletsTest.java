@@ -270,12 +270,12 @@ public class VaultHomeWalletsTest {
 		rig.unlockWalletSection(vm, "wallet-pass");
 		String id = rig.createWallet(vm, "Daily");
 		VaultViewModelRig.invoke(vm, "rememberSeenBtc",
-				new Class<?>[] {long.class}, 900L);
+				new Class<?>[] {String.class, long.class}, id, 900L);
 		assertNull(new WalletBalanceCache(rig.store,
 				() -> rig.vault.unlocked).read(id));
 		setCurrentWallet(vm, id);
 		VaultViewModelRig.invoke(vm, "rememberSeenBtc",
-				new Class<?>[] {long.class}, 900L);
+				new Class<?>[] {String.class, long.class}, id, 900L);
 		assertEquals(900L, new WalletBalanceCache(rig.store,
 				() -> rig.vault.unlocked).read(id).amount);
 		WalletBalanceCache own = (WalletBalanceCache) VaultViewModelRig.field(
@@ -415,6 +415,35 @@ public class VaultHomeWalletsTest {
 	}
 
 	@Test
+	public void aBalanceReadFromOneBitcoinWalletIsNeverStoredForAnother()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "wallet-pass");
+		String first = rig.createWallet(vm, "First");
+		String second = rig.createWallet(vm, "Second");
+		setCurrentWallet(vm, second);
+		VaultViewModelRig.invoke(vm, "rememberSeenBtc",
+				new Class<?>[] {String.class, long.class}, first, 900L);
+		WalletBalanceCache stored = new WalletBalanceCache(rig.store,
+				() -> rig.vault.unlocked);
+		assertNull("not stored for the wallet that is open now",
+				stored.read(second));
+		assertNull("dropped, the wallet it was read from is closed",
+				stored.read(first));
+		VaultViewModelRig.invoke(vm, "rememberSeenBtc",
+				new Class<?>[] {String.class, long.class}, second, 700L);
+		assertEquals(700L, stored.read(second).amount);
+		assertNull(stored.read(first));
+		String scan = new String(java.nio.file.Files.readAllBytes(
+				java.nio.file.Paths.get("src/main/java/com/professor/zerion/"
+						+ "android/vault/ui/VaultViewModel.java")),
+				java.nio.charset.StandardCharsets.UTF_8);
+		assertTrue(scan.contains(
+				"rememberSeenBtc(w.walletId(), r.balanceSat);"));
+	}
+
+	@Test
 	public void aBitcoinWalletWithItsOwnPasswordIsNeverStoredAfterASync()
 			throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();
@@ -424,7 +453,7 @@ public class VaultHomeWalletsTest {
 				WORDS.toCharArray(), "own wallet pass".toCharArray());
 		setCurrentWallet(vm, locked);
 		VaultViewModelRig.invoke(vm, "rememberSeenBtc",
-				new Class<?>[] {long.class}, 900L);
+				new Class<?>[] {String.class, long.class}, locked, 900L);
 		assertTrue(rig.store.walletIdsWithSecret(
 				WalletBalanceCache.ITEM_NAME).isEmpty());
 	}

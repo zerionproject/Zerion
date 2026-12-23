@@ -17,6 +17,7 @@ import javax.annotation.Nullable;
 final class ThorJson {
 
 	static final int MAX_TEXT = 4 * 1024 * 1024;
+	private static final int MAX_DIGITS = 40;
 	private static final Pattern DIGITS = Pattern.compile("^[0-9]{1,40}$");
 	private static final Pattern SIGNED = Pattern.compile("^-?[0-9]{1,19}$");
 
@@ -77,9 +78,7 @@ final class ThorJson {
 		}
 		if (v instanceof BigDecimal) {
 			BigDecimal d = (BigDecimal) v;
-			if (d.signum() < 0 || d.precision() - d.scale() > 40) {
-				throw malformed();
-			}
+			if (d.signum() < 0 || outOfBounds(d)) throw malformed();
 			try {
 				return d.toBigIntegerExact();
 			} catch (ArithmeticException e) {
@@ -87,6 +86,12 @@ final class ThorJson {
 			}
 		}
 		throw malformed();
+	}
+
+	private static boolean outOfBounds(BigDecimal d) {
+		int scale = d.scale();
+		return scale < -MAX_DIGITS || scale > MAX_DIGITS
+				|| (long) d.precision() - scale > MAX_DIGITS;
 	}
 
 	static BigInteger optUint(Map<String, Object> m, String key,
@@ -107,6 +112,7 @@ final class ThorJson {
 			}
 		}
 		if (v instanceof BigDecimal) {
+			if (outOfBounds((BigDecimal) v)) throw malformed();
 			try {
 				return ((BigDecimal) v).longValueExact();
 			} catch (ArithmeticException e) {

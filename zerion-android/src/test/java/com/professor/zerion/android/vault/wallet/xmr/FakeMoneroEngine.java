@@ -17,7 +17,7 @@ public final class FakeMoneroEngine implements MoneroEngine {
 	volatile String lastRestoreSeed;
 	@Nullable
 	volatile char[] lastRestoreSeedArray;
-	final java.util.concurrent.atomic.AtomicInteger restoreCalls =
+	public final java.util.concurrent.atomic.AtomicInteger restoreCalls =
 			new java.util.concurrent.atomic.AtomicInteger();
 	@Nullable
 	volatile Runnable onBackgroundHistory;
@@ -45,6 +45,7 @@ public final class FakeMoneroEngine implements MoneroEngine {
 			long restoreHeight, char[] seedOffset) {
 		if (!available) return null;
 		restoreCalls.incrementAndGet();
+		viewFileDamaged = false;
 		java.util.concurrent.CountDownLatch gate = restoreGate;
 		if (gate != null) {
 			boolean interrupted = false;
@@ -75,6 +76,9 @@ public final class FakeMoneroEngine implements MoneroEngine {
 	@Nullable
 	public volatile FakeSession lastSpendOpened;
 
+	public volatile boolean viewFileDamaged = false;
+	@Nullable
+	public volatile Runnable onBackgroundOpen;
 	public volatile long daemonHeightForNewSessions = 0;
 	public volatile long spendBlockchainHeightForNewSessions = 3_750_000L;
 	final java.util.Map<String, java.util.List<XmrTxInfo>> storedOutgoing =
@@ -89,6 +93,9 @@ public final class FakeMoneroEngine implements MoneroEngine {
 		if (!available) return null;
 		openCount++;
 		boolean bg = path.endsWith(".background");
+		if (bg && viewFileDamaged) return new FakeSession(1, path, true);
+		Runnable opened = onBackgroundOpen;
+		if (bg && opened != null) opened.run();
 		FakeSession s = new FakeSession(0, path, bg);
 		s.daemonHeightValue = daemonHeightForNewSessions;
 		if (!bg) s.blockchainHeightValue = spendBlockchainHeightForNewSessions;

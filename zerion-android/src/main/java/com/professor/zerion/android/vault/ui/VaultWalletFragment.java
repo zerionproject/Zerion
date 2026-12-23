@@ -270,6 +270,8 @@ public class VaultWalletFragment extends BaseFragment {
 	}
 
 	private static final String ARG_START = "vt_start";
+	private static final String STATE_SEED_ASKED = "vt_seed_asked";
+	private long seedAsked;
 	private static final int START_CREATE = 1;
 	private static final int START_RESTORE = 2;
 
@@ -306,6 +308,9 @@ public class VaultWalletFragment extends BaseFragment {
 	@Override
 	public void onCreate(@Nullable Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		if (savedInstanceState != null) {
+			seedAsked = savedInstanceState.getLong(STATE_SEED_ASKED, 0);
+		}
 		scanLauncher = registerForActivityResult(
 				new androidx.activity.result.contract.ActivityResultContracts
 						.StartActivityForResult(),
@@ -712,11 +717,19 @@ public class VaultWalletFragment extends BaseFragment {
 				toast(getString(R.string.wallet_sent, shorten(txid)));
 			}
 		});
-		viewModel.getWalletSeedReveal().observe(getViewLifecycleOwner(), seed -> {
-			if (seed != null && seed.length > 0) {
-				viewModel.clearSeedReveal();
-				showSeedDialog(seed);
+		viewModel.getBtcNetwork().observe(getViewLifecycleOwner(), network -> {
+			if (network != null && openWalletId != null) showNetwork(network);
+		});
+		viewModel.getWalletSeedReveal().observe(getViewLifecycleOwner(), ev -> {
+			VaultViewModel.SeedReveal reveal =
+					ev == null ? null : ev.getIfNotHandled();
+			if (reveal == null) return;
+			if (seedAsked == 0 || reveal.request != seedAsked) {
+				viewModel.releaseSeed(reveal.words);
+				return;
 			}
+			seedAsked = 0;
+			if (viewModel.claimSeed(reveal)) showSeedDialog(reveal.words);
 		});
 	}
 
@@ -770,7 +783,7 @@ public class VaultWalletFragment extends BaseFragment {
 		historyContainer.removeAllViews();
 		historyEmpty.setVisibility(View.GONE);
 		((View) historyContainer.getParent()).setVisibility(View.GONE);
-		showNetwork(viewModel.readWalletRouting(walletId));
+		showNetwork(viewModel.readWalletNetwork(walletId));
 		showDetail(true);
 		startPolling();
 	}
@@ -985,7 +998,7 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 			clearField(pass);
 			clearField(confirm);
-			viewModel.createBtcWallet(n, pw);
+			seedAsked = viewModel.createBtcWallet(n, pw);
 			dlg.dismiss();
 		});
 		track(dlg);
@@ -1915,7 +1928,6 @@ public class VaultWalletFragment extends BaseFragment {
 						confirmDirectRouting(id, mode);
 					} else {
 						viewModel.setWalletRouting(id, mode);
-						showNetwork(mode);
 						toast(getString(R.string.wallet_routing_changed));
 					}
 				})
@@ -1930,7 +1942,6 @@ public class VaultWalletFragment extends BaseFragment {
 				.setPositiveButton(R.string.wallet_routing_enable_direct,
 						(d, w) -> {
 							viewModel.setWalletRouting(id, mode);
-							showNetwork(mode);
 							toast(getString(R.string.wallet_routing_changed));
 						})
 				.setNegativeButton(android.R.string.cancel, null)
@@ -1976,7 +1987,8 @@ public class VaultWalletFragment extends BaseFragment {
 				R.string.wallet_show_recovery)
 				.icon(R.drawable.ic_key)
 				.closeOnSubmit()
-				.onSubmit(entry -> viewModel.revealSeed(id, entry.password))
+				.onSubmit(entry -> seedAsked =
+						viewModel.revealSeed(id, entry.password))
 				.show().dialog);
 	}
 
@@ -1988,7 +2000,8 @@ public class VaultWalletFragment extends BaseFragment {
 
 	private void showSeedDialog(char[] seed) {
 		android.app.Dialog dialog = RecoveryPhraseDialog.create(
-				requireContext(), openWalletTitle(), seed);
+				requireContext(), openWalletTitle(), seed,
+				() -> viewModel.releaseSeed(seed));
 		track(dialog);
 		dialog.show();
 	}
@@ -2996,8 +3009,8 @@ public class VaultWalletFragment extends BaseFragment {
 						if (id == null || !viewModel.walletSessionValid()) {
 							return;
 						}
-						swapHistoryAsked.ask(
-								swapModel.refreshBitcoinStatus(id));
+						swapHistoryAsked.ask(swapModel.refreshBitcoinStatus(id,
+								viewModel.btcDepositJournal(id)));
 					}
 
 					@Override
@@ -3120,8 +3133,18 @@ public class VaultWalletFragment extends BaseFragment {
 	}
 
 	@Override
+	public void onSaveInstanceState(Bundle out) {
+		super.onSaveInstanceState(out);
+		out.putLong(STATE_SEED_ASKED, seedAsked);
+	}
+
+	@Override
 	public void onDestroyView() {
 		super.onDestroyView();
+		if (!requireActivity().isChangingConfigurations()) {
+			seedAsked = 0;
+			viewModel.forgetSeedReveals();
+		}
 		closeSwapScreens();
 		swapSending = false;
 		viewModel.cancelSend();

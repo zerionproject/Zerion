@@ -168,7 +168,14 @@ public class VaultViewModel extends AndroidViewModel {
 	private final MutableLiveData<double[]> btcFeeOptions = new MutableLiveData<>();
 	private final MutableLiveData<com.professor.zerion.android.vault.wallet.btc
 			.BtcPrice.Rates> btcRates = new MutableLiveData<>();
-	private final MutableLiveData<char[]> walletSeedReveal = new MutableLiveData<>();
+	private final MutableLiveData<Event<SeedReveal>> walletSeedReveal =
+			new MutableLiveData<>();
+	private final Object seedLock = new Object();
+	private final Set<char[]> heldSeeds = java.util.Collections.newSetFromMap(
+			new java.util.IdentityHashMap<>());
+	private final java.util.concurrent.atomic.AtomicLong seedRequests =
+			new java.util.concurrent.atomic.AtomicLong();
+	private long seedEpoch;
 	private final MutableLiveData<Boolean> walletGateGranted = new MutableLiveData<>();
 	private final MutableLiveData<Boolean> walletGateBusy = new MutableLiveData<>(false);
 	private final MutableLiveData<String> walletAuthState = new MutableLiveData<>();
@@ -343,7 +350,9 @@ public class VaultViewModel extends AndroidViewModel {
 		wallets.postValue(btc);
 	}
 
-	public void createBtcWallet(String name, @Nullable char[] password) {
+	public long createBtcWallet(String name, @Nullable char[] password) {
+		long request = seedRequests.incrementAndGet();
+		long epoch = seedEpochNow();
 		walletBusy.postValue(true);
 		CRYPTO_EXECUTOR.execute(() -> {
 			char[] mnemonic = null;
@@ -351,7 +360,7 @@ public class VaultViewModel extends AndroidViewModel {
 				mnemonic = generateMnemonic();
 				walletStore.createWallet(WalletCoin.BTC, name, mnemonic, password);
 				postBtcWallets();
-				walletSeedReveal.postValue(mnemonic.clone());
+				publishSeed(request, epoch, mnemonic.clone());
 			} catch (Throwable e) {
 				walletError.postValue(new Event<>(
 						getApplication().getString(R.string.wallet_create_failed)));
@@ -365,6 +374,7 @@ public class VaultViewModel extends AndroidViewModel {
 				walletBusy.postValue(false);
 			}
 		});
+		return request;
 	}
 
 	public void importBtcWallet(String name, char[] mnemonic,
@@ -666,6 +676,7 @@ public class VaultViewModel extends AndroidViewModel {
 		WALLET_EXECUTOR.execute(() -> {
 			nodeRouting.selectNode(node);
 			reopenActiveWalletEndpoints();
+			postBtcNetwork();
 			loadNodes();
 		});
 	}
@@ -699,10 +710,32 @@ public class VaultViewModel extends AndroidViewModel {
 		return nodeRouting.routing(walletId);
 	}
 
+	private final MutableLiveData<String> btcNetwork = new MutableLiveData<>();
+
+	public LiveData<String> getBtcNetwork() {
+		return btcNetwork;
+	}
+
+	public String readWalletNetwork(String walletId) {
+		BtcWallet w = openBtc;
+		if (w != null && walletId.equals(w.walletId())) return w.network();
+		try {
+			return nodeRouting.network(walletId);
+		} catch (RuntimeException unreadable) {
+			return nodeRouting.routing(walletId);
+		}
+	}
+
+	private void postBtcNetwork() {
+		BtcWallet w = openBtc;
+		if (w != null) btcNetwork.postValue(w.network());
+	}
+
 	public void setWalletRouting(String walletId, String mode) {
 		WALLET_EXECUTOR.execute(() -> {
 			nodeRouting.setRouting(walletId, mode);
 			reopenActiveWalletEndpoints();
+			postBtcNetwork();
 		});
 	}
 
@@ -1096,6 +1129,7 @@ public class VaultViewModel extends AndroidViewModel {
 		com.professor.zerion.android.vault.wallet.WalletLockHooks
 				.invalidateAll();
 		btcSection.close();
+		forgetSeedReveals();
 		forgetHomeBalances(WalletCoin.BTC);
 		closeBtcWallet();
 	}
@@ -1862,10 +1896,13 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 	}
 
-	private void rememberSeenBtc(long sat) {
+	private void rememberSeenBtc(String readFrom, long sat) {
 		String id = currentWalletId;
-		if (id == null || !walletSessionValidChecked()) return;
-		seenBalances.remember(id, sat);
+		if (id == null || !id.equals(readFrom)
+				|| !walletSessionValidChecked()) {
+			return;
+		}
+		seenBalances.remember(readFrom, sat);
 	}
 
 	private void forgetHomeWallets() {
@@ -1988,20 +2025,74 @@ public class VaultViewModel extends AndroidViewModel {
 		});
 	}
 
-	public LiveData<char[]> getWalletSeedReveal() {
+	public static final class SeedReveal {
+
+		public final long request;
+		public final char[] words;
+
+		SeedReveal(long request, char[] words) {
+			this.request = request;
+			this.words = words;
+		}
+	}
+
+	public LiveData<Event<SeedReveal>> getWalletSeedReveal() {
 		return walletSeedReveal;
 	}
 
-	public void clearSeedReveal() {
-		walletSeedReveal.postValue(null);
+	private long seedEpochNow() {
+		synchronized (seedLock) {
+			return seedEpoch;
+		}
 	}
 
-	public void revealSeed(String walletId, char[] password) {
+	private void publishSeed(long request, long epoch, char[] words) {
+		synchronized (seedLock) {
+			if (epoch != seedEpoch) {
+				Arrays.fill(words, '\0');
+				return;
+			}
+			heldSeeds.add(words);
+			walletSeedReveal.postValue(
+					new Event<>(new SeedReveal(request, words)));
+		}
+	}
+
+	public boolean claimSeed(SeedReveal reveal) {
+		boolean open = walletSessionValid();
+		synchronized (seedLock) {
+			if (!heldSeeds.contains(reveal.words)) return false;
+			if (open) return true;
+			heldSeeds.remove(reveal.words);
+			Arrays.fill(reveal.words, '\0');
+			return false;
+		}
+	}
+
+	public void releaseSeed(char[] words) {
+		synchronized (seedLock) {
+			heldSeeds.remove(words);
+			Arrays.fill(words, '\0');
+		}
+	}
+
+	public void forgetSeedReveals() {
+		synchronized (seedLock) {
+			seedEpoch++;
+			for (char[] words : heldSeeds) Arrays.fill(words, '\0');
+			heldSeeds.clear();
+			walletSeedReveal.postValue(null);
+		}
+	}
+
+	public long revealSeed(String walletId, char[] password) {
+		long request = seedRequests.incrementAndGet();
+		long epoch = seedEpochNow();
 		CRYPTO_EXECUTOR.execute(() -> {
 			char[] mnemonic = null;
 			try {
 				mnemonic = walletStore.loadMnemonicChars(walletId, password);
-				walletSeedReveal.postValue(mnemonic.clone());
+				publishSeed(request, epoch, mnemonic.clone());
 			} catch (Exception e) {
 				walletError.postValue(new Event<>(getApplication().getString(
 						isWrongPassword(e) ? R.string.wallet_wrong_password
@@ -2015,6 +2106,7 @@ public class VaultViewModel extends AndroidViewModel {
 				}
 			}
 		});
+		return request;
 	}
 
 	private static boolean isWrongPassword(Throwable e) {
@@ -2386,6 +2478,7 @@ public class VaultViewModel extends AndroidViewModel {
 		btcBalanceSat.postValue(null);
 		btcHeldSat.postValue(null);
 		btcReceiveAddress.postValue(null);
+		btcNetwork.postValue(null);
 		btcHistory.postValue(new ArrayList<>());
 		btcDates.reset();
 		btcTxDates.postValue(WalletTxDates.NONE);
@@ -2752,6 +2845,13 @@ public class VaultViewModel extends AndroidViewModel {
 	@Inject
 	void useSwaps(ThorSwapService service) {
 		swaps = service;
+	}
+
+	@Nullable
+	ThorSwapService.DepositJournal btcDepositJournal(String walletId) {
+		BtcWallet w = openBtc;
+		if (w == null || !walletId.equals(w.walletId())) return null;
+		return w::holdsPendingTx;
 	}
 
 	public static final class BtcSwapReview {
@@ -3388,7 +3488,7 @@ public class VaultViewModel extends AndroidViewModel {
 			noteSwappable(w, r);
 			btcBalanceSat.postValue(r.balanceSat);
 			btcHeldSat.postValue(r.heldSat);
-			rememberSeenBtc(r.balanceSat);
+			rememberSeenBtc(w.walletId(), r.balanceSat);
 
 			int shown = receiveIndex.get();
 			int next = r.usedReceiveIndexes.contains(shown)
@@ -3542,6 +3642,7 @@ public class VaultViewModel extends AndroidViewModel {
 		wipeUnsavedNotes();
 		forgetNotePreviews();
 		forgetHomeWallets();
+		forgetSeedReveals();
 		dropReviewedPlans();
 		forgetSwapEvents();
 		bookmarks.postValue(new HashMap<>());

@@ -2504,6 +2504,38 @@ public class XmrWalletManagerTest {
 		}
 	}
 
+	@Test(timeout = 90_000)
+	public void aSectionClosedWhileThePasswordIsCheckedSendsNothing()
+			throws Exception {
+		openSectionGuard();
+		try (Live live = new Live()) {
+			live.m.bindToSection();
+			FakeMoneroEngine.FakePrepared p = live.reachReview();
+			java.util.concurrent.CountDownLatch hold =
+					new java.util.concurrent.CountDownLatch(1);
+			int before = store.loadsEntered.get();
+			store.holdLoad = hold;
+			live.m.confirmSend("pass".toCharArray());
+			awaitTrue(() -> store.loadsEntered.get() > before, AWAIT_MS);
+			MoneroSectionGuard.close();
+			store.holdLoad = null;
+			hold.countDown();
+			awaitTrue(() -> live.kind() == XmrSendUiState.Kind.FAILED
+					|| live.kind() == XmrSendUiState.Kind.SUCCESS
+					|| live.kind() == XmrSendUiState.Kind.RELAY_UNCERTAIN,
+					AWAIT_MS);
+			assertEquals(XmrSendUiState.Kind.FAILED, live.kind());
+			assertEquals("nothing is relayed after the section closed", 0,
+					p.commits);
+			assertTrue("no journal was written", store.journals.isEmpty());
+			awaitTrue(() -> p.disposed, AWAIT_MS);
+		} finally {
+			store.holdLoad = null;
+			MoneroSectionGuard.onClose(null);
+			MoneroSectionGuard.close();
+		}
+	}
+
 	@Nullable
 	private static String announcedOpen(XmrWalletManager m) {
 		Event<String> ev = m.getSessionOpened().getValue();
@@ -2656,6 +2688,213 @@ public class XmrWalletManagerTest {
 		assertEquals(first.address, again.address);
 	}
 
+	@SuppressWarnings("unchecked")
+	private List<XmrPendingSend> heldPendingSends() throws Exception {
+		java.lang.reflect.Field f =
+				XmrWalletManager.class.getDeclaredField("pendingSends");
+		f.setAccessible(true);
+		return (List<XmrPendingSend>) f.get(mgr);
+	}
+
+	private boolean persistPending(String walletId, List<XmrPendingSend> list)
+			throws Exception {
+		java.lang.reflect.Method m = XmrWalletManager.class.getDeclaredMethod(
+				"persistPendingSends", String.class, List.class);
+		m.setAccessible(true);
+		return (Boolean) m.invoke(mgr, walletId, list);
+	}
+
+	private static XmrPendingSend pendingOf(String walletId, String txid) {
+		return new XmrPendingSend(walletId, new String[] {txid},
+				1_000_000_000_000L, 30_000_000L, 1_000_030_000_000L,
+				1_500_000_000_000L, 1_700_000_000_000L, false, false);
+	}
+
+	@Test
+	public void reservationsWrittenForAnotherWalletDoNotReplaceTheOpenWallets()
+			throws Exception {
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		mgr.openWallet("A", "correct".toCharArray());
+		assertEquals("A", mgr.openWalletId());
+		List<XmrPendingSend> own = new ArrayList<>();
+		own.add(pendingOf("A", T1));
+		assertTrue(persistPending("A", own));
+		assertEquals(1, heldPendingSends().size());
+		assertEquals("A", heldPendingSends().get(0).walletId);
+		List<XmrPendingSend> other = new ArrayList<>();
+		other.add(pendingOf("B", T1.replace('1', '2')));
+		assertTrue(persistPending("B", other));
+		assertEquals("the open wallet keeps its own reservations", 1,
+				heldPendingSends().size());
+		assertEquals("A", heldPendingSends().get(0).walletId);
+		assertEquals("the other wallet's reservations are stored", 1,
+				mgr.pendingSendsFor("B").size());
+		assertEquals("B", mgr.pendingSendsFor("B").get(0).walletId);
+		assertEquals(1, mgr.pendingSendsFor("A").size());
+		mgr.closeSession();
+		assertTrue(persistPending("B", new ArrayList<>()));
+		assertTrue("nothing is held for a wallet that is not open",
+				heldPendingSends().isEmpty());
+	}
+
+	@Test
+	public void aSlowPriceFetchDoesNotHoldTheThreadThatChecksPasswords()
+			throws Exception {
+		java.util.concurrent.ExecutorService crypto =
+				java.util.concurrent.Executors.newSingleThreadExecutor();
+		java.util.concurrent.ExecutorService price =
+				java.util.concurrent.Executors.newSingleThreadExecutor();
+		java.util.concurrent.CountDownLatch fetching =
+				new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.CountDownLatch answer =
+				new java.util.concurrent.CountDownLatch(1);
+		try {
+			XmrWalletManager m = new XmrWalletManager(tmpBase, vault, store,
+					engine, crypto, Runnable::run);
+			m.setPriceExecutor(price);
+			m.setTorSocksPort(9050);
+			String[] thread = new String[1];
+			m.usePriceSource((port, tag) -> {
+				thread[0] = Thread.currentThread().getName();
+				fetching.countDown();
+				try {
+					answer.await(60, java.util.concurrent.TimeUnit.SECONDS);
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+				}
+				return new XmrPrice.Rates(150.0, 140.0);
+			});
+			m.loadPrice();
+			assertTrue(fetching.await(30,
+					java.util.concurrent.TimeUnit.SECONDS));
+			java.util.concurrent.CountDownLatch answered =
+					new java.util.concurrent.CountDownLatch(1);
+			m.whenNeedsPassword("id", needs -> answered.countDown());
+			assertTrue("work on the password thread runs while the price "
+					+ "is still being fetched", answered.await(10,
+					java.util.concurrent.TimeUnit.SECONDS));
+			assertNull(m.getXmrRates().getValue());
+			answer.countDown();
+			awaitTrue(() -> m.getXmrRates().getValue() != null, AWAIT_MS);
+			assertEquals(150.0, m.getXmrRates().getValue().usd, 0);
+		} finally {
+			answer.countDown();
+			crypto.shutdownNow();
+			price.shutdownNow();
+		}
+		String source = new String(Files.readAllBytes(java.nio.file.Paths.get(
+				"src/main/java/com/professor/zerion/android/vault/wallet/xmr/"
+						+ "XmrWalletManager.java")),
+				java.nio.charset.StandardCharsets.UTF_8);
+		assertTrue("the app gives the price fetch its own thread",
+				source.contains("priceExecutor = XmrSessionThreads"
+						+ ".singleThread(\"XmrPrice\");"));
+	}
+
+	private void assertAsksThePasswordThenRebuilds(String id) {
+		int restores = engine.restoreCalls.get();
+		mgr.openWalletForView(id);
+		assertEquals(XmrError.WALLET_NEEDS_PASSWORD, lastError());
+		assertFalse(mgr.isSessionValid());
+		assertNull(openedId());
+		assertEquals("nothing is rebuilt without the password", restores,
+				engine.restoreCalls.get());
+		store.throwOnLoad = new SecurityException("bad");
+		char[] wrong = "nope".toCharArray();
+		mgr.openWallet(id, wrong);
+		assertEquals(XmrError.WRONG_PASSWORD, lastError());
+		assertFalse(mgr.isSessionValid());
+		assertEquals("a wrong password rebuilds nothing", restores,
+				engine.restoreCalls.get());
+		assertArrayEquals(new char[4], wrong);
+		store.throwOnLoad = null;
+		store.handedOut.clear();
+		char[] pw = "pass".toCharArray();
+		mgr.openWallet(id, pw);
+		assertNull(lastError());
+		assertTrue(mgr.isSessionValid());
+		assertEquals(id, mgr.openWalletId());
+		assertEquals(id, openedId());
+		assertEquals("the view files were rebuilt from the phrase once",
+				restores + 1, engine.restoreCalls.get());
+		assertArrayEquals("the password is wiped", new char[4], pw);
+		assertEquals(1, store.handedOut.size());
+		assertArrayEquals("the phrase copy is wiped",
+				new char[store.handedOut.get(0).length],
+				store.handedOut.get(0));
+		FakeMoneroEngine.FakeSession bg = engine.lastBackgroundOpened;
+		assertNotNull(bg);
+		assertEquals(0, bg.status());
+		assertFalse(bg.closed);
+		mgr.closeSession();
+		mgr.openWalletForView(id);
+		assertNull("the rebuilt wallet opens for view again", lastError());
+		assertTrue(mgr.isSessionValid());
+		assertEquals(restores + 1, engine.restoreCalls.get());
+	}
+
+	@Test
+	public void aDamagedViewFileAsksThePasswordAndIsRebuiltFromThePhrase() {
+		String id = builtWallet();
+		engine.viewFileDamaged = true;
+		assertAsksThePasswordThenRebuilds(id);
+	}
+
+	@Test
+	public void aMissingViewPasswordAsksThePasswordAndIsRebuiltFromThePhrase()
+			throws Exception {
+		String id = builtWallet();
+		store.removeWalletSecret(id, "bgp");
+		assertAsksThePasswordThenRebuilds(id);
+	}
+
+	@Test
+	public void aFailedIdentityCheckAsksThePasswordAndIsRebuiltFromThePhrase()
+			throws Exception {
+		String id = builtWallet();
+		org.json.JSONObject o = new org.json.JSONObject(store.settings);
+		org.json.JSONObject w = o.getJSONObject("xmr").getJSONObject(id);
+		assertFalse(w.optString("af", "").isEmpty());
+		w.put("af", "00");
+		store.settings = o.toString();
+		assertAsksThePasswordThenRebuilds(id);
+	}
+
+	@Test
+	public void aHealthyWalletOpensForViewAndWithItsPasswordWithoutARebuild() {
+		String id = builtWallet();
+		int restores = engine.restoreCalls.get();
+		mgr.openWalletForView(id);
+		assertNull(lastError());
+		assertTrue(mgr.isSessionValid());
+		assertEquals(id, openedId());
+		mgr.closeSession();
+		int opens = engine.openCount;
+		mgr.openWallet(id, "pass".toCharArray());
+		assertNull(lastError());
+		assertTrue(mgr.isSessionValid());
+		assertEquals(id, openedId());
+		assertEquals("one native open, the view file", opens + 1,
+				engine.openCount);
+		assertEquals("a healthy wallet is never rebuilt", restores,
+				engine.restoreCalls.get());
+	}
+
+	@Test
+	public void aLockDuringAViewOpenIsNotTakenForADamagedFile() {
+		String id = builtWallet();
+		int restores = engine.restoreCalls.get();
+		engine.onBackgroundOpen = () -> vault.generation++;
+		mgr.openWallet(id, "pass".toCharArray());
+		assertEquals(XmrError.SESSION_INVALIDATED, lastError());
+		assertFalse(mgr.isSessionValid());
+		assertEquals(restores, engine.restoreCalls.get());
+		engine.onBackgroundOpen = null;
+		mgr.openWalletForView(id);
+		assertNull(lastError());
+		assertTrue(mgr.isSessionValid());
+	}
+
 	private static final class FakeVaultGate implements VaultGate {
 		boolean unlocked = true;
 		long generation = 5;
@@ -2709,6 +2948,8 @@ public class XmrWalletManagerTest {
 		Exception throwOnLoad;
 		@Nullable
 		volatile java.util.concurrent.CountDownLatch holdLoad;
+		final java.util.concurrent.atomic.AtomicInteger loadsEntered =
+				new java.util.concurrent.atomic.AtomicInteger();
 		@Nullable
 		String settings;
 		int settingsReads;
@@ -2731,6 +2972,7 @@ public class XmrWalletManagerTest {
 		public char[] loadMnemonicChars(String walletId,
 				@Nullable char[] password) throws Exception {
 			java.util.concurrent.CountDownLatch hold = holdLoad;
+			loadsEntered.incrementAndGet();
 			if (hold != null) hold.await();
 			if (throwOnLoad != null) throw throwOnLoad;
 			char[] out = secret == null ? new char[0] : secret.clone();

@@ -102,6 +102,47 @@ public class BtcNodeRoutingTest {
 	}
 
 	@Test
+	public void theNetworkIsNamedAfterTheEndpointsInUse() {
+		assertEquals(BtcNodeRouting.ROUTING_TOR, routing.network("w"));
+		routing.addNode(USER);
+		routing.selectNode(USER);
+		assertEquals(BtcNodeRouting.ROUTING_TOR, routing.network("w"));
+		for (String lan : new String[] {"192.168.1.9:50001", "10.0.0.7:50002",
+				"127.0.0.1:50001", "172.16.4.4:50001", "localhost:50001"}) {
+			routing.addNode(lan);
+			routing.selectNode(lan);
+			assertEquals(BtcNodeRouting.ROUTING_TOR, routing.routing("w"));
+			ElectrumEndpoint scan = routing.scanEndpoint("w");
+			assertFalse(lan, scan.viaTor());
+			assertEquals("a local node is not reached through Tor: " + lan,
+					BtcNodeRouting.ROUTING_LOCAL, routing.network("w"));
+			routing.setRouting("w", BtcNodeRouting.ROUTING_LOCAL);
+			assertEquals(BtcNodeRouting.ROUTING_LOCAL, routing.network("w"));
+			routing.setRouting("w", BtcNodeRouting.ROUTING_TOR);
+		}
+		routing.setRouting("w", BtcNodeRouting.ROUTING_DIRECT);
+		assertEquals(BtcNodeRouting.ROUTING_DIRECT, routing.network("w"));
+		routing.setRouting("w", BtcNodeRouting.ROUTING_LOCAL);
+		routing.selectNode(USER);
+		assertEquals("an onion node is reached through Tor whatever the choice",
+				BtcNodeRouting.ROUTING_TOR, routing.network("w"));
+	}
+
+	@Test
+	public void aLocalBroadcastNodeIsNotCalledTor() {
+		routing.addNode("192.168.1.9:50001");
+		ElectrumEndpoint scan = routing.scanEndpoint("w");
+		ElectrumEndpoint broadcast = routing.broadcastEndpoint("w", scan);
+		assertTrue(scan.viaTor());
+		assertFalse(broadcast.viaTor());
+		assertEquals(BtcNodeRouting.ROUTING_LOCAL, routing.network("w"));
+		assertEquals(BtcNodeRouting.ROUTING_LOCAL,
+				BtcNodeRouting.networkOf(scan, broadcast));
+		assertEquals(BtcNodeRouting.ROUTING_TOR,
+				BtcNodeRouting.networkOf(scan, scan));
+	}
+
+	@Test
 	public void unknownRoutingModesMeanTor() {
 		routing.setRouting("w", "clearnet");
 		assertEquals(BtcNodeRouting.ROUTING_TOR, routing.routing("w"));

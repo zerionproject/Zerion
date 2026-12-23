@@ -300,6 +300,79 @@ public class XmrSendFlowTest {
 		assertEquals(XmrSendFlow.State.REVIEW_READY, f.state());
 	}
 
+	@Test
+	public void aFlowInvalidatedWhileThePasswordIsCheckedIsNotAuthorized()
+			throws Exception {
+		FakeMoneroEngine.FakePrepared p = prepared(T1);
+		XmrSendFlow f = flow();
+		prepareOk(f, p);
+		store.onLoad = f::invalidate;
+		expect(XmrError.SESSION_INVALIDATED,
+				() -> f.authorize("pw".toCharArray()));
+		store.onLoad = null;
+		assertEquals(XmrSendFlow.State.CANCELLED, f.state());
+		XmrAuthToken issued = gate.activeToken();
+		assertTrue("no authorization is left alive",
+				issued == null || issued.isInvalidated());
+		assertEquals(XmrSendFlow.RelayResult.FAILED, f.confirmAndRelay());
+		assertEquals(0, p.commits);
+		assertFalse(journalStore.isQuarantined(WALLET));
+		assertTrue(store.journals.isEmpty());
+	}
+
+	@Test
+	public void aWrongPasswordDoesNotBringAnInvalidatedFlowBackToReview()
+			throws Exception {
+		FakeMoneroEngine.FakePrepared p = prepared(T1);
+		XmrSendFlow f = flow();
+		prepareOk(f, p);
+		store.onLoad = f::invalidate;
+		expect(XmrError.WRONG_PASSWORD,
+				() -> f.authorize("wrong".toCharArray()));
+		store.onLoad = null;
+		assertEquals(XmrSendFlow.State.CANCELLED, f.state());
+		expect(XmrError.UNKNOWN, () -> f.authorize("pw".toCharArray()));
+		assertEquals(XmrSendFlow.RelayResult.FAILED, f.confirmAndRelay());
+		assertEquals(0, p.commits);
+		assertTrue(store.journals.isEmpty());
+	}
+
+	@Test
+	public void aSectionClosedAfterTheAuthorizationWritesNoJournalAndRelaysNothing()
+			throws Exception {
+		for (int mode = 0; mode < 3; mode++) {
+			FakeMoneroEngine.FakePrepared p = prepared(T1);
+			boolean[] open = {true};
+			XmrSendFlow[] ref = new XmrSendFlow[1];
+			int m = mode;
+			XmrSendFlow f = new XmrSendFlow(engine, session, 0, WALLET, gate,
+					journalStore, guard, () -> {
+						if (m == 0) open[0] = false;
+						if (m == 1) ref[0].invalidate();
+						return EP;
+					}, () -> history, 1000, () -> wall);
+			ref[0] = f;
+			f.setSectionGate(() -> open[0]);
+			prepareOk(f, p);
+			f.authorize("pw".toCharArray());
+			history.add(T1);
+			String label = "mode " + mode;
+			if (mode == 2) {
+				assertEquals(label, XmrSendFlow.RelayResult.SUCCESS,
+						f.confirmAndRelay());
+				assertEquals(label, 1, p.commits);
+				continue;
+			}
+			assertEquals(label, XmrSendFlow.RelayResult.FAILED,
+					f.confirmAndRelay());
+			assertEquals(label, XmrSendFlow.State.FAILED, f.state());
+			assertEquals(label, 0, p.commits);
+			assertTrue(label, p.disposed);
+			assertTrue(label, store.journals.isEmpty());
+			assertFalse(label, journalStore.isQuarantined(WALLET));
+		}
+	}
+
 	private static String journalString() throws XmrError.XmrException {
 		return XmrSpendJournal.create(XmrSpendJournal.State.UNCERTAIN, WALLET,
 				"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -370,10 +443,14 @@ public class XmrSendFlowTest {
 		char[] password;
 		final Map<String, String> journals = new java.util.HashMap<>();
 		boolean failJournalWrite = false;
+		@Nullable
+		Runnable onLoad;
 
 		@Override
 		public char[] loadMnemonicChars(String walletId,
 				@Nullable char[] password) throws Exception {
+			Runnable loading = onLoad;
+			if (loading != null) loading.run();
 			if (password == null || password.length == 0) {
 				throw new SecurityException("required");
 			}

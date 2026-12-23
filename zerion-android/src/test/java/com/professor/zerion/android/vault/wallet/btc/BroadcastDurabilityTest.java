@@ -1349,6 +1349,84 @@ public class BroadcastDurabilityTest {
 	}
 
 	@Test
+	public void anAcceptingHostThatIsNoLongerConfiguredNeedsEveryHostToSayNotFound()
+			throws IOException {
+		long seen = 50_000_000L;
+		for (int mode = 0; mode < 6; mode++) {
+			FakeElectrum a = scanServer();
+			FakeElectrum b = new FakeElectrum();
+			FakeElectrum c = new FakeElectrum();
+			FakeElectrum gone = new FakeElectrum();
+			gone.txs.put(OLD_TXID, "00");
+			java.util.Set<String> down = new java.util.HashSet<>();
+			if (mode == 1) down.add("c.example:50002");
+			if (mode == 2) b.txs.put(OLD_TXID, "00");
+			if (mode == 3) b.refuseLookups = true;
+			if (mode == 4) c.transportErrorOnGetTransaction = true;
+			Map<String, FakeElectrum> byKey = new java.util.HashMap<>();
+			byKey.put("a.example:50001", a);
+			byKey.put("b.example:50001", b);
+			byKey.put("c.example:50002", c);
+			byKey.put("gone.example:50001", gone);
+			MemLog log = new MemLog();
+			log.put(waitingRecord("gone.example:50001", seen));
+			BtcWallet w = hosts(log, byKey, down, "a.example:50001",
+					"b.example:50001", "c.example:50002");
+			clock(w, seen + 61 * MINUTE);
+			w.scan();
+			if (mode == 5) a.txs.put(OLD_TXID, "00");
+			String label = "mode " + mode;
+			if (mode == 0) {
+				assertEquals(label, BtcWallet.STOP_RELEASED,
+						w.stopWaiting(OLD_TXID));
+				assertTrue(label, log.only().abandoned);
+				continue;
+			}
+			if (mode == 2 || mode == 5) {
+				assertEquals(label, BtcWallet.STOP_RESOLVED,
+						w.stopWaiting(OLD_TXID));
+			} else {
+				IOException later = assertThrows(label, IOException.class,
+						() -> w.stopWaiting(OLD_TXID));
+				assertEquals(label, BtcWallet.ERR_CHECK_LATER,
+						later.getMessage());
+			}
+			assertFalse(label, log.only().abandoned);
+			assertEquals(label, PendingTx.POSSIBLY_SENT, log.only().state);
+		}
+	}
+
+	@Test
+	public void anAcceptingHostThatIsNoLongerConfiguredIsNeverAsked()
+			throws IOException {
+		long seen = 50_000_000L;
+		FakeElectrum a = scanServer();
+		FakeElectrum b = new FakeElectrum();
+		List<String> opened = new ArrayList<>();
+		ElectrumRpc.Factory factory = (ep, port, tag) -> {
+			opened.add(ep.host + ":" + ep.port);
+			if (ep.host.equals("a.example")) return a;
+			if (ep.host.equals("b.example")) return b;
+			throw new IOException("unknown");
+		};
+		MemLog log = new MemLog();
+		log.put(waitingRecord("gone.example:50001", seen));
+		BtcWallet w = new BtcWallet(MNEMONIC.toCharArray(), 0, 9999,
+				ElectrumEndpoint.parse("a.example:50001"),
+				ElectrumEndpoint.parse("b.example:50001"), "walletA", factory,
+				(url, tag) -> null);
+		w.setPendingLog(log);
+		clock(w, seen + 61 * MINUTE);
+		w.scan();
+		opened.clear();
+		assertEquals(BtcWallet.STOP_RELEASED, w.stopWaiting(OLD_TXID));
+		assertTrue(log.only().abandoned);
+		assertTrue(opened.contains("a.example:50001"));
+		assertTrue(opened.contains("b.example:50001"));
+		assertFalse(opened.contains("gone.example:50001"));
+	}
+
+	@Test
 	public void theAcceptingHostIsMatchedByNameAndPort() throws IOException {
 		long seen = 50_000_000L;
 		for (int mode = 0; mode < 4; mode++) {
