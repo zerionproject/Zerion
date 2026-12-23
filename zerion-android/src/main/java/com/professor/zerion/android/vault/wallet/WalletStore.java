@@ -3,6 +3,7 @@ package com.professor.zerion.android.vault.wallet;
 import com.professor.zerion.android.vault.VaultManager;
 import com.professor.zerion.android.vault.model.VaultItem;
 import com.professor.zerion.android.vault.utils.SecureMemory;
+import com.professor.zerion.android.vault.wallet.btc.WalletCredentialThrottle;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 
@@ -25,15 +26,137 @@ public class WalletStore
 	private static final byte CONTENT_VERSION = 1;
 	private static final char NAME_SEP = '\n';
 
+	public static final int MIN_PASSWORD = 6;
+	static final String PASSWORD_TRIES = "password-tries";
+
+	public static final class PasswordThrottledException
+			extends SecurityException {
+
+		PasswordThrottledException() {
+			super("Too many wallet password attempts");
+		}
+	}
+
+	public static final class ShortPasswordException
+			extends IllegalArgumentException {
+
+		ShortPasswordException() {
+			super("Wallet password too short");
+		}
+	}
+
 	private final VaultManager vaultManager;
+	private final java.util.function.LongSupplier monotonicClock;
+	private final Object passwordAttempts = new Object();
+	private final java.util.concurrent.ConcurrentHashMap<String,
+			WalletCredentialThrottle> passwordThrottles =
+			new java.util.concurrent.ConcurrentHashMap<>();
 
 	@Inject
 	public WalletStore(VaultManager vaultManager) {
+		this(vaultManager, android.os.SystemClock::elapsedRealtime);
+	}
+
+	public WalletStore(VaultManager vaultManager,
+			java.util.function.LongSupplier monotonicClock) {
 		this.vaultManager = vaultManager;
+		this.monotonicClock = monotonicClock;
+		vaultManager.addLockListener(passwordThrottles::clear);
+	}
+
+	public static boolean passwordTooShort(@Nullable char[] password) {
+		return password != null && password.length > 0
+				&& password.length < MIN_PASSWORD;
+	}
+
+	public static boolean passwordThrottled(@Nullable Throwable failure) {
+		Throwable t = failure;
+		while (t != null) {
+			if (t instanceof PasswordThrottledException) return true;
+			t = t.getCause();
+		}
+		return false;
+	}
+
+	@Override
+	public boolean passwordThrottled(@Nullable String walletId) {
+		if (walletId == null) return false;
+		WalletCredentialThrottle throttle = passwordThrottles.get(walletId);
+		return throttle != null && throttle.isThrottled();
+	}
+
+	private WalletCredentialThrottle passwordThrottle(String walletId) {
+		WalletCredentialThrottle known = passwordThrottles.get(walletId);
+		if (known != null) return known;
+		WalletCredentialThrottle made =
+				new WalletCredentialThrottle(monotonicClock);
+		int stored;
+		try {
+			stored = readPasswordTries(walletId);
+		} catch (Exception e) {
+			return made;
+		}
+		made.restoreFailures(stored);
+		passwordThrottles.put(walletId, made);
+		return made;
+	}
+
+	private int readPasswordTries(String walletId) throws Exception {
+		byte[] stored = readWalletSecret(walletId, PASSWORD_TRIES);
+		if (stored == null) return 0;
+		try {
+			return Math.max(0, Integer.parseInt(
+					new String(stored, StandardCharsets.US_ASCII)));
+		} catch (NumberFormatException e) {
+			return 0;
+		}
+	}
+
+	private int savePasswordTries(String walletId, int failures) {
+		try {
+			if (failures == 0) {
+				removeWalletSecret(walletId, PASSWORD_TRIES);
+				return 0;
+			}
+			int next = Math.max(readPasswordTries(walletId) + 1, failures);
+			writeWalletSecret(walletId, PASSWORD_TRIES,
+					Integer.toString(next).getBytes(StandardCharsets.US_ASCII));
+			return next;
+		} catch (Throwable ignored) {
+			return failures;
+		}
+	}
+
+	private byte[] openWithPassword(String walletId, char[] password)
+			throws Exception {
+		synchronized (passwordAttempts) {
+			WalletCredentialThrottle throttle = passwordThrottle(walletId);
+			if (throttle.isThrottled()) {
+				throw new PasswordThrottledException();
+			}
+			byte[] content;
+			try {
+				content = vaultManager.getItemContentWithPassword(walletId,
+						password);
+			} catch (VaultManager.WrongItemPasswordException wrong) {
+				throttle.recordFailure();
+				int counted = savePasswordTries(walletId, throttle.failures());
+				if (counted > throttle.failures()) {
+					throttle.restoreFailures(counted);
+				}
+				throw wrong;
+			}
+			if (throttle.failures() > 0) {
+				throttle.recordSuccess();
+				savePasswordTries(walletId, 0);
+			}
+			return content;
+		}
 	}
 
 	public String createWallet(WalletCoin coin, String name, char[] mnemonic,
 			@Nullable char[] password) throws Exception {
+		if (passwordTooShort(password)) throw new ShortPasswordException();
 		String itemName = coin.getCode() + NAME_SEP + name;
 		byte[] utf8 = toUtf8(mnemonic);
 		byte[] content = new byte[1 + utf8.length];
@@ -97,7 +220,7 @@ public class WalletStore
 			throw new SecurityException("Wallet password required");
 		}
 		byte[] content = access == Access.WITH_PASSWORD
-				? vaultManager.getItemContentWithPassword(walletId, password)
+				? openWithPassword(walletId, password)
 				: vaultManager.getItemContent(walletId);
 		try {
 			if (content.length < 1) {
@@ -117,8 +240,13 @@ public class WalletStore
 
 	public void deleteWallet(String walletId) throws Exception {
 		vaultManager.deleteItem(walletId);
+		passwordThrottles.remove(walletId);
 		try {
 			removeWalletSecret(walletId, WalletBalanceCache.ITEM_NAME);
+		} catch (Exception ignored) {
+		}
+		try {
+			removeWalletSecret(walletId, PASSWORD_TRIES);
 		} catch (Exception ignored) {
 		}
 	}

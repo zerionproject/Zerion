@@ -54,7 +54,7 @@ public class VaultWipeWalletFilesTest {
 	public void aVaultWipeRemovesTheWalletFilesFirst() throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();
 		VaultViewModel vm = model(rig, true);
-		vm.wipeVault();
+		vm.wipeVault("vault password 4&Rt".toCharArray());
 		VaultViewModelRig.settle();
 		assertEquals(java.util.Arrays.asList("resolved", "wallets", "vault"),
 				order);
@@ -76,7 +76,7 @@ public class VaultWipeWalletFilesTest {
 		VaultViewModelRig rig = new VaultViewModelRig();
 		VaultViewModel vm = model(rig, false);
 		VaultViewModel.VaultState before = vm.getVaultState().getValue();
-		vm.wipeVault();
+		vm.wipeVault("vault password 4&Rt".toCharArray());
 		VaultViewModelRig.settle();
 		assertEquals(java.util.Arrays.asList("resolved", "wallets"), order);
 		verify(rig.vault.manager, never()).wipeVault();

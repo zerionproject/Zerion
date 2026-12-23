@@ -28,6 +28,8 @@ public final class VaultScreenProtection {
 
 	static boolean isWalletScreen(@Nullable Fragment f) {
 		return f instanceof VaultWalletFragment
+				|| f instanceof EthWalletFragment
+				|| f instanceof EthWalletDetailFragment
 				|| f instanceof XmrWalletFragment
 				|| f instanceof XmrWalletDetailFragment
 				|| f instanceof XmrRecoveryPhraseFragment;

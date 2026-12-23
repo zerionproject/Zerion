@@ -509,7 +509,6 @@
 	<string name="wallet_send_broadcast">পাঠান</string>
 	<string name="wallet_history">সাম্প্রতিক লেনদেন</string>
 	<string name="wallet_history_empty">এখনও কোনো লেনদেন নেই</string>
-	<string name="wallet_sent">লেনদেন পাঠানো হয়েছে: %1$s</string>
 	<string name="wallet_address_copied">ঠিকানা কপি হয়েছে</string>
 	<string name="wallet_load_failed">আপনার ওয়ালেটগুলো লোড করা যায়নি</string>
 	<string name="wallet_create_failed">ওয়ালেটটি তৈরি করা যায়নি</string>

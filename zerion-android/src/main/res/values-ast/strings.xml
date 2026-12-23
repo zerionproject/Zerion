@@ -1912,7 +1912,6 @@
 	<string name="wallet_send_broadcast">Unviar</string>
 	<string name="wallet_history">Transaiciones recientes</string>
 	<string name="wallet_history_empty">Inda nun hai transaiciones</string>
-	<string name="wallet_sent">Transaición unviada: %1$s</string>
 	<string name="wallet_address_copied">Copióse la direición</string>
 	<string name="wallet_load_failed">Nun se pudieron cargar les tos carteres</string>
 	<string name="wallet_create_failed">Nun se pudo crear la cartera</string>

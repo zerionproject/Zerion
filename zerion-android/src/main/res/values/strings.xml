@@ -2308,7 +2308,6 @@
 	<string name="wallet_send_broadcast">Send</string>
 	<string name="wallet_history">Recent transactions</string>
 	<string name="wallet_history_empty">No transactions yet</string>
-	<string name="wallet_sent">Transaction sent: %1$s</string>
 	<string name="wallet_address_copied">Address copied</string>
 	<string name="wallet_load_failed">Couldn\'t load your wallets</string>
 	<string name="wallet_create_failed">Couldn\'t create the wallet</string>
@@ -3701,4 +3700,5 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="set11_password_checks_used_up">The password was checked too often. Try again later.</string>
 	<string name="st_about_wordmark" translatable="false">ZERION</string>
 	<string name="st_about_motto">Privacy is a right, not a privilege.</string>
+	<string name="vlt12_master_password_again">Type the vault password to continue.</string>
 </resources>

@@ -502,7 +502,6 @@
 	<string name="wallet_send_broadcast">Send</string>
 	<string name="wallet_history">Nylige transaksjoner</string>
 	<string name="wallet_history_empty">Ingen transaksjoner ennå</string>
-	<string name="wallet_sent">Transaksjon sendt: %1$s</string>
 	<string name="wallet_address_copied">Adresse kopiert</string>
 	<string name="wallet_load_failed">Kunne ikke laste lommebøkene dine</string>
 	<string name="wallet_create_failed">Kunne ikke opprette lommeboken</string>

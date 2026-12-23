@@ -1649,7 +1649,6 @@
 	<string name="wallet_send_broadcast">Отправить</string>
 	<string name="wallet_history">Последние транзакции</string>
 	<string name="wallet_history_empty">Транзакций пока нет</string>
-	<string name="wallet_sent">Транзакция отправлена: %1$s</string>
 	<string name="wallet_address_copied">Адрес скопирован</string>
 	<string name="wallet_load_failed">Не удалось загрузить ваши кошельки</string>
 	<string name="wallet_create_failed">Не удалось создать кошелёк</string>

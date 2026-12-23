@@ -1716,7 +1716,6 @@
 	<string name="wallet_send_broadcast">Verzenden</string>
 	<string name="wallet_history">Recente transacties</string>
 	<string name="wallet_history_empty">Nog geen transacties</string>
-	<string name="wallet_sent">Transactie verzonden: %1$s</string>
 	<string name="wallet_address_copied">Adres gekopieerd</string>
 	<string name="wallet_load_failed">Kon je portemonnees niet laden</string>
 	<string name="wallet_create_failed">Kon de portemonnee niet maken</string>

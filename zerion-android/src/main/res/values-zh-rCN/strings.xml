@@ -1625,7 +1625,6 @@
 	<string name="wallet_send_broadcast">发送</string>
 	<string name="wallet_history">近期交易</string>
 	<string name="wallet_history_empty">暂无交易</string>
-	<string name="wallet_sent">交易已发送：%1$s</string>
 	<string name="wallet_address_copied">地址已复制</string>
 	<string name="wallet_load_failed">无法加载您的钱包</string>
 	<string name="wallet_create_failed">无法创建钱包</string>

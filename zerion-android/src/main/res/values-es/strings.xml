@@ -1645,7 +1645,6 @@
 	<string name="wallet_send_broadcast">Enviar</string>
 	<string name="wallet_history">Transacciones recientes</string>
 	<string name="wallet_history_empty">Aún no hay transacciones</string>
-	<string name="wallet_sent">Transacción enviada: %1$s</string>
 	<string name="wallet_address_copied">Dirección copiada</string>
 	<string name="wallet_load_failed">No se pudieron cargar tus monederos</string>
 	<string name="wallet_create_failed">No se pudo crear el monedero</string>

@@ -217,7 +217,7 @@ public class VaultPasswordHandOverTest {
 		char[] typed = "export pass 4$Dd".toCharArray();
 		List<String> reported = new ArrayList<>();
 
-		vm.exportVault(typed, new VaultViewModel.ExportCallback() {
+		vm.exportVault(null, typed, new VaultViewModel.ExportCallback() {
 			@Override
 			public void onExportSuccess(byte[] data) {
 				reported.add("written");
@@ -233,7 +233,7 @@ public class VaultPasswordHandOverTest {
 		assertArrayEquals(new char[typed.length], typed);
 		assertEquals(Arrays.asList(rig.app.getString(
 				R.string.vault_msg_unlock_first)), reported);
-		verify(rig.vault.manager, never()).exportVault(any());
+		verify(rig.vault.manager, never()).exportVault(any(), any());
 	}
 
 	@Test

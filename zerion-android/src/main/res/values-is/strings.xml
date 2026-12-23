@@ -483,7 +483,6 @@
 	<string name="wallet_send_broadcast">Senda</string>
 	<string name="wallet_history">Nýlegar færslur</string>
 	<string name="wallet_history_empty">Engar færslur enn</string>
-	<string name="wallet_sent">Færsla send: %1$s</string>
 	<string name="wallet_address_copied">Vistfang afritað</string>
 	<string name="wallet_load_failed">Ekki tókst að hlaða veskin þín</string>
 	<string name="wallet_create_failed">Ekki tókst að stofna veskið</string>

@@ -48,6 +48,8 @@ public class XmrWalletFragment extends BaseFragment {
 	private boolean createAsked;
 	@Nullable
 	private String askedWallet;
+	@androidx.annotation.Nullable
+	private String askedWalletId;
 	@Nullable
 	private WalletPasswordScreen unlockScreen;
 
@@ -192,10 +194,10 @@ public class XmrWalletFragment extends BaseFragment {
 			if (e != null) {
 				dismissOpening();
 				if (unlockScreenShowing()) {
-					unlockScreen.error(messageFor(e));
+					unlockScreen.error(messageFor(e, true));
 				} else if (!asksPasswordInstead(e)) {
 					openRequest.drop();
-					toast(messageFor(e));
+					toast(messageFor(e, false));
 				}
 			}
 		});
@@ -405,6 +407,12 @@ public class XmrWalletFragment extends BaseFragment {
 				return;
 			}
 			wipe(p2);
+			if (com.professor.zerion.android.vault.wallet.WalletStore
+					.passwordTooShort(p1)) {
+				toast(getString(R.string.uw_too_short_password));
+				wipe(p1);
+				return;
+			}
 			createAsked = true;
 			viewModel.createWallet(nm, p1);
 			screen.dialog.dismiss();
@@ -444,6 +452,13 @@ public class XmrWalletFragment extends BaseFragment {
 					}
 					if (nm.isEmpty() || sd.length == 0 || p1.length == 0) {
 						toast(getString(R.string.wallet_xmr_import_invalid));
+						wipe(sd);
+						wipe(p1);
+						return;
+					}
+					if (com.professor.zerion.android.vault.wallet.WalletStore
+							.passwordTooShort(p1)) {
+						toast(getString(R.string.uw_too_short_password));
 						wipe(sd);
 						wipe(p1);
 						return;
@@ -498,6 +513,7 @@ public class XmrWalletFragment extends BaseFragment {
 			}
 		}).onSubmit(entry -> {
 			askedWallet = w.name;
+			askedWalletId = w.id;
 			openRequest.submitted(viewModel.openWallet(w.id, entry.password));
 		});
 		openRequest.ask(w.id, true);
@@ -525,6 +541,7 @@ public class XmrWalletFragment extends BaseFragment {
 				.closeOnSubmit()
 				.onSubmit(entry -> {
 					askedWallet = w.name;
+					askedWalletId = w.id;
 					viewModel.deleteWallet(w.id, entry.password);
 				})
 				.show().dialog);
@@ -579,11 +596,12 @@ public class XmrWalletFragment extends BaseFragment {
 		}
 	}
 
-	private String messageFor(XmrError e) {
+	private String messageFor(XmrError e, boolean named) {
 		switch (e) {
 			case WRONG_PASSWORD:
 				return WalletSecretText.walletWrong(requireContext(),
-						askedWallet);
+						named ? askedWallet : null,
+						viewModel.walletPasswordThrottled(askedWalletId));
 			case EMPTY_PASSWORD:
 				return getString(R.string.wallet_xmr_create_invalid);
 			case MALFORMED_SEED:

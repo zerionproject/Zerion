@@ -25,6 +25,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.SecureDialogs;
 import com.professor.zerion.android.util.DialogThemes;
+import com.professor.zerion.android.widget.TapSafeFrameLayout;
 
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
@@ -59,7 +60,7 @@ final class VaultSecureScreen {
 		DialogThemes.applyOverlays(dialog.getContext());
 		View v = LayoutInflater.from(dialog.getContext())
 				.inflate(layout, null, false);
-		dialog.setContentView(v);
+		dialog.setContentView(tapSafe(dialog.getContext(), v, owner));
 		Window w = dialog.getWindow();
 		if (w != null) {
 			w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -80,8 +81,31 @@ final class VaultSecureScreen {
 		return new VaultSecureScreen(dialog, v);
 	}
 
+	private static TapSafeFrameLayout.OnTapFilteredListener warning(
+			@Nullable Activity owner) {
+		return () -> owner instanceof TapSafeFrameLayout.OnTapFilteredListener
+				&& ((TapSafeFrameLayout.OnTapFilteredListener) owner)
+				.shouldAllowTap();
+	}
+
+	static View guarded(View button, @Nullable Activity owner) {
+		TapSafeFrameLayout.refuseCoveredTaps(button, warning(owner));
+		return button;
+	}
+
+	static TapSafeFrameLayout tapSafe(Context ctx, View content,
+			@Nullable Activity owner) {
+		TapSafeFrameLayout guard = new TapSafeFrameLayout(ctx);
+		guard.setRefusePartlyCovered(true);
+		guard.setOnTapFilteredListener(warning(owner));
+		guard.addView(content, new ViewGroup.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT,
+				ViewGroup.LayoutParams.MATCH_PARENT));
+		return guard;
+	}
+
 	@Nullable
-	private static Activity activityOf(Context ctx) {
+	static Activity activityOf(Context ctx) {
 		Context c = ctx;
 		while (c instanceof ContextWrapper) {
 			if (c instanceof Activity) return (Activity) c;

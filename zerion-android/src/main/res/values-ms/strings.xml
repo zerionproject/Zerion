@@ -54,7 +54,6 @@
 	<string name="wallet_send_broadcast">Hantar</string>
 	<string name="wallet_history">Transaksi terkini</string>
 	<string name="wallet_history_empty">Belum ada transaksi</string>
-	<string name="wallet_sent">Transaksi dihantar: %1$s</string>
 	<string name="wallet_address_copied">Alamat disalin</string>
 	<string name="wallet_load_failed">Tidak dapat memuatkan dompet anda</string>
 	<string name="wallet_create_failed">Tidak dapat mencipta dompet</string>

@@ -519,7 +519,6 @@
 	<string name="wallet_send_broadcast">Wyślij</string>
 	<string name="wallet_history">Ostatnie transakcje</string>
 	<string name="wallet_history_empty">Brak transakcji</string>
-	<string name="wallet_sent">Transakcja wysłana: %1$s</string>
 	<string name="wallet_address_copied">Skopiowano adres</string>
 	<string name="wallet_load_failed">Nie udało się wczytać portfeli</string>
 	<string name="wallet_create_failed">Nie udało się utworzyć portfela</string>

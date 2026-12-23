@@ -501,7 +501,6 @@
 	<string name="wallet_send_broadcast">Изпрати</string>
 	<string name="wallet_history">Скорошни транзакции</string>
 	<string name="wallet_history_empty">Все още няма транзакции</string>
-	<string name="wallet_sent">Транзакцията е изпратена: %1$s</string>
 	<string name="wallet_address_copied">Адресът е копиран</string>
 	<string name="wallet_load_failed">Портфейлите ви не можаха да бъдат заредени</string>
 	<string name="wallet_create_failed">Портфейлът не можа да бъде създаден</string>

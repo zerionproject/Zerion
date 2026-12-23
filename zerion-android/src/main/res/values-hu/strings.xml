@@ -505,7 +505,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="wallet_send_broadcast">Küldés</string>
 	<string name="wallet_history">Legutóbbi tranzakciók</string>
 	<string name="wallet_history_empty">Még nincsenek tranzakciók</string>
-	<string name="wallet_sent">Tranzakció elküldve: %1$s</string>
 	<string name="wallet_address_copied">Cím másolva</string>
 	<string name="wallet_load_failed">Nem sikerült betölteni a pénztárcáit</string>
 	<string name="wallet_create_failed">Nem sikerült létrehozni a pénztárcát</string>

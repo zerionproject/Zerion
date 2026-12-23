@@ -35,6 +35,8 @@ import org.zerionproject.core.account.PasswordNormalizer;
 public class VaultManager
 		implements com.professor.zerion.android.vault.wallet.xmr.VaultGate {
 	public static final String TOO_MANY_ATTEMPTS = "Too many failed attempts";
+	public static final String WRONG_PASSWORD = "Wrong password";
+	public static final String NOT_CONFIRMED = "Password not confirmed";
 	public static final String UNLOCK_FIRST = "Please unlock your vault first";
 
 	public enum UnlockResult {
@@ -1189,6 +1191,7 @@ public class VaultManager
 				.invalidateAll();
 		boolean wasUnlocked = isUnlocked;
 		isUnlocked = false;
+		liveConfirmation = null;
 		if (vaultMasterKey != null) {
 			SecureMemory.shred(vaultMasterKey);
 			vaultMasterKey = null;
@@ -1578,6 +1581,14 @@ public class VaultManager
 		return getItemContent(itemId);
 	}
 
+	public static final class WrongItemPasswordException
+			extends SecurityException {
+
+		WrongItemPasswordException() {
+			super("Incorrect password");
+		}
+	}
+
 	public synchronized byte[] getItemContentWithPassword(String itemId, char[] extraPassword) throws Exception {
 		requireUnlocked();
 
@@ -1625,8 +1636,16 @@ public class VaultManager
 
 			VaultCrypto.EncryptedData passwordWrapper =
 					VaultCrypto.EncryptedData.fromBytes(nestedContent);
-			byte[] plainContent = crypto.decrypt(passwordWrapper, passwordKey,
-					item.name.getBytes(StandardCharsets.UTF_8));
+			byte[] plainContent;
+			try {
+				plainContent = crypto.decrypt(passwordWrapper, passwordKey,
+						item.name.getBytes(StandardCharsets.UTF_8));
+			} catch (RuntimeException e) {
+				if (e.getCause() instanceof javax.crypto.BadPaddingException) {
+					throw new WrongItemPasswordException();
+				}
+				throw e;
+			}
 
 			return plainContent;
 
@@ -1762,6 +1781,62 @@ public class VaultManager
 		} catch (Exception e) {
 			return false;
 		}
+	}
+
+	public static final class MasterConfirmation {
+
+		private final long generation;
+		private final long issuedAt;
+
+		private MasterConfirmation(long generation, long issuedAt) {
+			this.generation = generation;
+			this.issuedAt = issuedAt;
+		}
+	}
+
+	static final long CONFIRMATION_LIFETIME_MS = TimeUnit.MINUTES.toMillis(10);
+
+	@Nullable
+	private MasterConfirmation liveConfirmation;
+
+	public synchronized void requireMasterPassword(char[] candidate)
+			throws Exception {
+		if (!isUnlocked || vaultMasterKey == null) {
+			throw new SecurityException(UNLOCK_FIRST);
+		}
+		if (!verifyPassword(candidate)) {
+			throw new SecurityException(WRONG_PASSWORD);
+		}
+	}
+
+	public synchronized MasterConfirmation confirmMasterPassword(
+			char[] candidate) throws Exception {
+		liveConfirmation = null;
+		requireMasterPassword(candidate);
+		MasterConfirmation confirmed = new MasterConfirmation(
+				lockGeneration.get(),
+				android.os.SystemClock.elapsedRealtime());
+		liveConfirmation = confirmed;
+		return confirmed;
+	}
+
+	public synchronized void discard(@Nullable MasterConfirmation confirmed) {
+		if (confirmed != null && liveConfirmation == confirmed) {
+			liveConfirmation = null;
+		}
+	}
+
+	private synchronized boolean redeem(
+			@Nullable MasterConfirmation confirmed) {
+		MasterConfirmation live = liveConfirmation;
+		liveConfirmation = null;
+		if (confirmed == null || live != confirmed) return false;
+		if (!isUnlocked || confirmed.generation != lockGeneration.get()) {
+			return false;
+		}
+		long age = android.os.SystemClock.elapsedRealtime()
+				- confirmed.issuedAt;
+		return age >= 0 && age <= CONFIRMATION_LIFETIME_MS;
 	}
 
 	public synchronized void changePassword(char[] oldPassword,
@@ -2062,28 +2137,33 @@ public class VaultManager
 		return Argon2.Argon2Params.getWalletPassword();
 	}
 
-	public byte[] exportVault(char[] exportPassword) throws Exception {
+	public byte[] exportVault(@Nullable MasterConfirmation confirmed,
+			char[] exportPassword) throws Exception {
 		requireUnlocked();
 
 		java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
 		java.io.DataOutputStream dos = new java.io.DataOutputStream(baos);
 
-		dos.writeInt(3);
-
-		dos.writeInt(currentHeader.version);
-
 		byte[] exportSalt = new byte[32];
 		new SecureRandom().nextBytes(exportSalt);
-		dos.write(exportSalt);
 
 		char[] normalExportPassword =
 				NewPassword.normalForm(exportPassword, MIN_PASSWORD_LENGTH);
 		DerivedKey derived;
 		try {
+			if (!redeem(confirmed)) {
+				throw new SecurityException(NOT_CONFIRMED);
+			}
 			derived = derivePortable(normalExportPassword, exportSalt);
 		} finally {
 			java.util.Arrays.fill(normalExportPassword, '\0');
 		}
+
+		dos.writeInt(3);
+
+		dos.writeInt(currentHeader.version);
+
+		dos.write(exportSalt);
 		Argon2.Argon2Params params = derived.params;
 		dos.writeInt(params.memoryKb);
 		dos.writeInt(params.iterations);

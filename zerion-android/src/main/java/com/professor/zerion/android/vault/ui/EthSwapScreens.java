@@ -1,8 +1,6 @@
 package com.professor.zerion.android.vault.ui;
 
 import android.app.Dialog;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -1606,12 +1604,9 @@ final class EthSwapScreens {
 		}
 
 		private void paste() {
-			ClipboardManager cm = (ClipboardManager) ctx.getSystemService(
-					Context.CLIPBOARD_SERVICE);
-			ClipData clip = cm == null ? null : cm.getPrimaryClip();
-			CharSequence text = clip == null || clip.getItemCount() == 0 ? null
-					: clip.getItemAt(0).coerceToText(ctx);
-			String value = text == null ? "" : text.toString().trim();
+			String text = com.professor.zerion.android.util.SecureClipboard
+					.pastePlainText(ctx);
+			String value = text == null ? "" : text.trim();
 			if (value.isEmpty()) {
 				Toast.makeText(ctx, R.string.eth_clipboard_empty,
 						Toast.LENGTH_LONG).show();

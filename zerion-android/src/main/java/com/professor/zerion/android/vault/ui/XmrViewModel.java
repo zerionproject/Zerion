@@ -358,6 +358,11 @@ public class XmrViewModel extends AndroidViewModel {
 		manager.loadWallets();
 	}
 
+	public boolean walletPasswordThrottled(
+			@androidx.annotation.Nullable String walletId) {
+		return manager.walletPasswordThrottled(walletId);
+	}
+
 	public void createWallet(String name, char[] password) {
 		if (!sectionOpen(password)) return;
 		manager.createWallet(name, password);

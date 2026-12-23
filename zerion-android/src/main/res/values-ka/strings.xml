@@ -2094,7 +2094,6 @@
 	<string name="wallet_send_broadcast">გაგზავნა</string>
 	<string name="wallet_history">ბოლო ტრანზაქციები</string>
 	<string name="wallet_history_empty">ტრანზაქციები ჯერ არ არის</string>
-	<string name="wallet_sent">ტრანზაქცია გაიგზავნა: %1$s</string>
 	<string name="wallet_address_copied">მისამართი დაკოპირდა</string>
 	<string name="wallet_load_failed">საფულეების ჩატვირთვა ვერ მოხერხდა</string>
 	<string name="wallet_create_failed">საფულის შექმნა ვერ მოხერხდა</string>

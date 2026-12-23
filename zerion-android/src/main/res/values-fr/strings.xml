@@ -1638,7 +1638,6 @@ copies des messages que vous envoyez.
 	<string name="wallet_send_broadcast">Envoyer</string>
 	<string name="wallet_history">Transactions récentes</string>
 	<string name="wallet_history_empty">Aucune transaction pour le moment</string>
-	<string name="wallet_sent">Transaction envoyée : %1$s</string>
 	<string name="wallet_address_copied">Adresse copiée</string>
 	<string name="wallet_load_failed">Impossible de charger vos portefeuilles</string>
 	<string name="wallet_create_failed">Impossible de créer le portefeuille</string>

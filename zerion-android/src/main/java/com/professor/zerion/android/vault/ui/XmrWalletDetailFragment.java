@@ -1,7 +1,5 @@
 package com.professor.zerion.android.vault.ui;
 
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -366,9 +364,9 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			WalletPasswordScreen asking = revealScreen;
 			if (revealAsked && asking != null && asking.isShowing()) {
 				revealAsked = false;
-				asking.error(messageFor(e));
+				asking.error(messageFor(e, true));
 			} else {
-				toast(messageFor(e));
+				toast(messageFor(e, false));
 			}
 		});
 		viewModel.getSpendReleased().observe(getViewLifecycleOwner(), ev -> {
@@ -396,11 +394,13 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private String messageFor(
-			com.professor.zerion.android.vault.wallet.xmr.XmrError e) {
+			com.professor.zerion.android.vault.wallet.xmr.XmrError e,
+			boolean named) {
 		switch (e) {
 			case WRONG_PASSWORD:
 				return WalletSecretText.walletWrong(requireContext(),
-						walletName);
+						named ? walletName : null,
+						viewModel.walletPasswordThrottled(walletId));
 			case SESSION_INVALIDATED:
 				return getString(R.string.wallet_offline);
 			case BUSY:
@@ -828,7 +828,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		pw.setSaveEnabled(false);
 		if (wrongPassword) {
 			til.setError(WalletSecretText.walletWrong(requireContext(),
-					walletName));
+					walletName,
+					viewModel.walletPasswordThrottled(walletId)));
 		}
 		pw.addTextChangedListener(new android.text.TextWatcher() {
 			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
@@ -1288,7 +1289,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		switch (e) {
 			case WRONG_PASSWORD:
 				return WalletSecretText.walletWrong(requireContext(),
-						walletName);
+						walletName,
+						viewModel.walletPasswordThrottled(walletId));
 			case SPEND_QUARANTINED:
 				return getString(R.string.wallet_xmr_send_quarantine);
 			case NODE_UNREACHABLE:
@@ -1307,15 +1309,9 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private String clipboardText() {
-		ClipboardManager cm = (ClipboardManager)
-				requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
-		if (cm == null || cm.getPrimaryClip() == null
-				|| cm.getPrimaryClip().getItemCount() == 0) {
-			return "";
-		}
-		CharSequence cs = cm.getPrimaryClip().getItemAt(0).coerceToText(
-				requireContext());
-		return cs == null ? "" : cs.toString().trim();
+		String text = com.professor.zerion.android.util.SecureClipboard
+				.pastePlainText(requireContext());
+		return text == null ? "" : text.trim();
 	}
 
 	@Nullable
@@ -1555,7 +1551,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 					char[] p1 = extract(pw);
 					if (p1.length == 0) {
 						toast(WalletSecretText.walletEmpty(requireContext(),
-								walletName));
+								null));
 						return;
 					}
 					viewModel.rescan(walletId, p1, parseHeight(height.getText()));

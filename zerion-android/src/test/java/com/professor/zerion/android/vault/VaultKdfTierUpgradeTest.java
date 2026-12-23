@@ -617,7 +617,9 @@ public class VaultKdfTierUpgradeTest {
 		m.createVault(PASSWORD.clone());
 		m.addItem(VaultItem.ItemType.NOTE, "note",
 				"kept".getBytes(StandardCharsets.UTF_8));
-		byte[] export = m.exportVault("export password 9(Kk".toCharArray());
+		byte[] export = m.exportVault(
+				m.confirmMasterPassword(PASSWORD.clone()),
+				"export password 9(Kk".toCharArray());
 		DataInputStream in = new DataInputStream(
 				new ByteArrayInputStream(export));
 		in.readInt();

@@ -44,6 +44,9 @@ public class VaultSettingsFragment extends BaseFragment {
 
 	@Nullable
 	private char[] pendingExportPassword;
+	@Nullable
+	private com.professor.zerion.android.vault.VaultManager.MasterConfirmation
+			pendingExportConfirmation;
 	private androidx.activity.result.ActivityResultLauncher<
 			android.content.Intent> exportLauncher;
 
@@ -131,19 +134,29 @@ public class VaultSettingsFragment extends BaseFragment {
 			androidx.activity.result.ActivityResult result) {
 		char[] pwd = pendingExportPassword;
 		pendingExportPassword = null;
+		com.professor.zerion.android.vault.VaultManager.MasterConfirmation
+				confirmed = pendingExportConfirmation;
+		pendingExportConfirmation = null;
 		if (result.getResultCode() != android.app.Activity.RESULT_OK
 				|| result.getData() == null
 				|| result.getData().getData() == null) {
 			if (pwd != null) java.util.Arrays.fill(pwd, '\0');
+			viewModel.discardMasterConfirmation(confirmed);
 			return;
 		}
-		if (pwd == null) return;
+		if (pwd == null) {
+			viewModel.discardMasterConfirmation(confirmed);
+			return;
+		}
 		android.net.Uri dest = result.getData().getData();
-		exportToUri(pwd, dest);
+		exportToUri(confirmed, pwd, dest);
 	}
 
-	private void exportToUri(char[] password, android.net.Uri dest) {
-		viewModel.exportVault(password,
+	private void exportToUri(
+			@Nullable com.professor.zerion.android.vault.VaultManager
+					.MasterConfirmation confirmed,
+			char[] password, android.net.Uri dest) {
+		viewModel.exportVault(confirmed, password,
 				new VaultViewModel.ExportCallback() {
 					@Override
 					public void onExportSuccess(byte[] exportData) {
@@ -431,11 +444,84 @@ public class VaultSettingsFragment extends BaseFragment {
 				.setTitle(R.string.vault_settings_export)
 				.setMessage(R.string.vault_export_message)
 				.setPositiveButton(R.string.vault_export_action,
-						(dialog, which) -> {
-					showExportPasswordDialog();
-				})
+						(dialog, which) -> askMasterPassword(
+								R.string.vault_settings_export,
+								R.string.vault_export_action,
+								this::confirmForExport))
 				.setNegativeButton(android.R.string.cancel, null)
 				.show();
+	}
+
+	private void askMasterPassword(@StringRes int title,
+			@StringRes int action,
+			java.util.function.Consumer<char[]> typed) {
+		SecurePasswordEditText field =
+				new SecurePasswordEditText(requireContext());
+		field.setHint(R.string.vault_password_hint);
+		IncognitoInputHelper.configurePasswordField(field);
+		com.professor.zerion.android.util.DialogFields.style(field);
+		android.widget.FrameLayout holder =
+				new android.widget.FrameLayout(requireContext());
+		int pad = Math.round(
+				20 * getResources().getDisplayMetrics().density);
+		holder.setPadding(pad, 0, pad, 0);
+		holder.addView(field);
+		androidx.appcompat.app.AlertDialog asked =
+				new SecureAlertDialogBuilder(requireContext())
+						.setTitle(title)
+						.setMessage(R.string.vlt12_master_password_again)
+						.setView(holder)
+						.setPositiveButton(action, (dialog, which) -> {
+							char[] password = field.getPasswordChars();
+							field.clearPassword();
+							if (password.length == 0) {
+								showToast(getString(
+										R.string.vault_error_password_empty));
+								return;
+							}
+							typed.accept(password);
+						})
+						.setNegativeButton(R.string.cancel, null)
+						.create();
+		asked.setOnDismissListener(dismissed -> field.clearPassword());
+		asked.show();
+	}
+
+	private void confirmForExport(char[] masterPassword) {
+		viewModel.confirmMasterPassword(masterPassword,
+				new VaultViewModel.MasterPasswordCallback() {
+					@Override
+					public void onConfirmed(com.professor.zerion.android.vault
+							.VaultManager.MasterConfirmation confirmation) {
+						android.app.Activity host = getActivity();
+						if (host == null) {
+							viewModel.discardMasterConfirmation(confirmation);
+							return;
+						}
+						host.runOnUiThread(() -> {
+							if (!isAdded() || getView() == null) {
+								viewModel.discardMasterConfirmation(
+										confirmation);
+								return;
+							}
+							forgetExportConfirmation();
+							pendingExportConfirmation = confirmation;
+							showExportPasswordDialog();
+						});
+					}
+
+					@Override
+					public void onRefused(String message) {
+						showOnUiThread(message);
+					}
+				});
+	}
+
+	private void forgetExportConfirmation() {
+		if (pendingExportConfirmation != null) {
+			viewModel.discardMasterConfirmation(pendingExportConfirmation);
+			pendingExportConfirmation = null;
+		}
 	}
 
 	private void showExportPasswordDialog() {
@@ -447,6 +533,7 @@ public class VaultSettingsFragment extends BaseFragment {
 		com.google.android.material.textfield.TextInputEditText confirmInput =
 				dialogView.findViewById(R.id.export_password_confirm);
 
+		boolean[] pickerAsked = new boolean[1];
 		androidx.appcompat.app.AlertDialog exportDialog =
 				new SecureAlertDialogBuilder(requireContext())
 				.setTitle(R.string.vault_export_password_title)
@@ -481,6 +568,7 @@ public class VaultSettingsFragment extends BaseFragment {
 					}
 
 					java.util.Arrays.fill(confirm, '\0');
+					pickerAsked[0] = true;
 					launchExportPicker(password);
 				})
 				.setNegativeButton(android.R.string.cancel, null)
@@ -488,6 +576,7 @@ public class VaultSettingsFragment extends BaseFragment {
 		exportDialog.setOnDismissListener(dismissed -> {
 			clearVaultField(passwordInput);
 			clearVaultField(confirmInput);
+			if (!pickerAsked[0]) forgetExportConfirmation();
 		});
 		exportDialog.show();
 	}
@@ -508,6 +597,7 @@ public class VaultSettingsFragment extends BaseFragment {
 	@Override
 	public void onDestroyView() {
 		forgetPendingExportPassword();
+		forgetExportConfirmation();
 		super.onDestroyView();
 	}
 
@@ -539,6 +629,7 @@ public class VaultSettingsFragment extends BaseFragment {
 		} catch (Exception e) {
 			java.util.Arrays.fill(pendingExportPassword, '\0');
 			pendingExportPassword = null;
+			forgetExportConfirmation();
 			showToast(getString(R.string.vault_no_file_picker));
 		}
 	}
@@ -585,7 +676,8 @@ public class VaultSettingsFragment extends BaseFragment {
 		});
 		wipe.setOnClickListener(v -> {
 			sheet.dismiss();
-			wipeVault();
+			askMasterPassword(R.string.vault_wipe_title,
+					R.string.vault_wipe_confirm_action, this::wipeVault);
 		});
 		sheetView.findViewById(R.id.lostPasswordCancel)
 				.setOnClickListener(v -> sheet.dismiss());
@@ -596,9 +688,8 @@ public class VaultSettingsFragment extends BaseFragment {
 		return typed.trim().equalsIgnoreCase(keyword);
 	}
 
-	private void wipeVault() {
-		viewModel.wipeVault();
-		viewModel.clearSensitiveMemory();
+	private void wipeVault(char[] masterPassword) {
+		viewModel.wipeVault(masterPassword);
 	}
 
 	private void loadSettings() {

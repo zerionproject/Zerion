@@ -312,7 +312,6 @@
 	<string name="wallet_send_broadcast">Lähetä</string>
 	<string name="wallet_history">Viimeisimmät tapahtumat</string>
 	<string name="wallet_history_empty">Ei vielä tapahtumia</string>
-	<string name="wallet_sent">Tapahtuma lähetetty: %1$s</string>
 	<string name="wallet_address_copied">Osoite kopioitu</string>
 	<string name="wallet_load_failed">Lompakoiden lataaminen epäonnistui</string>
 	<string name="wallet_create_failed">Lompakon luominen epäonnistui</string>

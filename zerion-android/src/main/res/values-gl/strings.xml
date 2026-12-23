@@ -472,7 +472,6 @@
 	<string name="wallet_send_broadcast">Enviar</string>
 	<string name="wallet_history">Transaccións recentes</string>
 	<string name="wallet_history_empty">Aínda non hai transaccións</string>
-	<string name="wallet_sent">Transacción enviada: %1$s</string>
 	<string name="wallet_address_copied">Enderezo copiado</string>
 	<string name="wallet_load_failed">Non se puideron cargar as túas carteiras</string>
 	<string name="wallet_create_failed">Non se puido crear a carteira</string>

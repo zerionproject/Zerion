@@ -335,7 +335,6 @@
 	<string name="wallet_send_broadcast">Göndər</string>
 	<string name="wallet_history">Son əməliyyatlar</string>
 	<string name="wallet_history_empty">Hələ əməliyyat yoxdur</string>
-	<string name="wallet_sent">Əməliyyat göndərildi: %1$s</string>
 	<string name="wallet_address_copied">Ünvan kopyalandı</string>
 	<string name="wallet_load_failed">Pul kisələriniz yüklənə bilmədi</string>
 	<string name="wallet_create_failed">Pul kisəsi yaradıla bilmədi</string>

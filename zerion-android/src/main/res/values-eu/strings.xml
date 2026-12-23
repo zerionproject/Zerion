@@ -407,7 +407,6 @@
 	<string name="wallet_send_broadcast">Bidali</string>
 	<string name="wallet_history">Azken transakzioak</string>
 	<string name="wallet_history_empty">Oraindik ez dago transakziorik</string>
-	<string name="wallet_sent">Transakzioa bidalita: %1$s</string>
 	<string name="wallet_address_copied">Helbidea kopiatu da</string>
 	<string name="wallet_load_failed">Ezin izan dira zure diruzorroak kargatu</string>
 	<string name="wallet_create_failed">Ezin izan da diruzorroa sortu</string>

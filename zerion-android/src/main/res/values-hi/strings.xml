@@ -437,7 +437,6 @@
 	<string name="wallet_send_broadcast">भेजें</string>
 	<string name="wallet_history">हाल के लेन-देन</string>
 	<string name="wallet_history_empty">अभी कोई लेन-देन नहीं</string>
-	<string name="wallet_sent">लेन-देन भेजा गया: %1$s</string>
 	<string name="wallet_address_copied">पता कॉपी हो गया</string>
 	<string name="wallet_load_failed">आपके वॉलेट लोड नहीं हो सके</string>
 	<string name="wallet_create_failed">वॉलेट नहीं बनाया जा सका</string>

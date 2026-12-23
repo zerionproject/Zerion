@@ -737,6 +737,10 @@ public class EthViewModel extends AndroidViewModel {
 		return known == Section.OPEN;
 	}
 
+	boolean walletPasswordThrottled(@Nullable String walletId) {
+		return store.passwordThrottled(walletId);
+	}
+
 	boolean credentialIsPin() {
 		return pin;
 	}
@@ -1124,7 +1128,9 @@ public class EthViewModel extends AndroidViewModel {
 						throw e;
 					}
 					error.postValue(new Event<>(
-							R.string.wallet_wrong_password));
+							store.passwordThrottled(walletId)
+									? R.string.wallet_auth_too_many
+									: R.string.wallet_wrong_password));
 					return;
 				}
 				List<EthWallet.HistoryRow> h = manager.history(walletId);

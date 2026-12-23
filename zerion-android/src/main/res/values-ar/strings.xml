@@ -1669,7 +1669,6 @@
 	<string name="wallet_send_broadcast">إرسال</string>
 	<string name="wallet_history">المعاملات الأخيرة</string>
 	<string name="wallet_history_empty">لا توجد معاملات بعد</string>
-	<string name="wallet_sent">تم إرسال المعاملة: %1$s</string>
 	<string name="wallet_address_copied">تم نسخ العنوان</string>
 	<string name="wallet_load_failed">تعذّر تحميل محافظك</string>
 	<string name="wallet_create_failed">تعذّر إنشاء المحفظة</string>

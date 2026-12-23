@@ -125,7 +125,7 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 					: R.string.wallet_xmr_phrase_later);
 		});
 		viewModel.loadBackupState(walletId);
-		return v;
+		return VaultSecureScreen.tapSafe(v.getContext(), v, getActivity());
 	}
 
 	static void fillWordGrid(LayoutInflater inflater, LinearLayout grid,
@@ -168,6 +168,7 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 		((TextView) cell.findViewById(R.id.recovery_word_index))
 				.setText(String.valueOf(index + 1));
 		TextView word = cell.findViewById(R.id.recovery_word_text);
+		IncognitoInputHelper.markSensitive(word);
 		word.setText(text);
 		wordViews.add(word);
 		return cell;

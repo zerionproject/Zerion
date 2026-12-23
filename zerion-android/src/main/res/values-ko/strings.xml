@@ -1604,7 +1604,6 @@
 	<string name="wallet_send_broadcast">보내기</string>
 	<string name="wallet_history">최근 거래</string>
 	<string name="wallet_history_empty">아직 거래 내역이 없습니다</string>
-	<string name="wallet_sent">거래 전송됨: %1$s</string>
 	<string name="wallet_address_copied">주소가 복사되었습니다</string>
 	<string name="wallet_load_failed">지갑을 불러오지 못했습니다</string>
 	<string name="wallet_create_failed">지갑을 만들지 못했습니다</string>

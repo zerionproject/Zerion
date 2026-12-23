@@ -180,6 +180,26 @@ public class IncognitoInputHelper {
 		return false;
 	}
 
+	@androidx.annotation.VisibleForTesting
+	static volatile java.util.function.Consumer<View> sensitiveMarker =
+			IncognitoInputHelper::markSensitiveOnThisSystem;
+
+	private static void markSensitiveOnThisSystem(View shown) {
+		if (Build.VERSION.SDK_INT >= 34) {
+			shown.setAccessibilityDataSensitive(
+					View.ACCESSIBILITY_DATA_SENSITIVE_YES);
+		}
+	}
+
+	public static void markSensitive(View shown) {
+		sensitiveMarker.accept(shown);
+	}
+
+	@androidx.annotation.VisibleForTesting
+	static void resetSensitiveMarkerForTests() {
+		sensitiveMarker = IncognitoInputHelper::markSensitiveOnThisSystem;
+	}
+
 	public static void protectFromAccessibility(EditText field) {
 		if (Build.VERSION.SDK_INT >= 34) {
 			field.setAccessibilityDataSensitive(

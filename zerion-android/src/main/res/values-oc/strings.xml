@@ -2077,7 +2077,6 @@
 	<string name="wallet_send_broadcast">Mandar</string>
 	<string name="wallet_history">Transaccions recentas</string>
 	<string name="wallet_history_empty">Cap de transaccion pel moment</string>
-	<string name="wallet_sent">Transaccion mandada: %1$s</string>
 	<string name="wallet_address_copied">Adreça copiada</string>
 	<string name="wallet_load_failed">Impossible de cargar vòstras portafuèlhas</string>
 	<string name="wallet_create_failed">Impossible de crear la portafuèlha</string>

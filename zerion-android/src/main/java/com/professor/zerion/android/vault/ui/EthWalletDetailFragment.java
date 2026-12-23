@@ -2,8 +2,6 @@ package com.professor.zerion.android.vault.ui;
 
 import android.app.Activity;
 import android.app.Dialog;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -544,10 +542,11 @@ public class EthWalletDetailFragment extends BaseFragment {
 			Integer res = ev == null ? null : ev.getIfNotHandled();
 			if (res == null) return;
 			if (res == R.string.eth_error_wrong_password) {
-				String named = secretAsk.wrong(requireContext(),
+				String named = secretAsk.wrongUnnamed(requireContext(),
 						WalletCoin.ETH, viewModel.credentialIsPin(),
 						viewModel.getSection().getValue()
-								== EthViewModel.Section.THROTTLED);
+								== EthViewModel.Section.THROTTLED,
+						viewModel.walletPasswordThrottled(walletId));
 				if (named != null) {
 					toast(named);
 					return;
@@ -854,9 +853,13 @@ public class EthWalletDetailFragment extends BaseFragment {
 			swapSettingsRequested = false;
 			swapSavePending = false;
 			if (res == R.string.eth_error_wrong_password) {
-				toast(EthSwapScreens.wrongSecret(requireContext(),
+				toast(hasPassword
+						&& viewModel.walletPasswordThrottled(walletId)
+						? getString(R.string.wallet_auth_too_many)
+						: hasPassword ? getString(R.string.uw_section_wrong)
+						: EthSwapScreens.wrongSecret(requireContext(),
 						R.string.eth_asset_name, viewModel.credentialIsPin(),
-						hasPassword ? walletName : null));
+						null));
 				return;
 			}
 			showError(res);
@@ -1139,12 +1142,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 		String address = d.address;
 		if (address == null || d.error != null) {
 			endSwapWait();
-			String name = null;
-			for (EthViewModel.WalletItem w : bitcoinWallets) {
-				if (w.id.equals(d.walletId)) name = w.name;
-			}
 			toast(EthSwapScreens.destinationError(requireContext(), d.error,
-					name));
+					null));
 			return;
 		}
 		if (!walletOpen() || swapForm == null || !swapForm.dialog.isShowing()) {
@@ -2220,6 +2219,13 @@ public class EthWalletDetailFragment extends BaseFragment {
 						toast(getString(R.string.eth_create_invalid));
 						return;
 					}
+					if (com.professor.zerion.android.vault.wallet.WalletStore
+							.passwordTooShort(n1)) {
+						Arrays.fill(o, '\0');
+						Arrays.fill(n1, '\0');
+						toast(getString(R.string.uw_too_short_password));
+						return;
+					}
 					dlg.dismiss();
 					secretAsk.wallet(walletName);
 					viewModel.changePassword(walletId, o, n1);
@@ -2264,7 +2270,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 				.setPositiveButton(R.string.wallet_delete, null)
 				.setNegativeButton(android.R.string.cancel, null)
 				.create();
-		dlg.setOnShowListener(d -> dlg.getButton(AlertDialog.BUTTON_POSITIVE)
+		dlg.setOnShowListener(d -> VaultSecureScreen.guarded(
+				dlg.getButton(AlertDialog.BUTTON_POSITIVE), getActivity())
 				.setOnClickListener(x -> {
 					if (pending && !ack.isChecked()) {
 						toast(getString(R.string.eth_delete_pending_needed));
@@ -2301,13 +2308,9 @@ public class EthWalletDetailFragment extends BaseFragment {
 	@Nullable
 	private String clipboardText() {
 		if (!isAdded()) return null;
-		ClipboardManager cm = (ClipboardManager) requireContext()
-				.getSystemService(Context.CLIPBOARD_SERVICE);
-		if (cm == null) return null;
-		ClipData clip = cm.getPrimaryClip();
-		if (clip == null || clip.getItemCount() == 0) return null;
-		CharSequence cs = clip.getItemAt(0).coerceToText(requireContext());
-		return cs == null ? null : cs.toString().trim();
+		String text = com.professor.zerion.android.util.SecureClipboard
+				.pastePlainText(requireContext());
+		return text == null ? null : text.trim();
 	}
 
 	private void launchScanner() {
