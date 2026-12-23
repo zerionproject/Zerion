@@ -1888,10 +1888,13 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 	}
 
-	private void rememberSeenBtc(long sat) {
+	private void rememberSeenBtc(String readFrom, long sat) {
 		String id = currentWalletId;
-		if (id == null || !walletSessionValidChecked()) return;
-		seenBalances.remember(id, sat);
+		if (id == null || !id.equals(readFrom)
+				|| !walletSessionValidChecked()) {
+			return;
+		}
+		seenBalances.remember(readFrom, sat);
 	}
 
 	private void forgetHomeWallets() {
@@ -3415,7 +3418,7 @@ public class VaultViewModel extends AndroidViewModel {
 			noteSwappable(w, r);
 			btcBalanceSat.postValue(r.balanceSat);
 			btcHeldSat.postValue(r.heldSat);
-			rememberSeenBtc(r.balanceSat);
+			rememberSeenBtc(w.walletId(), r.balanceSat);
 
 			int shown = receiveIndex.get();
 			int next = r.usedReceiveIndexes.contains(shown)
