@@ -14,7 +14,7 @@
 #
 # Prerequisites: Debian packages ca-certificates curl git tar gzip unzip
 # coreutils, all of which the Tor build needs as well, and gpgv or sqv for the
-# tag signature, one of which Debian's apt depends on. The Go toolchain is
+# release signature, one of which Debian's apt depends on. The Go toolchain is
 # downloaded and verified by hash; the NDK r29 zip is downloaded and verified
 # by hash unless NDK_CACHE or ANDROID_NDK_R29 already holds a copy this
 # repository's scripts verified.

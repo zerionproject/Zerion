@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Builds the lyrebird pluggable-transport executable the app runs
 # (liblyrebird.so, one per shipped ABI) from the upstream release tag at the
-# pinned commit, after verifying the tag's OpenPGP signature against the
-# committed key of the pinned fingerprint, with the official Go toolchain and
+# pinned commit, after verifying the OpenPGP signature of the tag, or of the
+# commit when the tag is not an annotated one, against the committed key of the
+# pinned fingerprint, with the official Go toolchain and
 # Android NDK r29, both verified by hash, and with the Go modules the go.sum of
 # that tag names, downloaded from the Go module proxy, refused unless they
 # match go.sum, and verified again before the build, which runs with the proxy
@@ -31,16 +32,16 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-LYREBIRD_TAG=0.10.0
-LYREBIRD_COMMIT=59ac7e400c384773f5584dbe366516ad04a33d9f
+LYREBIRD_TAG=0.10.2
+LYREBIRD_COMMIT=0b5d00a0abb2ba558b242713be19a96b377a64fd
 LYREBIRD_URL=https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird.git
 LYREBIRD_VERSION="${LYREBIRD_TAG#lyrebird-}"
 LYREBIRD_KEY_FINGERPRINT=5A618CE840883942BAF1334F009DE379FD9B7B90
 LYREBIRD_KEY_SHA256=3dd605dcb45c1d222b560374db7e432b431195705c25d1d02a334963be71a15f
 LYREBIRD_KEY="${HERE}/keys/${LYREBIRD_KEY_FINGERPRINT}.asc"
 
-GO_VERSION=1.26.11
-GO_SHA256=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+GO_VERSION=1.26.12
+GO_SHA256=625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f
 GO_URL="https://dl.google.com/go/go${GO_VERSION}.linux-amd64.tar.gz"
 
 NDK_URL=https://dl.google.com/android/repository/android-ndk-r29-linux.zip
