@@ -235,6 +235,6 @@ public class PanicButtonHoldTest {
 	}
 
 	private static void idle() {
-		PromptWait.settle();
+		shadowOf(Looper.getMainLooper()).idle();
 	}
 }

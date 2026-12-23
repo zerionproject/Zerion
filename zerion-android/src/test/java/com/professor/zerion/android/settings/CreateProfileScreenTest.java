@@ -126,6 +126,6 @@ public class CreateProfileScreenTest {
 	}
 
 	private static void idle() {
-		PromptWait.settle();
+		shadowOf(Looper.getMainLooper()).idle();
 	}
 }

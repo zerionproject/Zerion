@@ -49,7 +49,7 @@ public class VoiceCallsNotificationSettingTest {
 	}
 
 	private static void idle() {
-		PromptWait.settle();
+		shadowOf(Looper.getMainLooper()).idle();
 	}
 
 	private static NotificationManager system(Context c) {
