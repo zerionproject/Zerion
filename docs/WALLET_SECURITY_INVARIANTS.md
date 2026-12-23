@@ -103,7 +103,8 @@ release blocker, not a refactor.
    confirmation that `confirmMasterPassword` gave for the typed vault password,
    and the vault settings wipe runs only after `requireMasterPassword`. Both
    use the check of the unlock screen: the same counter, the same lockout and
-   the same time floor. A confirmation is used once, ends with the next lock
+   the same time floor. A confirmation is used once, also by an export whose export password is
+   then refused, ends with the next lock
    and after 10 minutes, and only the newest one counts. A wrong password
    exports nothing and wipes nothing. The account wipe, the panic paths and
    the removal of a profile do not go through the vault settings and are not
@@ -120,16 +121,26 @@ release blocker, not a refactor.
    to 5 minutes), keeps the count in the encrypted vault as the wallet secret
    `password-tries`, restores it after a restart and clears it on the right
    password. During the delay a try is refused before the password is tested
-   and is not counted. Only a failed open of the password layer is counted: a
-   locked vault, a damaged file and a prompt that was closed are not.
+   and is not counted. The count is raised by one in the vault before the
+   password is tested, and a try whose count cannot be written is not made, so
+   a lock during the try cannot hide it. Only a failed open of the password
+   layer keeps the count: for a locked vault, a damaged file or a prompt that
+   was closed the count is put back, unless the vault has locked in between.
+   A stored count that cannot be read stands for the two free tries used up,
+   and of several stored counts the highest one counts and the others are
+   removed.
 
 10. **Wallet screens give nothing to other apps.** Every wallet fragment of
     the three coins forces the screenshot block, whatever the vault setting
-    says. On Android 10 and 11 every full wallet screen (review, confirm,
-    swap review, speed up, cancel, recovery phrase, password prompts) and the
-    delete button of an Ethereum wallet refuse a touch while another window
-    covers any part of the screen; from Android 12 the system hides such
-    windows. Paste reads only the plain text of a clip, up to 2048 characters,
+    says. On Android 10 and 11 the button that confirms an action refuses a
+    press while another window covers any part of the screen: the confirm or
+    authorize button of a send of each coin (for Ethereum also speed up and
+    cancel), the swap confirm, the prompts that show a recovery phrase or
+    delete a wallet, and the vault password prompt and the wipe button of
+    the vault settings. Every other touch on a wallet screen is refused only
+    under a window that covers the touched spot, as on all screens; a system
+    notice at the bottom of the screen therefore blocks only those buttons
+    while it shows. From Android 12 the system hides such windows. Paste reads only the plain text of a clip, up to 2048 characters,
     and never asks another app for content. A toast never carries a
     transaction id or a wallet name. On Android 14 and later the recovery
     words and the words of the phrase check are marked as sensitive for

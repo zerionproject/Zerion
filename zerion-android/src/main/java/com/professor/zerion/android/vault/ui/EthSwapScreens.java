@@ -83,6 +83,10 @@ final class EthSwapScreens {
 
 		long checkWallet(String walletId, @Nullable char[] password);
 
+		default boolean walletPasswordThrottled(String walletId) {
+			return false;
+		}
+
 		void dropChecked(ThorSwapService.CheckedWallet wallet);
 
 		default long preview(ThorAsset from, BigInteger amount, SwapAsset to) {
@@ -1402,7 +1406,12 @@ final class EthSwapScreens {
 			checkProgress.stop();
 			ThorSwapService.CheckedWallet w = result.wallet;
 			if (w == null) {
-				Toast.makeText(ctx, walletCheckError(ctx, result.error,
+				boolean delayed =
+						result.error == R.string.eth_error_wrong_password
+								&& checking != null
+								&& host.walletPasswordThrottled(checking);
+				Toast.makeText(ctx, walletCheckError(ctx, delayed
+						? R.string.wallet_auth_too_many : result.error,
 						null), Toast.LENGTH_LONG).show();
 				return true;
 			}
@@ -2187,6 +2196,7 @@ final class EthSwapScreens {
 		MaterialButton confirm = screen.root.findViewById(R.id.vt_frame_primary);
 		MaterialButton back = screen.root.findViewById(R.id.vt_frame_secondary);
 		confirm.setText(R.string.eth_swap_confirm);
+		VaultSecureScreen.guarded(confirm);
 		back.setText(android.R.string.cancel);
 		Runnable cancel = () -> {
 			if (made.finished) return;

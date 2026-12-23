@@ -60,7 +60,7 @@ final class VaultSecureScreen {
 		DialogThemes.applyOverlays(dialog.getContext());
 		View v = LayoutInflater.from(dialog.getContext())
 				.inflate(layout, null, false);
-		dialog.setContentView(tapSafe(dialog.getContext(), v, owner));
+		dialog.setContentView(v);
 		Window w = dialog.getWindow();
 		if (w != null) {
 			w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -88,20 +88,16 @@ final class VaultSecureScreen {
 				.shouldAllowTap();
 	}
 
-	static View guarded(View button, @Nullable Activity owner) {
-		TapSafeFrameLayout.refuseCoveredTaps(button, warning(owner));
+	static <T extends View> T guarded(T button) {
+		TapSafeFrameLayout.refusePartlyCoveredTaps(button,
+				warning(activityOf(button.getContext())));
 		return button;
 	}
 
-	static TapSafeFrameLayout tapSafe(Context ctx, View content,
-			@Nullable Activity owner) {
-		TapSafeFrameLayout guard = new TapSafeFrameLayout(ctx);
-		guard.setRefusePartlyCovered(true);
-		guard.setOnTapFilteredListener(warning(owner));
-		guard.addView(content, new ViewGroup.LayoutParams(
-				ViewGroup.LayoutParams.MATCH_PARENT,
-				ViewGroup.LayoutParams.MATCH_PARENT));
-		return guard;
+	static Dialog guardedPrompt(Dialog prompt) {
+		View confirm = prompt.findViewById(R.id.uw_pw_primary);
+		if (confirm != null) guarded(confirm);
+		return prompt;
 	}
 
 	@Nullable

@@ -79,6 +79,7 @@ final class EthSendReviewDialog {
 		highFee = content.findViewById(R.id.eth_review_high_fee);
 		warnings = content.findViewById(R.id.eth_review_warnings);
 		confirm = screen.find(R.id.vt_frame_primary);
+		VaultSecureScreen.guarded(confirm);
 		edit = screen.find(R.id.vt_frame_secondary);
 		back = screen.find(R.id.vt_frame_back);
 	}

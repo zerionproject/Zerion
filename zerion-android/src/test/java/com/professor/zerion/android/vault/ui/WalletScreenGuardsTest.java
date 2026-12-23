@@ -2,14 +2,13 @@ package com.professor.zerion.android.vault.ui;
 
 import android.app.Dialog;
 import android.os.Looper;
-import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewParent;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.professor.zerion.R;
-import com.professor.zerion.android.widget.TapSafeFrameLayout;
+import com.professor.zerion.android.vault.wallet.WalletCoin;
 import com.professor.zerion.android.widget.TapSafeFrameLayoutTest;
 
 import org.junit.After;
@@ -56,51 +55,121 @@ public class WalletScreenGuardsTest {
 		return a;
 	}
 
-	private static TapSafeFrameLayout guardOf(View inside) {
-		for (ViewParent p = inside.getParent(); p != null;
-				p = p.getParent()) {
-			if (p instanceof TapSafeFrameLayout) {
-				return (TapSafeFrameLayout) p;
-			}
-		}
-		return null;
-	}
-
-	private static boolean letsThrough(TapSafeFrameLayout guard, int flags) {
-		return guard.onFilterTouchEventForSecurity(TapSafeFrameLayoutTest
-				.touch(MotionEvent.ACTION_DOWN, flags));
-	}
-
 	private static String source(String file) throws Exception {
 		return new String(Files.readAllBytes(Paths.get(SCREENS + file)),
 				StandardCharsets.UTF_8);
 	}
 
-	@Test
-	public void aWalletScreenRefusesATouchUnderAPartCover() {
-		WalletCreateScreen screen = WalletCreateScreen.open(host(),
-				R.string.wallet_asset_bitcoin,
-				R.string.vt_create_info_bitcoin);
-		screen.dialog.show();
-		shadowOf(Looper.getMainLooper()).idle();
-		TapSafeFrameLayout guard = guardOf(screen.create);
-		assertNotNull(guard);
-		assertTrue(letsThrough(guard, 0));
-		assertFalse(letsThrough(guard, FLAG_WINDOW_IS_PARTIALLY_OBSCURED));
-		screen.dialog.dismiss();
+	private static int count(String text, String part) {
+		int n = 0;
+		for (int at = text.indexOf(part); at >= 0;
+				at = text.indexOf(part, at + part.length())) {
+			n++;
+		}
+		return n;
 	}
 
 	@Test
-	public void theRecoveryPhraseScreenRefusesATouchUnderAPartCover() {
-		Dialog d = RecoveryPhraseDialog.create(host(), "Savings",
-				PHRASE.toCharArray());
-		d.show();
+	public void aPartlyCoveredConfirmIsRefusedAndTheRestOfThePromptIsNot() {
+		int[] submitted = new int[1];
+		int[] closed = new int[1];
+		WalletPasswordScreen prompt = WalletPasswordScreen.forWallet(host(),
+				WalletCoin.BTC, "Savings", "Delete wallet", "Savings",
+				R.string.wallet_delete)
+				.guardConfirm()
+				.onClose(() -> closed[0]++)
+				.onSubmit(entry -> {
+					submitted[0]++;
+					entry.wipe();
+				})
+				.show();
 		shadowOf(Looper.getMainLooper()).idle();
-		TapSafeFrameLayout guard =
-				guardOf(d.findViewById(R.id.recovery_copy));
-		assertNotNull(guard);
-		assertFalse(letsThrough(guard, FLAG_WINDOW_IS_PARTIALLY_OBSCURED));
-		d.dismiss();
+		Dialog d = prompt.dialog;
+		((EditText) d.findViewById(R.id.uw_pw_field)).setText("secret 1");
+		View confirm = d.findViewById(R.id.uw_pw_primary);
+
+		TapSafeFrameLayoutTest.tap(confirm,
+				FLAG_WINDOW_IS_PARTIALLY_OBSCURED);
+		assertEquals(0, submitted[0]);
+		assertTrue(d.isShowing());
+		TapSafeFrameLayoutTest.tap(confirm, 0);
+		assertEquals(1, submitted[0]);
+
+		TapSafeFrameLayoutTest.tap(d.findViewById(R.id.uw_pw_back),
+				FLAG_WINDOW_IS_PARTIALLY_OBSCURED);
+		assertEquals(1, closed[0]);
+		assertFalse(d.isShowing());
+	}
+
+	@Test
+	public void anOrdinaryPromptTakesAPartlyCoveredTap() {
+		int[] submitted = new int[1];
+		WalletPasswordScreen prompt = WalletPasswordScreen.forWallet(host(),
+				WalletCoin.BTC, "Savings", "Open", "Savings",
+				android.R.string.ok)
+				.onSubmit(entry -> {
+					submitted[0]++;
+					entry.wipe();
+				})
+				.show();
+		shadowOf(Looper.getMainLooper()).idle();
+		((EditText) prompt.dialog.findViewById(R.id.uw_pw_field))
+				.setText("secret 1");
+		TapSafeFrameLayoutTest.tap(
+				prompt.dialog.findViewById(R.id.uw_pw_primary),
+				FLAG_WINDOW_IS_PARTIALLY_OBSCURED);
+		assertEquals(1, submitted[0]);
+		prompt.dialog.dismiss();
+	}
+
+	@Test
+	public void aWalletScreenAsAWholeTakesAPartlyCoveredTap() {
+		WalletCreateScreen screen = WalletCreateScreen.open(host(),
+				R.string.wallet_asset_bitcoin,
+				R.string.vt_create_info_bitcoin);
+		int[] pressed = new int[1];
+		screen.create.setOnClickListener(v -> pressed[0]++);
+		screen.dialog.show();
+		shadowOf(Looper.getMainLooper()).idle();
+		TapSafeFrameLayoutTest.tap(screen.create,
+				FLAG_WINDOW_IS_PARTIALLY_OBSCURED);
+		assertEquals(1, pressed[0]);
+		screen.dialog.dismiss();
+
+		Dialog phrase = RecoveryPhraseDialog.create(host(), "Savings",
+				PHRASE.toCharArray());
+		phrase.show();
+		shadowOf(Looper.getMainLooper()).idle();
+		TapSafeFrameLayoutTest.tap(phrase.findViewById(R.id.recovery_later),
+				FLAG_WINDOW_IS_PARTIALLY_OBSCURED);
+		assertFalse(phrase.isShowing());
+	}
+
+	@Test
+	public void everyButtonThatConfirmsAnActionIsGuardedAndNoWholeScreenIs()
+			throws Exception {
+		String button = "VaultSecureScreen.guarded(";
+		String prompt = ".guardConfirm()";
+		String dialog = "VaultSecureScreen.guardedPrompt(";
+		String bitcoin = source("VaultWalletFragment.java");
+		assertEquals(1, count(bitcoin, button));
+		assertEquals(2, count(bitcoin, prompt));
+		String monero = source("XmrWalletDetailFragment.java");
+		assertEquals(2, count(monero, button));
+		assertEquals(2, count(monero, prompt));
+		assertEquals(1, count(source("XmrWalletFragment.java"), prompt));
+		assertEquals(1, count(source("EthSendReviewDialog.java"), button));
+		assertEquals(1, count(source("EthSwapScreens.java"), button));
+		String ethereum = source("EthWalletDetailFragment.java");
+		assertEquals(1, count(ethereum, button));
+		assertEquals(2, count(ethereum, dialog));
+		assertEquals(1, count(source("EthWalletFragment.java"), dialog));
+		assertEquals(2, count(source("VaultSettingsFragment.java"), button));
+		for (String whole : new String[] {"VaultSecureScreen.java",
+				"RecoveryPhraseDialog.java", "XmrRecoveryPhraseFragment.java",
+				"VaultSendFrame.java"}) {
+			assertFalse(whole, source(whole).contains("new TapSafeFrameLayout"));
+		}
 	}
 
 	@Test

@@ -538,6 +538,7 @@ public class XmrWalletFragment extends BaseFragment {
 				getString(R.string.uw_xmr_delete_subtitle, w.name),
 				R.string.wallet_delete)
 				.icon(R.drawable.ic_delete)
+				.guardConfirm()
 				.closeOnSubmit()
 				.onSubmit(entry -> {
 					askedWallet = w.name;

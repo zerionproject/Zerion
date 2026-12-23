@@ -125,7 +125,7 @@ public class XmrRecoveryPhraseFragment extends BaseFragment {
 					: R.string.wallet_xmr_phrase_later);
 		});
 		viewModel.loadBackupState(walletId);
-		return VaultSecureScreen.tapSafe(v.getContext(), v, getActivity());
+		return v;
 	}
 
 	static void fillWordGrid(LayoutInflater inflater, LinearLayout grid,

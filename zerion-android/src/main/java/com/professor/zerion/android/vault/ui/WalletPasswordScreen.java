@@ -300,6 +300,11 @@ final class WalletPasswordScreen {
 		return this;
 	}
 
+	WalletPasswordScreen guardConfirm() {
+		VaultSecureScreen.guarded(primary);
+		return this;
+	}
+
 	WalletPasswordScreen closeOnSubmit() {
 		closeOnSubmit = true;
 		return this;

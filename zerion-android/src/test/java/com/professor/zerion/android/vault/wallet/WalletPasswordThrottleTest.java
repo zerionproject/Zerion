@@ -187,6 +187,107 @@ public class WalletPasswordThrottleTest {
 		assertEquals("opened", open(id, RIGHT));
 	}
 
+	private String triesName(String id) {
+		return "SEC\n" + id + "\n" + WalletStore.PASSWORD_TRIES;
+	}
+
+	private int triesRecords(String id) {
+		int n = 0;
+		for (VaultItem item : vault.list()) {
+			if (item.name.equals(triesName(id))) n++;
+		}
+		return n;
+	}
+
+	private void record(String id, String count) throws Exception {
+		vault.manager.addItem(VaultItem.ItemType.WALLET, triesName(id),
+				count.getBytes(StandardCharsets.US_ASCII));
+	}
+
+	@Test
+	public void aTryIsCountedBeforeThePasswordIsTestedSoALockCannotHideIt()
+			throws Exception {
+		String id = wallet("Own");
+		java.util.List<String> seenDuringTheTry = new java.util.ArrayList<>();
+		vault.duringPasswordTry = () -> {
+			seenDuringTheTry.add(String.valueOf(triesRecords(id)));
+			vault.writesFail = true;
+		};
+		for (int i = 0; i < 3; i++) {
+			assertEquals("wrong", open(id, WRONG));
+			vault.writesFail = false;
+			vault.runLockListeners();
+		}
+		vault.duringPasswordTry = null;
+		assertEquals(java.util.Arrays.asList("1", "1", "1"),
+				seenDuringTheTry);
+		assertEquals("3", counted(id));
+		assertEquals("wait", open(id, RIGHT));
+		clock.addAndGet(1_000);
+		assertEquals("opened", open(id, RIGHT));
+		assertEquals("none", counted(id));
+	}
+
+	@Test
+	public void aTryIsRefusedWhenItsCountCannotBeWritten() throws Exception {
+		String id = wallet("Own");
+		int[] tested = new int[1];
+		vault.duringPasswordTry = () -> tested[0]++;
+		vault.writesFail = true;
+		assertEquals("failed", open(id, RIGHT));
+		assertEquals("failed", open(id, WRONG));
+		assertEquals(0, tested[0]);
+		vault.writesFail = false;
+		assertEquals("opened", open(id, RIGHT));
+		assertEquals(1, tested[0]);
+	}
+
+	@Test
+	public void ofTwoStoredCountsTheHighestCountsAndTheOtherIsRemoved()
+			throws Exception {
+		String id = wallet("Own");
+		record(id, "2");
+		record(id, "5");
+		record(id, "1");
+		assertEquals(3, triesRecords(id));
+		assertEquals("wait", open(id, RIGHT));
+		assertEquals(1, triesRecords(id));
+		assertEquals("5", counted(id));
+		clock.addAndGet(3_999);
+		assertEquals("wait", open(id, RIGHT));
+		clock.addAndGet(1);
+		assertEquals("opened", open(id, RIGHT));
+		assertEquals(0, triesRecords(id));
+	}
+
+	@Test
+	public void aCountThatCannotBeReadStandsForTheFreeTriesUsedUp()
+			throws Exception {
+		String id = wallet("Own");
+		record(id, "not a number");
+		assertEquals("wrong", open(id, WRONG));
+		assertEquals("3", counted(id));
+		assertEquals("wait", open(id, RIGHT));
+		clock.addAndGet(1_000);
+		assertEquals("opened", open(id, RIGHT));
+	}
+
+	@Test
+	public void whileTheCountCannotBeReadNoTryIsMadeAndTheDelayStillComes()
+			throws Exception {
+		String id = wallet("Own");
+		int[] tested = new int[1];
+		vault.duringPasswordTry = () -> tested[0]++;
+		vault.listFails = true;
+		for (int i = 0; i < 5; i++) assertEquals("failed", open(id, WRONG));
+		assertEquals(0, tested[0]);
+		vault.listFails = false;
+		assertEquals("wrong", open(id, WRONG));
+		assertEquals(1, tested[0]);
+		assertEquals("wait", open(id, RIGHT));
+		assertEquals("3", counted(id));
+	}
+
 	@Test
 	public void eachWalletHasItsOwnCount() throws Exception {
 		String first = wallet("First");

@@ -3249,6 +3249,10 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 	}
 
+	public boolean walletPasswordThrottled(@Nullable String walletId) {
+		return walletStore.passwordThrottled(walletId);
+	}
+
 	public void bitcoinSwapDestination(String walletId,
 			@Nullable char[] password) {
 		CRYPTO_EXECUTOR.execute(() -> {

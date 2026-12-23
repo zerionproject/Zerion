@@ -106,6 +106,13 @@ public class EthSwapFormTest {
 		public void dropChecked(ThorSwapService.CheckedWallet wallet) {
 			dropped.add(wallet);
 		}
+
+		final List<String> delayed = new ArrayList<>();
+
+		@Override
+		public boolean walletPasswordThrottled(String walletId) {
+			return delayed.contains(walletId);
+		}
 	}
 
 	private static final class AskedBitcoin
@@ -1047,6 +1054,59 @@ public class EthSwapFormTest {
 	private static void ok(Dialog prompt) {
 		prompt.findViewById(R.id.vt_frame_primary).performClick();
 		idle();
+	}
+
+	@Test
+	public void aWalletPasswordTypedDuringItsDelayIsSaidAsADelay()
+			throws Exception {
+		FragmentActivity a = host();
+		Asked asked = new Asked();
+		EthSwapScreens.Form f = EthSwapScreens.openForm(a, "w1",
+				EthSwapFormTest::lockedOther, ArrayList::new, () -> {
+				}, Arrays.asList(ETH, DAI, USDT), null, asked);
+		f.dialog.show();
+		idle();
+		View root = f.screen.root;
+		type(root, R.id.eth_swap_amount, "1");
+
+		choose(recipients(root), "Other");
+		Dialog prompt = asked.tracked.get(asked.tracked.size() - 1);
+		type(prompt.findViewById(android.R.id.content),
+				R.id.eth_swap_destination_password, "not-it");
+		ok(prompt);
+		assertTrue(f.walletChecked(new EthSwapViewModel.WalletCheck(
+				asked.lastCheck, "w2", null,
+				R.string.eth_error_wrong_password)));
+		idle();
+		assertEquals(a.getString(R.string.wallet_wrong_password),
+				ShadowToast.getTextOfLatestToast());
+
+		asked.delayed.add("w2");
+		choose(recipients(root), "Other");
+		prompt = asked.tracked.get(asked.tracked.size() - 1);
+		type(prompt.findViewById(android.R.id.content),
+				R.id.eth_swap_destination_password,
+				String.valueOf(ThorTestWallets.password()));
+		ok(prompt);
+		assertTrue(f.walletChecked(new EthSwapViewModel.WalletCheck(
+				asked.lastCheck, "w2", null,
+				R.string.eth_error_wrong_password)));
+		idle();
+		assertEquals(a.getString(R.string.wallet_auth_too_many),
+				ShadowToast.getTextOfLatestToast());
+
+		choose(recipients(root), "Other");
+		prompt = asked.tracked.get(asked.tracked.size() - 1);
+		type(prompt.findViewById(android.R.id.content),
+				R.id.eth_swap_destination_password, "not-it");
+		ok(prompt);
+		assertTrue(f.walletChecked(new EthSwapViewModel.WalletCheck(
+				asked.lastCheck, "w2", null,
+				R.string.eth_error_address_mismatch)));
+		idle();
+		assertEquals(a.getString(R.string.eth_error_address_mismatch),
+				ShadowToast.getTextOfLatestToast());
+		f.dialog.dismiss();
 	}
 
 	@Test

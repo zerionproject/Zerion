@@ -28,6 +28,9 @@ public final class InMemoryVault {
 	public final java.util.Queue<Exception> deleteFailures =
 			new java.util.concurrent.ConcurrentLinkedQueue<>();
 	public volatile long lastActivityTime;
+	public volatile boolean writesFail;
+	public volatile boolean listFails;
+	public volatile Runnable duringPasswordTry;
 	private final java.util.concurrent.atomic.AtomicLong activityClock =
 			new java.util.concurrent.atomic.AtomicLong(5_000L);
 
@@ -50,6 +53,9 @@ public final class InMemoryVault {
 			return null;
 		}).when(manager).removeLockListener(any());
 		when(manager.listItems()).thenAnswer(a -> {
+			if (listFails) {
+				throw new SecurityException(VaultManager.UNLOCK_FIRST);
+			}
 			touch();
 			return list();
 		});
@@ -120,6 +126,9 @@ public final class InMemoryVault {
 
 	private synchronized VaultItem add(VaultItem.ItemType type, String name,
 			byte[] content, @Nullable char[] password) {
+		if (writesFail) {
+			throw new SecurityException(VaultManager.UNLOCK_FIRST);
+		}
 		touch();
 		VaultItem created = password == null
 				? VaultItem.createNew(type, name, content.length, new byte[0],
@@ -145,6 +154,8 @@ public final class InMemoryVault {
 		byte[] c = contents.get(id);
 		if (c == null) throw new IllegalArgumentException("no item " + id);
 		char[] expected = passwords.get(id);
+		Runnable during = duringPasswordTry;
+		if (withPassword && during != null) during.run();
 		if (withPassword && (expected == null
 				|| !Arrays.equals(expected, password))) {
 			throw new VaultManager.WrongItemPasswordException();
@@ -158,6 +169,9 @@ public final class InMemoryVault {
 	}
 
 	private synchronized void remove(String id) {
+		if (writesFail) {
+			throw new SecurityException(VaultManager.UNLOCK_FIRST);
+		}
 		touch();
 		items.remove(id);
 		contents.remove(id);

@@ -214,6 +214,19 @@ public class VaultMasterPasswordGateTest {
 	}
 
 	@Test
+	public void aConfirmationIsUsedUpByAnExportPasswordThatIsRefused()
+			throws Exception {
+		VaultManager m = created();
+		VaultManager.MasterConfirmation confirmed =
+				m.confirmMasterPassword(PASSWORD.clone());
+		assertThrows(IllegalArgumentException.class,
+				() -> m.exportVault(confirmed, "Seven7&".toCharArray()));
+		SecurityException again = assertThrows(SecurityException.class,
+				() -> m.exportVault(confirmed, EXPORT.clone()));
+		assertEquals(VaultManager.NOT_CONFIRMED, again.getMessage());
+	}
+
+	@Test
 	public void aConfirmationEndsWithTheLockAndWithANewerOne()
 			throws Exception {
 		VaultManager m = created();
