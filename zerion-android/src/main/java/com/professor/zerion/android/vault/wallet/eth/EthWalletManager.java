@@ -968,8 +968,8 @@ public final class EthWalletManager {
 		synchronized (lock) {
 			nextPriceAt.put(walletId, next);
 		}
-		if (r != null && sectionValid()) settings.saveRates(r, now);
-		return r;
+		if (r == null || !sectionValid()) return null;
+		return settings.saveRates(r, now);
 	}
 
 	@Nullable

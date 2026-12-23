@@ -3701,4 +3701,7 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="set11_password_checks_used_up">The password was checked too often. Try again later.</string>
 	<string name="st_about_wordmark" translatable="false">ZERION</string>
 	<string name="st_about_motto">Privacy is a right, not a privilege.</string>
+	<string name="rem12_xmr_tx_locked">Locked</string>
+	<string name="rem12_xmr_tx_locked_note">The sender locked this payment. It cannot be spent until the lock ends.</string>
+	<string name="rem12_eth_warning_goes_before">An earlier send is stuck behind a gap in the order of sends. This send goes into the gap. The earlier one can go through once the gap is filled, so do not send it again.</string>
 </resources>

@@ -1301,6 +1301,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				return getString(R.string.wallet_xmr_send_session_gone);
 			case SEND_ALL_NO_FIT:
 				return getString(R.string.xr_send_all_no_fit);
+			case FEE_TOO_HIGH:
+				return getString(R.string.eth_error_fee_high);
 			default:
 				return getString(R.string.wallet_xmr_send_failed);
 		}

@@ -396,6 +396,36 @@ public final class EthJournal {
 		return floor;
 	}
 
+	public boolean holds(BigInteger nonce) {
+		for (Record r : records) {
+			if (r.state != State.NOT_SENT && r.nonce.equals(nonce)) return true;
+		}
+		return false;
+	}
+
+	public boolean waitsAbove(BigInteger nonce) {
+		for (Record r : records) {
+			if (r.state.unmined() && r.nonce.compareTo(nonce) > 0) return true;
+		}
+		return false;
+	}
+
+	@Nullable
+	public BigInteger openGap(BigInteger pendingLow, BigInteger minedHigh) {
+		BigInteger gap = pendingLow;
+		for (int steps = 0; holds(gap); steps++) {
+			if (steps >= MAX_RECORDS) return null;
+			gap = gap.add(BigInteger.ONE);
+		}
+		BigInteger above = null;
+		for (Record r : records) {
+			if (!r.state.unmined() || r.nonce.compareTo(gap) <= 0) continue;
+			if (above == null || r.nonce.compareTo(above) < 0) above = r.nonce;
+		}
+		if (above == null || minedHigh.compareTo(above) >= 0) return null;
+		return gap;
+	}
+
 	public EthJournal put(Record record) {
 		List<Record> out = new ArrayList<>(records.size() + 1);
 		boolean replaced = false;

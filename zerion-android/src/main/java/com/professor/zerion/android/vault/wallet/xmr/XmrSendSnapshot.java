@@ -67,6 +67,9 @@ public final class XmrSendSnapshot {
 		if (amountAtomic <= 0) throw invalid();
 		if (feeAtomic < 0 || dustAtomic < 0) throw invalid();
 		if (feeAtomic < dustAtomic) throw invalid();
+		if (XmrFeeCeiling.exceeded(feeAtomic, amountAtomic)) {
+			throw new XmrError.XmrException(XmrError.FEE_TOO_HIGH);
+		}
 		if (txCountRaw < 1 || txCountRaw > MAX_TX_COUNT) throw invalid();
 		if (txids.size() != txCountRaw) throw invalid();
 

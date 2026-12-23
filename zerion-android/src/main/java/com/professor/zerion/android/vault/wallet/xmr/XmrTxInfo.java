@@ -9,6 +9,9 @@ public final class XmrTxInfo {
 
 	public enum Direction { IN, OUT }
 
+	static final long UNLOCK_HEIGHT_LIMIT = 500_000_000L;
+	static final long UNLOCK_SECONDS_SLACK = 120L;
+
 	public final String txid;
 	public final Direction direction;
 	public final long amountAtomic;
@@ -62,6 +65,17 @@ public final class XmrTxInfo {
 			boolean pending, boolean failed) {
 		return new XmrTxInfo(txid, Direction.OUT, amountAtomic, feeAtomic, height,
 				timestampSec, confirmations, 0, pending, failed);
+	}
+
+	public boolean lockedBySender(long nowSec) {
+		if (direction != Direction.IN || unlockTime == 0) return false;
+		if (Long.compareUnsigned(unlockTime, UNLOCK_HEIGHT_LIMIT) < 0) {
+			if (height <= 0 || confirmations < 0) return true;
+			long chain = height + confirmations;
+			return chain < height || chain < unlockTime;
+		}
+		long reach = nowSec + UNLOCK_SECONDS_SLACK;
+		return nowSec < 0 || Long.compareUnsigned(reach, unlockTime) < 0;
 	}
 
 	@Nullable

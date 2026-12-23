@@ -1321,7 +1321,9 @@ public final class EthWallet {
 			}
 		}
 		BigInteger nonce = nextNonce(journal, asked);
-		if (journal.hasUnmined()) {
+		if (nonce.compareTo(journal.localFloor()) < 0) {
+			warnings.add(EthSendPlan.Warning.GOES_BEFORE_EARLIER);
+		} else if (journal.hasUnmined()) {
 			warnings.add(EthSendPlan.Warning.PREVIOUS_PENDING);
 		}
 		EthChainSource.Fees fees = fees(asked);
@@ -1916,7 +1918,11 @@ public final class EthWallet {
 		if (journal.hasQueued()) {
 			throw fail(EthWalletException.Reason.QUEUED_SEND_PENDING);
 		}
-		if (plan.firstNonce().compareTo(journal.localFloor()) < 0) {
+		if (plan.firstNonce().compareTo(journal.localFloor()) < 0
+				&& !(plan.warnings().contains(
+						EthSendPlan.Warning.GOES_BEFORE_EARLIER)
+				&& plan.steps().size() == 1
+				&& journal.waitsAbove(plan.firstNonce()))) {
 			throw fail(EthWalletException.Reason.REVIEW_AGAIN);
 		}
 		for (EthSendPlan.Step s : plan.steps()) {
@@ -2442,6 +2448,10 @@ public final class EthWallet {
 		try {
 			EthChainSource.Nonces n = asked.nonces(own,
 					journal.unconsumedNonces());
+			BigInteger low = n.pendingLow.max(n.latestLow);
+			if (!journal.hasUnmined()) return low.max(journal.localFloor());
+			BigInteger gap = journal.openGap(low, n.latestHigh);
+			if (gap != null) return gap;
 			return n.pending.max(journal.localFloor());
 		} catch (EthSourceException e) {
 			throw sourceFailure(e);

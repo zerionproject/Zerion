@@ -75,13 +75,17 @@ public class EthPriceTest {
 		answers.put(EthPrice.BASE_URL + "USDCUSD", ticker("USDCUSD", "0.9999"));
 		answers.put(EthPrice.BASE_URL + "USDCEUR", ticker("USDCEUR", "0.92"));
 		answers.put(EthPrice.BASE_URL + "USDTUSD", ticker("USDTZUSD", "0.5"));
+		answers.put(EthPrice.BASE_URL + "ETHUSD", ticker("XETHZUSD", "3000"));
+		answers.put(EthPrice.BASE_URL + "ETHEUR", ticker("XETHZEUR", "2760"));
 		List<String> asked = new ArrayList<>();
 		EthPrice.Rates r = EthPrice.fetch(url -> {
 			asked.add(url);
 			return answers.get(url);
-		}, Arrays.asList(WalletBalanceCache.Asset.USDC));
+		}, Arrays.asList(WalletBalanceCache.Asset.ETH,
+				WalletBalanceCache.Asset.USDC));
 		assertNotNull(r);
-		assertEquals(Arrays.asList(EthPrice.BASE_URL + "USDCUSD",
+		assertEquals(Arrays.asList(EthPrice.BASE_URL + "ETHUSD",
+				EthPrice.BASE_URL + "ETHEUR", EthPrice.BASE_URL + "USDCUSD",
 				EthPrice.BASE_URL + "USDCEUR"), asked);
 		assertEquals(new BigDecimal("0.9999"),
 				r.get(WalletBalanceCache.Asset.USDC, "USD"));
@@ -98,7 +102,8 @@ public class EthPriceTest {
 
 		answers.put(EthPrice.BASE_URL + "USDCUSD", ticker("USDCUSD", "40"));
 		EthPrice.Rates off = EthPrice.fetch(answers::get,
-				Arrays.asList(WalletBalanceCache.Asset.USDC));
+				Arrays.asList(WalletBalanceCache.Asset.ETH,
+						WalletBalanceCache.Asset.USDC));
 		assertNotNull(off);
 		assertNull(off.get(WalletBalanceCache.Asset.USDC, "USD"));
 		assertNull(EthPrice.Rates.parse("USDC:USD:0.001").get(

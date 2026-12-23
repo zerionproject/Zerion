@@ -142,6 +142,29 @@ public class XmrFiatSwitchTest {
 	}
 
 	@Test
+	public void aPriceFarFromTheStoredOneIsNotShown() throws Exception {
+		JSONObject o = new JSONObject();
+		o.put("xmrPriceRates", new XmrPrice.Rates(350.0, 320.0).toJson());
+		o.put("xmrPriceAt", System.currentTimeMillis() - 60L * 60L * 1000L);
+		store.settings = o.toString();
+		mgr.usePriceSource((port, tag) -> new XmrPrice.Rates(3.5, 322.0));
+		mgr.loadPrice();
+		XmrPrice.Rates r = mgr.getXmrRates().getValue();
+		assertNotNull(r);
+		assertFalse(r.has("USD"));
+		assertEquals(322.0, r.eur, 0);
+		JSONObject stored = new JSONObject(store.settings);
+		assertFalse(stored.getString("xmrPriceGuard").isEmpty());
+		assertFalse(XmrPrice.Rates.fromJson(
+				stored.getString("xmrPriceRates")).has("USD"));
+		mgr.usePriceSource((port, tag) -> new XmrPrice.Rates(3.5, 3.2));
+		mgr.loadPrice();
+		XmrPrice.Rates none = mgr.getXmrRates().getValue();
+		assertNotNull(none);
+		assertTrue(none.isEmpty());
+	}
+
+	@Test
 	public void settingsThatCannotBeReadCountAsOff() {
 		store.settings = "{broken";
 		mgr.loadShowFiat();

@@ -264,6 +264,8 @@ final class EthText {
 				return R.string.eth_warning_previous_pending;
 			case LOOKALIKE_CONFIRMED:
 				return R.string.eth_warning_lookalike;
+			case GOES_BEFORE_EARLIER:
+				return R.string.rem12_eth_warning_goes_before;
 			default:
 				return R.string.eth_error_generic;
 		}

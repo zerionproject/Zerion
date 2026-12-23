@@ -31,6 +31,12 @@ public final class ThorCrossCheck {
 	public static final BigInteger SIZE_LIMIT_USD_1E8 =
 			BigInteger.valueOf(5_000L).multiply(BigInteger.valueOf(100_000_000L));
 	public static final int POOL_SHARE_DIVISOR = 100;
+	public static final BigInteger SIZE_LIMIT_BTC_1E8 =
+			BigInteger.valueOf(25_000_000L);
+	public static final BigInteger SIZE_LIMIT_ETH_1E8 =
+			BigInteger.valueOf(500_000_000L);
+	public static final BigInteger SIZE_LIMIT_STABLE_1E8 =
+			BigInteger.valueOf(5_500L).multiply(BigInteger.valueOf(100_000_000L));
 	public static final long MAX_BITCOIN_FEE_RATE = 100;
 	public static final String BITCOIN_GAS_UNITS = "satsperbyte";
 	private static final BigInteger BPS = BigInteger.valueOf(10_000);
@@ -487,6 +493,9 @@ public final class ThorCrossCheck {
 
 	private static void requireSize(ThorClient.QuoteRequest req, ThorPools a,
 			ThorPools b) throws SwapException {
+		if (req.amount1e8.compareTo(coinLimit1e8(req.from)) > 0) {
+			throw fail(SwapException.Reason.SIZE_LIMIT);
+		}
 		BigInteger limit = SIZE_LIMIT_USD_1E8;
 		BigInteger price = BigInteger.ZERO;
 		for (ThorPools pools : new ThorPools[] {a, b}) {
@@ -509,6 +518,21 @@ public final class ThorCrossCheck {
 		BigInteger usd = req.amount1e8.multiply(price).divide(E8);
 		if (usd.compareTo(limit) > 0) {
 			throw fail(SwapException.Reason.SIZE_LIMIT);
+		}
+	}
+
+	static BigInteger coinLimit1e8(ThorAsset from) {
+		switch (from) {
+			case BTC:
+				return SIZE_LIMIT_BTC_1E8;
+			case ETH:
+				return SIZE_LIMIT_ETH_1E8;
+			case DAI:
+			case USDT:
+			case USDC:
+				return SIZE_LIMIT_STABLE_1E8;
+			default:
+				return BigInteger.ZERO;
 		}
 	}
 

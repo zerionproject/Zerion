@@ -30,6 +30,7 @@ public final class EthSettings {
 	public static final String HIDDEN_AMOUNTS = "hb";
 	public static final String PRICE_RATES = "ethPriceRates";
 	public static final String PRICE_AT = "ethPriceAt";
+	public static final String PRICE_GUARD = "ethPriceGuard";
 
 	private static final Pattern DECIMAL =
 			Pattern.compile("^(0|[1-9][0-9]{0,18})$");
@@ -311,15 +312,24 @@ public final class EthSettings {
 		}
 	}
 
-	public void saveRates(EthPrice.Rates rates, long now) {
+	public EthPrice.Rates saveRates(EthPrice.Rates rates, long now) {
 		try {
 			synchronized (store.settingsMonitor()) {
 				JSONObject o = read();
-				o.put(PRICE_RATES, rates.serialize());
+				String text = o.optString(PRICE_RATES, "");
+				long at = o.optLong(PRICE_AT, 0);
+				EthPrice.Guarded g = EthPrice.guarded(rates,
+						o.optString(PRICE_GUARD, ""),
+						text.isEmpty() || at <= 0 ? null
+								: EthPrice.Rates.parse(text), at, now);
+				o.put(PRICE_RATES, g.rates.serialize());
 				o.put(PRICE_AT, now);
+				o.put(PRICE_GUARD, g.guard);
 				EthQuiet.write(store, o.toString());
+				return g.rates;
 			}
 		} catch (Exception ignored) {
+			return EthPrice.Rates.parse("");
 		}
 	}
 

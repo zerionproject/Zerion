@@ -219,6 +219,7 @@ public final class EthNetworkSource implements EthChainSource {
 				runner.run(tasks);
 			}
 			List<Integer> again = new ArrayList<>();
+			boolean differed = false;
 			for (int i : open) {
 				Answer a = got.get(i);
 				EthSourceException f = a == null ? null : a.failure();
@@ -226,12 +227,17 @@ public final class EthNetworkSource implements EthChainSource {
 						== EthSourceException.Reason.UNREACHABLE)) {
 					again.add(i);
 				}
+				if (f != null && f.reason()
+						== EthSourceException.Reason.DISAGREE) {
+					differed = true;
+				}
 			}
-			if (replans >= MAX_REPLANS || r.health.now() >= deadline
+			boolean last = replans >= MAX_REPLANS
+					|| r.health.now() >= deadline
 					|| (r.health.failureCount() == before
-					&& r.check.chainVerified())) {
-				break;
-			}
+					&& r.check.chainVerified());
+			if (differed) disagreed(r);
+			if (last) break;
 			open = again;
 		}
 		List<Answer> out = new ArrayList<>();
@@ -275,7 +281,8 @@ public final class EthNetworkSource implements EthChainSource {
 		EthNonce.Reading reading = failover(SMALL_BUDGET_MS,
 				(r, c) -> pick(c.nonces(owner, unconsumedOwn)));
 		try {
-			return new Nonces(reading.highestPending(), reading.lowestLatest(),
+			return new Nonces(reading.highestPending(),
+					reading.lowestPending(), reading.lowestLatest(),
 					reading.highestLatest());
 		} catch (IllegalArgumentException e) {
 			throw fail(EthSourceException.Reason.MALFORMED);
@@ -515,7 +522,15 @@ public final class EthNetworkSource implements EthChainSource {
 		for (int replans = 0; ; replans++) {
 			Ready r = ready(deadline);
 			long before = r.health.failureCount();
-			T v = attempt.ask(r, r.check.within(deadline));
+			T v;
+			try {
+				v = attempt.ask(r, r.check.within(deadline));
+			} catch (EthSourceException e) {
+				if (e.reason() == EthSourceException.Reason.DISAGREE) {
+					disagreed(r);
+				}
+				throw e;
+			}
 			if (v != null) return v;
 			if (replans >= MAX_REPLANS || r.health.now() >= deadline
 					|| (r.health.failureCount() == before
@@ -523,6 +538,14 @@ public final class EthNetworkSource implements EthChainSource {
 				throw fail(EthSourceException.Reason.UNREACHABLE);
 			}
 		}
+	}
+
+	private static void disagreed(Ready r) {
+		if (r.plan.ownNode || r.plan.trustedAlone
+				|| r.plan.sources.size() != 2) {
+			return;
+		}
+		r.health.disagreed(r.plan.sources.get(0), r.plan.sources.get(1));
 	}
 
 	private Ready ready(long deadline) throws EthSourceException {

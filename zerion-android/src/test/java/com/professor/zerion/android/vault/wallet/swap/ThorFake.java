@@ -183,6 +183,7 @@ final class ThorFake implements ThorClient.Reader {
 		final Set<String> poolsHalted = new HashSet<>();
 		final List<String[]> moreVaults = new ArrayList<>();
 		final Map<String, String> poolBalance = new HashMap<>();
+		final Map<String, String> poolPrice = new HashMap<>();
 		final Map<String, String> chainRouters = new HashMap<>();
 		final Map<String, Integer> poolDecimals = new HashMap<>();
 		final Set<String> refusedDestinations = new HashSet<>();
@@ -467,6 +468,8 @@ final class ThorFake implements ThorClient.Reader {
 		String status = n.poolStatus.get(asset);
 		String changed = n.poolBalance.get(asset);
 		if (changed != null) balance = changed;
+		String priced = n.poolPrice.get(asset);
+		if (priced != null) price = priced;
 		sb.append("{\"asset\":\"").append(asset).append("\",\"status\":\"")
 				.append(status == null ? ThorPools.AVAILABLE : status)
 				.append("\",\"balance_asset\":\"")
