@@ -9,7 +9,6 @@ import com.bumptech.glide.load.model.ModelLoaderFactory;
 import com.bumptech.glide.load.model.MultiModelLoaderFactory;
 import com.bumptech.glide.signature.ObjectKey;
 import com.professor.zerion.android.ZerionApplication;
-import com.professor.zerion.android.untrusted.ReceivedImageGate;
 
 import org.briarproject.nullsafety.NotNullByDefault;
 import org.zerionproject.app.api.attachment.AttachmentHeader;
@@ -82,11 +81,12 @@ final class ZerionGifLoader implements ModelLoader<AttachmentHeader, CheckedGif>
 					callback.onLoadFailed(new IOException("image too large"));
 					return;
 				}
-				if (!GIF.equals(ReceivedImageGate.mimeType(image))) {
+				CheckedGif gif = CheckedGif.of(image);
+				if (gif == null) {
 					callback.onLoadFailed(new IOException("not an animation"));
 					return;
 				}
-				callback.onDataReady(new CheckedGif(image));
+				callback.onDataReady(gif);
 			});
 		}
 

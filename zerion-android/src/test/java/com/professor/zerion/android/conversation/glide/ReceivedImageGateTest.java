@@ -757,6 +757,57 @@ public class ReceivedImageGateTest {
 	}
 
 	@Test
+	public void aTinyGifWithAHugeScreenIsShownAsAStillAndNeverAnimatedInTheApp() {
+		byte[] huge = gif(16384, 2441, 1, true);
+		assertTrue(huge.length < 64);
+		assertEquals("accepted", outcome(huge));
+		assertFalse(ReceivedImageGate.isAnimatable(huge));
+		assertNull(CheckedGif.of(huge));
+		Decoder decoder = new Decoder();
+		ReceivedImageGate.useDecoder(decoder);
+		assertEquals("not an animation", animation(huge));
+		assertEquals(0, decoder.seen.size());
+		Result still = fetched(huge);
+		assertNull(still.failure);
+		assertSame(decoder.answer, still.data);
+		assertEquals(1, decoder.seen.size());
+		assertArrayEquals(huge, decoder.seen.get(0));
+	}
+
+	@Test
+	public void anAnimationHasItsOwnBudgetOfScreenPixelsAndOfFramesTimesPixels() {
+		assertEquals(1_048_576L, ReceivedImageGate.MAX_ANIMATED_PIXELS);
+		assertEquals(268_435_456L,
+				ReceivedImageGate.MAX_ANIMATED_FRAME_PIXELS);
+		List<byte[]> animated = Arrays.asList(gif(1, 1, 1, true),
+				gif(512, 512, 1000, true), gif(498, 498, 1000, true),
+				gif(1280, 720, 291, true), gif(1024, 1024, 256, true),
+				gif(16384, 64, 256, true));
+		for (byte[] gif : animated) {
+			assertTrue(ReceivedImageGate.isAnimatable(gif));
+			assertNotNull(CheckedGif.of(gif));
+			assertEquals("animation of " + gif.length, animation(gif));
+		}
+		List<byte[]> stills = Arrays.asList(gif(1025, 1024, 1, true),
+				gif(1920, 1080, 1, true), gif(16384, 65, 1, true),
+				gif(7000, 5000, 1, true), gif(1024, 1024, 257, true),
+				gif(1280, 720, 292, true), gif(600, 500, 895, true));
+		for (byte[] gif : stills) {
+			assertEquals("accepted", outcome(gif));
+			assertFalse(ReceivedImageGate.isAnimatable(gif));
+			assertNull(CheckedGif.of(gif));
+			assertEquals("not an animation", animation(gif));
+		}
+		for (byte[] other : Arrays.asList(JPEG, PNG, WEBP, HEIC,
+				gif(3, false), gif(ReceivedImageGate.MAX_GIF_FRAMES + 1, true),
+				new byte[4])) {
+			assertFalse(ReceivedImageGate.isAnimatable(other));
+			assertNull(CheckedGif.of(other));
+		}
+		assertFalse(ReceivedImageGate.isAnimatable(null));
+	}
+
+	@Test
 	public void theLoaderAsksForTheSizeItWillShow() {
 		assertEquals(Arrays.asList(800, 2600, 4000, 2000, 4000, 2560, 400,
 				64, 1600, 4096, 4096), Arrays.asList(

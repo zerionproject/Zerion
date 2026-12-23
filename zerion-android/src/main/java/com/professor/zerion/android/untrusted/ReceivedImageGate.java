@@ -38,6 +38,10 @@ public final class ReceivedImageGate {
 
 	public static final int MAX_GIF_FRAMES = 1000;
 
+	public static final long MAX_ANIMATED_PIXELS = 1_048_576L;
+
+	public static final long MAX_ANIMATED_FRAME_PIXELS = 268_435_456L;
+
 	public static final int MAX_JPEG_SCANS = 100;
 
 	private static final int SOF_BASELINE = 0xC0;
@@ -330,6 +334,15 @@ public final class ReceivedImageGate {
 			if (i < 0) return -1;
 		}
 		return -1;
+	}
+
+	public static boolean isAnimatable(@Nullable byte[] d) {
+		if (d == null || !isGif(d)) return false;
+		int frames = gifFrames(d);
+		if (frames < 1 || frames > MAX_GIF_FRAMES) return false;
+		long pixels = u16le(d, 6) * u16le(d, 8);
+		return pixels >= 1 && pixels <= MAX_ANIMATED_PIXELS
+				&& pixels * frames <= MAX_ANIMATED_FRAME_PIXELS;
 	}
 
 	private static int afterSubBlocks(byte[] d, int i) {
