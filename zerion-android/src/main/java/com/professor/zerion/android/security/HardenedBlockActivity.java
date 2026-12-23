@@ -37,6 +37,18 @@ public class HardenedBlockActivity
 	com.professor.zerion.android.login.AccountPasswordCheck.DuressCheck
 			duressCheck = null;
 
+	@Nullable
+	java.util.concurrent.Executor worker = null;
+
+	Runnable endProcess = () -> {
+		if (!((com.professor.zerion.android.ZerionApplication)
+				getApplication()).isInstrumentationTest()) {
+			android.os.Process.killProcess(android.os.Process.myPid());
+		}
+	};
+
+	private boolean working;
+
 	@Override
 	public void injectActivity(ActivityComponent component) {
 		component.inject(this);
@@ -132,13 +144,44 @@ public class HardenedBlockActivity
 		}
 	}
 
-	private void promptDisableHardenedMode(int result) {
-		boolean needsPassword;
+	private void onWorker(Runnable task) {
+		java.util.concurrent.Executor w = worker;
+		if (w != null) w.execute(task);
+		else new Thread(task, "HardenedDisable").start();
+	}
+
+	private boolean signedIn() {
 		try {
-			needsPassword = accountManager.accountExists();
+			return accountManager.hasDatabaseKey();
 		} catch (RuntimeException e) {
-			needsPassword = true;
+			return true;
 		}
+	}
+
+	private void promptDisableHardenedMode(int result) {
+		if (working) return;
+		if (signedIn()) {
+			showDisableSheet(true);
+			return;
+		}
+		working = true;
+		onWorker(() -> {
+			boolean exists;
+			try {
+				exists = accountManager.accountExists();
+			} catch (RuntimeException e) {
+				exists = true;
+			}
+			boolean needsPassword = exists;
+			runOnUiThread(() -> {
+				working = false;
+				if (isFinishing() || isDestroyed()) return;
+				showDisableSheet(needsPassword);
+			});
+		});
+	}
+
+	private void showDisableSheet(boolean needsPassword) {
 		android.view.View view = android.view.LayoutInflater.from(this)
 				.inflate(R.layout.hm_sheet_hardened_off, null);
 		com.google.android.material.textfield.TextInputEditText password =
@@ -157,13 +200,17 @@ public class HardenedBlockActivity
 		view.findViewById(R.id.hmHardenedSheetConfirm).setOnClickListener(
 				v -> {
 					sheet.dismiss();
+					if (working) return;
 					if (!requirePassword) {
-						disableHardenedMode();
+						disableHardenedMode(false);
 						return;
 					}
 					android.text.Editable e = password.getText();
 					char[] pw = new char[e == null ? 0 : e.length()];
-					if (e != null) e.getChars(0, e.length(), pw, 0);
+					if (e != null) {
+						e.getChars(0, e.length(), pw, 0);
+						e.clear();
+					}
 					verifyThenDisable(pw);
 				});
 		view.findViewById(R.id.hmHardenedSheetCancel).setOnClickListener(
@@ -176,8 +223,9 @@ public class HardenedBlockActivity
 				duress = duressCheck != null ? duressCheck
 				: com.professor.zerion.android.login.AccountPasswordCheck
 						.duressPasswordOf(this);
-		new Thread(() -> {
-			boolean signedIn = accountManager.hasDatabaseKey();
+		working = true;
+		onWorker(() -> {
+			boolean signedIn = signedIn();
 			com.professor.zerion.android.login.AccountPasswordCheck.Result r =
 					new com.professor.zerion.android.login.AccountPasswordCheck(
 							accountManager, duress).check(password,
@@ -188,25 +236,34 @@ public class HardenedBlockActivity
 				eraseAccounts(signedIn);
 				return;
 			}
-			final boolean granted = r.outcome == com.professor.zerion.android
-					.login.AccountPasswordCheck.Outcome.GRANTED;
+			final com.professor.zerion.android.login.AccountPasswordCheck
+					.Outcome outcome = r.outcome;
 			final long waitMs = r.lockedMs;
 			runOnUiThread(() -> {
+				working = false;
+				if (outcome == com.professor.zerion.android.login
+						.AccountPasswordCheck.Outcome.GRANTED) {
+					disableHardenedMode(!signedIn);
+					return;
+				}
 				if (isFinishing()) return;
-				if (granted) {
-					disableHardenedMode();
-				} else if (waitMs > 0) {
+				if (waitMs > 0) {
 					android.widget.Toast.makeText(this, getString(
 							R.string.hardened_block_password_locked,
 							(int) Math.ceil(waitMs / 60000.0)),
 							android.widget.Toast.LENGTH_LONG).show();
-				} else {
+				} else if (outcome == com.professor.zerion.android.login
+						.AccountPasswordCheck.Outcome.WRONG) {
 					android.widget.Toast.makeText(this,
 							R.string.hardened_block_password_wrong,
 							android.widget.Toast.LENGTH_LONG).show();
+				} else {
+					android.widget.Toast.makeText(this,
+							R.string.set11_password_check_failed,
+							android.widget.Toast.LENGTH_LONG).show();
 				}
 			});
-		}, "HardenedDisable").start();
+		});
 	}
 
 	private void eraseAccounts(boolean signedIn) {
@@ -233,12 +290,28 @@ public class HardenedBlockActivity
 		});
 	}
 
-	private void disableHardenedMode() {
-		uiPrefs.edit()
+	private void disableHardenedMode(boolean signedInForTheCheck) {
+		SharedPreferences.Editor edit = uiPrefs.edit()
 				.putBoolean(HardenedModeEvaluator.PREF_HARDENED_BOOT, false)
-				.putBoolean(HardenedModeEvaluator.PREF_HARDENED_TAMPER, false)
-				.apply();
+				.putBoolean(HardenedModeEvaluator.PREF_HARDENED_TAMPER, false);
+		if (!signedInForTheCheck) {
+			edit.apply();
+			finishAndRemoveTask();
+			return;
+		}
+		boolean saved;
+		try {
+			saved = edit.commit();
+		} catch (RuntimeException e) {
+			saved = false;
+		}
+		if (!saved) {
+			android.widget.Toast.makeText(getApplicationContext(),
+					R.string.security_settings_not_saved,
+					android.widget.Toast.LENGTH_LONG).show();
+		}
 		finishAndRemoveTask();
+		endProcess.run();
 	}
 
 	@Override

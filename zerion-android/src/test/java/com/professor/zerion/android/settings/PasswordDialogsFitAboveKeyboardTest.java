@@ -47,9 +47,10 @@ public class PasswordDialogsFitAboveKeyboardTest {
 	@Test
 	public void theWipePasswordDialogKeepsItsButtonsAboveTheKeyboard() {
 		SecurityFragment fragment = host();
+		ShadowDialog.reset();
 		fragment.requireView().findViewById(R.id.wipe_password_card)
 				.performClick();
-		idle();
+		PromptWait.until(() -> ShadowDialog.getLatestDialog() != null);
 		AlertDialog d = latestDialog();
 
 		assertResizesForTheKeyboard(d);
@@ -125,6 +126,6 @@ public class PasswordDialogsFitAboveKeyboardTest {
 	}
 
 	private static void idle() {
-		shadowOf(Looper.getMainLooper()).idle();
+		PromptWait.settle();
 	}
 }

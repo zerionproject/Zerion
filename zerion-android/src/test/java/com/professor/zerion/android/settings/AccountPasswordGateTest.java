@@ -46,6 +46,26 @@ public class AccountPasswordGateTest {
 	}
 
 	@Test
+	public void aCheckThatCouldNotBeDoneIsNotAWrongPassword() throws Exception {
+		Throwable[] failures = {
+				new DecryptionException(
+						DecryptionResult.KEY_STRENGTHENER_ERROR),
+				new DecryptionException(DecryptionResult.KEY_FILES_DAMAGED),
+				new IllegalStateException("injected"),
+				new OutOfMemoryError("injected")};
+		for (Throwable failure : failures) {
+			AccountManager am = mock(AccountManager.class);
+			doThrow(failure).when(am).verifyPassword(any());
+			char[] pw = "secret".toCharArray();
+			AccountPasswordGate.Result r = AccountPasswordGate.verify(am, pw);
+			assertEquals(failure.toString(),
+					AccountPasswordGate.Outcome.UNAVAILABLE, r.outcome);
+			assertEquals(0, r.lockedMs);
+			assertWiped(pw);
+		}
+	}
+
+	@Test
 	public void theRightPasswordIsGrantedAndWiped() throws Exception {
 		AccountManager am = mock(AccountManager.class);
 		char[] pw = "secret".toCharArray();
@@ -68,8 +88,41 @@ public class AccountPasswordGateTest {
 				"withAccountPassword(this::showWipeOnFailedLoginsDialog"));
 		assertTrue(security.contains(
 				"withAccountPassword(() -> saveWipeOnFailedLogins(false),"));
-		assertTrue(security.contains(
-				"wipePasswordCard.setOnClickListener(v -> withAccountPassword("));
+		assertInOrder(security, "wipePasswordCard.setOnClickListener(v -> {",
+				"withAcceptedPassword(this::openWipePassword);");
+		assertInOrder(security,
+				"private void withAcceptedPassword(",
+				"AccountPasswordGate.promptKeeping(");
+		assertInOrder(security, "private void saveHardenedOption(",
+				"withAccountPassword(() -> storeHardenedOption(key, on),",
+				"private void storeHardenedOption(",
+				"uiPrefs.edit().putBoolean(key, on).commit()");
+		assertEquals(1, count(security, "uiPrefs.edit().putBoolean(key, on)"));
+		assertTrue(security.contains("this::refreshHardenedSummary, "
+				+ "this::withAccountPassword);"));
+		String panic = new String(Files.readAllBytes(Paths.get(
+				"src/main/java/com/professor/zerion/android/panic/"
+						+ "PanicPreferencesFragment.java")),
+				StandardCharsets.UTF_8);
+		assertTrue("the panic page is behind one prompt and asks no second",
+				panic.contains("new UsbPanicSwitch(this, uiPrefs, "
+						+ "() -> antiForensics,\n\t\t\t\tthis::showUsbPanic);"));
+		String usb = new String(Files.readAllBytes(Paths.get(
+				"src/main/java/com/professor/zerion/android/settings/"
+						+ "UsbPanicSwitch.java")), StandardCharsets.UTF_8);
+		assertInOrder(usb, "private void toggled(",
+				"ask.ask(() -> change(on), refresh);",
+				"private void change(boolean on) {");
+		String high = new String(Files.readAllBytes(Paths.get(
+				"src/main/java/com/professor/zerion/android/settings/"
+						+ "HighSecurityFragment.java")),
+				StandardCharsets.UTF_8);
+		assertInOrder(high, "private void mainToggled(",
+				"withAccountPassword(() -> {", "if (on) confirmTurnOn(false);",
+				"else askRestore();", "}, this::showSwitchAsStored);");
+		assertInOrder(high, "private void eraseUsbToggled(",
+				"withAccountPassword(() -> changeEraseUsb(on), "
+						+ "this::showEraseOptions);");
 		String settings = new String(Files.readAllBytes(Paths.get(
 				"src/main/java/com/professor/zerion/android/settings/"
 						+ "SettingsFragment.java")), StandardCharsets.UTF_8);

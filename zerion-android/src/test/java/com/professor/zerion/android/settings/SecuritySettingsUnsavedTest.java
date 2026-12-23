@@ -159,7 +159,7 @@ public class SecuritySettingsUnsavedTest {
 	}
 
 	private static void idle() {
-		shadowOf(Looper.getMainLooper()).idle();
+		PromptWait.settle();
 	}
 
 	private static final class DroppingPrefs implements SharedPreferences {

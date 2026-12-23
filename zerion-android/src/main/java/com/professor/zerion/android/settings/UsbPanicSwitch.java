@@ -17,6 +17,7 @@ import com.professor.zerion.android.util.ActionSheet;
 import org.briarproject.nullsafety.MethodsNotNullByDefault;
 import org.briarproject.nullsafety.ParametersNotNullByDefault;
 
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 @MethodsNotNullByDefault
@@ -27,18 +28,30 @@ public final class UsbPanicSwitch {
 		AntiForensics antiForensics();
 	}
 
+	public interface PasswordAsk {
+		void ask(Runnable granted, Runnable refused);
+	}
+
 	private final Fragment host;
 	private final SharedPreferences uiPrefs;
 	private final Guard guard;
 	private final Runnable refresh;
+	@Nullable
+	private final PasswordAsk passwordAsk;
 	private final StoredToggle stored = new StoredToggle();
 
 	public UsbPanicSwitch(Fragment host, SharedPreferences uiPrefs,
 			Guard guard, Runnable refresh) {
+		this(host, uiPrefs, guard, refresh, null);
+	}
+
+	public UsbPanicSwitch(Fragment host, SharedPreferences uiPrefs,
+			Guard guard, Runnable refresh, @Nullable PasswordAsk passwordAsk) {
 		this.host = host;
 		this.uiPrefs = uiPrefs;
 		this.guard = guard;
 		this.refresh = refresh;
+		this.passwordAsk = passwordAsk;
 	}
 
 	public static boolean isOn(SharedPreferences uiPrefs) {
@@ -69,6 +82,16 @@ public final class UsbPanicSwitch {
 			show(toggle, !on);
 			return;
 		}
+		PasswordAsk ask = passwordAsk;
+		if (ask == null) {
+			change(on);
+			return;
+		}
+		ask.ask(() -> change(on), refresh);
+	}
+
+	private void change(boolean on) {
+		if (!host.isAdded()) return;
 		if (!on) {
 			save(false, false);
 			return;
@@ -88,8 +111,12 @@ public final class UsbPanicSwitch {
 	}
 
 	private void showScopeSheet() {
-		BottomSheetDialog sheet = new ActionSheet(host.requireContext())
-				.title(host.getString(R.string.hardened_mode_usb_scope_title))
+		ActionSheet choices = new ActionSheet(host.requireContext())
+				.title(host.getString(R.string.hardened_mode_usb_scope_title));
+		if (guard.antiForensics().isDataTransferActive()) {
+			choices.subtitle(host.getString(R.string.set11_usb_connected_now));
+		}
+		BottomSheetDialog sheet = choices
 				.option(R.string.hardened_mode_usb_scope_signout,
 						false, () -> save(true, false))
 				.option(R.string.hardened_mode_usb_scope_wipe,

@@ -101,6 +101,82 @@ public class ChangePasswordViewModelTest extends BrambleMockTestCase {
 	}
 
 	@Test
+	public void usedUpChecksAreToldApartFromAWrongPassword() throws Exception {
+		context.checking(new Expectations() {{
+			oneOf(accountManager).changePassword(with(any(char[].class)),
+					with(any(char[].class)));
+			will(throwException(new org.zerionproject.core.account
+					.PasswordChecksUsedUpException()));
+		}});
+		ChangePasswordViewModel viewModel = viewModel();
+		assertEquals(KEY_REPLACEMENT_FAILED, viewModel.changePassword(
+				"old".toCharArray(), "new password".toCharArray())
+				.getLastValue());
+		assertEquals("used up true, new password refused false",
+				"used up " + viewModel.takeChecksUsedUp()
+						+ ", new password refused "
+						+ viewModel.takeNewPasswordRefused());
+		assertEquals(false, viewModel.takeChecksUsedUp());
+	}
+
+	@Test
+	public void theWipePasswordIsRefusedAsTheNewAccountPassword()
+			throws Exception {
+		context.checking(new Expectations() {{
+			oneOf(accountManager).verifyPassword(with(any(char[].class)));
+			never(accountManager).changePassword(with(any(char[].class)),
+					with(any(char[].class)));
+		}});
+		ChangePasswordViewModel viewModel = viewModel();
+		viewModel.setDuressCheck(typed ->
+				java.util.Arrays.equals(typed, "the wipe one".toCharArray()));
+		char[] typedNew = "the wipe one".toCharArray();
+		assertEquals(KEY_REPLACEMENT_FAILED, viewModel.changePassword(
+				"old".toCharArray(), typedNew).getLastValue());
+		assertEquals(true, viewModel.takeNewPasswordRefused());
+		assertEquals(false, viewModel.takeChecksUsedUp());
+		for (char c : typedNew) assertEquals(0, c);
+	}
+
+	@Test
+	public void theWipePasswordAsNewPasswordTellsNothingBeforeTheOldOneHolds()
+			throws Exception {
+		context.checking(new Expectations() {{
+			oneOf(accountManager).verifyPassword(with(any(char[].class)));
+			will(throwException(new DecryptionException(
+					DecryptionResult.INVALID_PASSWORD)));
+			never(accountManager).changePassword(with(any(char[].class)),
+					with(any(char[].class)));
+		}});
+		ChangePasswordViewModel viewModel = viewModel();
+		viewModel.setDuressCheck(typed ->
+				java.util.Arrays.equals(typed, "the wipe one".toCharArray()));
+		assertEquals(DecryptionResult.INVALID_PASSWORD,
+				viewModel.changePassword("wrong old".toCharArray(),
+						"the wipe one".toCharArray()).getLastValue());
+		assertEquals(false, viewModel.takeNewPasswordRefused());
+	}
+
+	@Test
+	public void aCheckThatCannotStartIsNotReportedAsAnUncertainChange()
+			throws Exception {
+		context.checking(new Expectations() {{
+			allowing(accountManager).isEraseRequested();
+			will(returnValue(false));
+			allowing(accountManager).signInLockoutRemainingMs();
+			will(throwException(new IllegalStateException("injected")));
+			never(accountManager).changePassword(with(any(char[].class)),
+					with(any(char[].class)));
+		}});
+		ChangePasswordViewModel viewModel = new ChangePasswordViewModel(
+				null, accountManager, new ImmediateExecutor(), estimator);
+		viewModel.setDuressCheck(typed -> false);
+		assertEquals(DecryptionResult.KEY_STRENGTHENER_ERROR,
+				viewModel.changePassword("old".toCharArray(),
+						"new password".toCharArray()).getLastValue());
+	}
+
+	@Test
 	public void theOutcomeIsKeptByTheViewModel() throws Exception {
 		context.checking(new Expectations() {{
 			oneOf(accountManager).changePassword(with(any(char[].class)),

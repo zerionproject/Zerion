@@ -144,6 +144,6 @@ public class AboutPageTest {
 	}
 
 	private static void idle() {
-		shadowOf(Looper.getMainLooper()).idle();
+		PromptWait.settle();
 	}
 }

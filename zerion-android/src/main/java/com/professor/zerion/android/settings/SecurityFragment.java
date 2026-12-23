@@ -84,8 +84,25 @@ public class SecurityFragment extends Fragment {
 	@org.zerionproject.core.api.lifecycle.IoExecutor
 	java.util.concurrent.Executor ioExecutor;
 
+	enum WipeState { UNKNOWN, UNREADABLE, OFF, ON }
+
+	interface WipePasswords {
+		@Nullable
+		WipePasswordManager open(Context app);
+	}
+
+	private interface WipeStateUse {
+		void use(WipeState state);
+	}
+
+	WipePasswords wipePasswords = WipePasswordManager::getInstance;
+
 	private SettingsViewModel viewModel;
+	@Nullable
 	private WipePasswordManager wipePasswordManager;
+	private WipeState wipeState = WipeState.UNKNOWN;
+	@Nullable
+	private PasswordFingerprint acceptedPassword;
 
 	private MaterialSwitch lockSwitch;
 	private MaterialSwitch screenshotProtectionSwitch;
@@ -133,12 +150,81 @@ public class SecurityFragment extends Fragment {
 		return ioExecutor;
 	}
 
-	@Nullable
-	private WipePasswordManager getWipePasswordManager() {
-		if (wipePasswordManager == null) {
-			wipePasswordManager = WipePasswordManager.getInstance(requireContext());
+	WipeState wipeState() {
+		return wipeState;
+	}
+
+	private void readWipeState(WipeStateUse use) {
+		Context app = requireContext().getApplicationContext();
+		WipePasswords source = wipePasswords;
+		boolean accepted = Handoff.accepted(ioExecutor, () -> {
+			WipePasswordManager opened;
+			WipeState read;
+			try {
+				opened = source.open(app);
+				read = opened == null ? WipeState.UNREADABLE
+						: opened.isWipePasswordEnabled() ? WipeState.ON
+						: WipeState.OFF;
+			} catch (RuntimeException e) {
+				opened = null;
+				read = WipeState.UNREADABLE;
+			}
+			WipePasswordManager mgr = opened;
+			WipeState state = read;
+			mainHandler.post(() -> {
+				if (!isAdded() || getView() == null) return;
+				wipePasswordManager = mgr;
+				wipeState = state;
+				showWipeState();
+				use.use(state);
+			});
+		});
+		if (!accepted) use.use(WipeState.UNKNOWN);
+	}
+
+	private void showWipeState() {
+		if (wipeState == WipeState.UNREADABLE) {
+			wipePasswordSummary.setText(
+					R.string.set11_wipe_password_unreadable);
+		} else if (wipeState == WipeState.ON) {
+			wipePasswordSummary.setText(
+					R.string.wipe_password_summary_enabled);
+		} else if (wipeState == WipeState.OFF) {
+			wipePasswordSummary.setText(
+					R.string.wipe_password_summary_disabled);
+		} else {
+			wipePasswordSummary.setText("");
 		}
-		return wipePasswordManager;
+	}
+
+	private void forgetAcceptedPassword() {
+		PasswordFingerprint accepted = acceptedPassword;
+		acceptedPassword = null;
+		if (accepted != null) accepted.clear();
+	}
+
+	private void openWipePassword(@Nullable PasswordFingerprint accepted) {
+		forgetAcceptedPassword();
+		acceptedPassword = accepted;
+		readWipeState(state -> {
+			if (state == WipeState.ON) {
+				forgetAcceptedPassword();
+				showWipePasswordRemoveDialog();
+			} else if (state == WipeState.OFF) {
+				showWipePasswordSetDialog(accepted);
+			} else if (state == WipeState.UNREADABLE) {
+				forgetAcceptedPassword();
+				showLongToast(R.string.set11_wipe_password_unreadable);
+			} else {
+				forgetAcceptedPassword();
+			}
+		});
+	}
+
+	@Override
+	public void onDestroyView() {
+		super.onDestroyView();
+		forgetAcceptedPassword();
 	}
 
 	@Nullable
@@ -284,20 +370,18 @@ public class SecurityFragment extends Fragment {
 					}));
 		}
 
-		wipePasswordCard.setOnClickListener(v -> withAccountPassword(() -> {
-			WipePasswordManager mgr = getWipePasswordManager();
-			if (mgr != null && mgr.isWipePasswordEnabled()) {
-				showWipePasswordRemoveDialog();
-			} else {
-				showWipePasswordSetDialog();
+		wipePasswordCard.setOnClickListener(v -> {
+			if (wipeState == WipeState.UNREADABLE) {
+				showLongToast(R.string.set11_wipe_password_unreadable);
+				return;
 			}
-		}, () -> {
-		}));
+			withAcceptedPassword(this::openWipePassword);
+		});
 
 		setupHardenedSwitches(view);
 
 		observeSettings();
-		updateWipePasswordSummary();
+		showWipeState();
 	}
 
 	private boolean refuseUnsavedSetting() {
@@ -332,6 +416,22 @@ public class SecurityFragment extends Fragment {
 					if (isAdded()) granted.run();
 				}, () -> {
 					if (isAdded()) refused.run();
+				});
+	}
+
+	private void withAcceptedPassword(AccountPasswordGate.Granted granted) {
+		if (!isAdded()) return;
+		AccountPasswordGate.promptKeeping(requireContext(), accountManager,
+				ioExecutor, mainHandler,
+				R.string.settings_password_required_title,
+				R.string.settings_password_required_message,
+				accepted -> {
+					if (isAdded() && getView() != null) {
+						granted.granted(accepted);
+					} else if (accepted != null) {
+						accepted.clear();
+					}
+				}, () -> {
 				});
 	}
 
@@ -409,7 +509,7 @@ public class SecurityFragment extends Fragment {
 		hardenedUsbSwitch = view.findViewById(R.id.st_hardened_usb_switch);
 		hardenedSummary = view.findViewById(R.id.hardened_mode_summary);
 		usbPanic = new UsbPanicSwitch(this, uiPrefs, () -> antiForensics,
-				this::refreshHardenedSummary);
+				this::refreshHardenedSummary, this::withAccountPassword);
 		refreshHardenedSummary();
 		toggles.bind(hardenedBootSwitch, (button, on) ->
 				saveHardenedOption(button, com.professor.zerion.android
@@ -426,6 +526,15 @@ public class SecurityFragment extends Fragment {
 			boolean on) {
 		if (refuseUnsavedSetting()) {
 			toggles.show(toggle, !on);
+			return;
+		}
+		withAccountPassword(() -> storeHardenedOption(key, on),
+				this::refreshHardenedSummary);
+	}
+
+	private void storeHardenedOption(String key, boolean on) {
+		if (refuseUnsavedSetting()) {
+			refreshHardenedSummary();
 			return;
 		}
 		if (!uiPrefs.edit().putBoolean(key, on).commit()) {
@@ -480,6 +589,7 @@ public class SecurityFragment extends Fragment {
 		super.onResume();
 		refreshHardenedSummary();
 		showHighSecurityState();
+		updateWipePasswordSummary();
 		decoyValue.setText(com.professor.zerion.android.decoy.DecoyConfig
 				.isEnabled(requireContext())
 				? R.string.st_value_on : R.string.off);
@@ -749,15 +859,12 @@ public class SecurityFragment extends Fragment {
 	}
 
 	private void updateWipePasswordSummary() {
-		WipePasswordManager mgr = getWipePasswordManager();
-		if (mgr != null && mgr.isWipePasswordEnabled()) {
-			wipePasswordSummary.setText(R.string.wipe_password_summary_enabled);
-		} else {
-			wipePasswordSummary.setText(R.string.wipe_password_summary_disabled);
-		}
+		readWipeState(state -> {
+		});
 	}
 
-	private void showWipePasswordSetDialog() {
+	private void showWipePasswordSetDialog(
+			@Nullable PasswordFingerprint accepted) {
 		View dialogView = getLayoutInflater().inflate(R.layout.dialog_password, null);
 		TextInputLayout passwordLayout1 = dialogView.findViewById(R.id.password_layout_1);
 		TextInputLayout passwordLayout2 = dialogView.findViewById(R.id.password_layout_2);
@@ -803,6 +910,10 @@ public class SecurityFragment extends Fragment {
 						.setPositiveButton(R.string.set, null)
 						.setNegativeButton(R.string.cancel, null)
 						.create();
+		wdlg.setOnDismissListener(dd -> {
+			if (acceptedPassword == accepted) acceptedPassword = null;
+			if (accepted != null) accepted.clear();
+		});
 		wdlg.setOnShowListener(dd -> wdlg.getButton(
 				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
 				.setOnClickListener(x -> {
@@ -837,24 +948,32 @@ public class SecurityFragment extends Fragment {
 
 						if (passwordInput1 != null && passwordInput1.getText() != null) passwordInput1.getText().clear();
 						if (passwordInput2 != null && passwordInput2.getText() != null) passwordInput2.getText().clear();
-						wdlg.dismiss();
-						WipePasswordManager mgr = getWipePasswordManager();
+						WipePasswordManager mgr = wipePasswordManager;
 						final char[] pwToSet = pw1;
-						ioExecutor.execute(() -> {
-							boolean ok = mgr != null
-									&& mgr.setWipePassword(pwToSet);
-							java.util.Arrays.fill(pwToSet, '\0');
-							mainHandler.post(() -> {
-								if (!isAdded()) return;
-								if (ok) {
-									showToast(R.string.wipe_password_set_success);
-									updateWipePasswordSummary();
-								} else {
-									showToast(R.string.wipe_password_set_failed);
-								}
-							});
-						});
 						pw1 = null;
+						setWipeDialogBusy(wdlg, true);
+						if (!Handoff.accepted(ioExecutor, () -> {
+							boolean same;
+							boolean ok;
+							try {
+								same = accepted != null
+										&& !accepted.differsFrom(pwToSet);
+								ok = !same && mgr != null
+										&& mgr.setWipePassword(pwToSet);
+							} catch (RuntimeException e) {
+								same = false;
+								ok = false;
+							} finally {
+								java.util.Arrays.fill(pwToSet, '\0');
+							}
+							boolean refused = same;
+							boolean stored = ok;
+							mainHandler.post(() -> wipePasswordSetDone(
+									wdlg, refused, stored));
+						})) {
+							java.util.Arrays.fill(pwToSet, '\0');
+							wipePasswordSetDone(wdlg, false, false);
+						}
 					} finally {
 						if (pw1 != null) java.util.Arrays.fill(pw1, '\0');
 						if (pw2 != null) java.util.Arrays.fill(pw2, '\0');
@@ -863,13 +982,45 @@ public class SecurityFragment extends Fragment {
 		wdlg.show();
 	}
 
+	private static void setWipeDialogBusy(
+			androidx.appcompat.app.AlertDialog dialog, boolean busy) {
+		dialog.setCancelable(!busy);
+		android.widget.Button set = dialog.getButton(
+				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE);
+		android.widget.Button cancel = dialog.getButton(
+				androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE);
+		if (set != null) set.setEnabled(!busy);
+		if (cancel != null) cancel.setEnabled(!busy);
+	}
+
+	private void wipePasswordSetDone(
+			androidx.appcompat.app.AlertDialog dialog, boolean sameAsAccount,
+			boolean stored) {
+		if (!isAdded() || getView() == null) return;
+		if (sameAsAccount) {
+			setWipeDialogBusy(dialog, false);
+			showLongToast(R.string.wipe_password_same_as_login);
+			return;
+		}
+		try {
+			if (dialog.isShowing()) dialog.dismiss();
+		} catch (RuntimeException ignored) {
+		}
+		if (stored) {
+			showToast(R.string.wipe_password_set_success);
+			updateWipePasswordSummary();
+		} else {
+			showToast(R.string.wipe_password_set_failed);
+		}
+	}
+
 	private void showWipePasswordRemoveDialog() {
 		new SecureAlertDialogBuilder(requireContext())
 				.setTitle(R.string.wipe_password_remove_title)
 				.setMessage(R.string.wipe_password_remove_message)
 				.setIcon(R.drawable.ic_warning)
 				.setPositiveButton(R.string.remove, (dialog, which) -> {
-					WipePasswordManager mgr = getWipePasswordManager();
+					WipePasswordManager mgr = wipePasswordManager;
 					if (mgr != null && mgr.removeWipePassword()) {
 						showToast(R.string.wipe_password_remove_success);
 						updateWipePasswordSummary();
@@ -884,6 +1035,11 @@ public class SecurityFragment extends Fragment {
 	private void showToast(int messageResId) {
 		android.widget.Toast.makeText(requireContext(), messageResId,
 				android.widget.Toast.LENGTH_SHORT).show();
+	}
+
+	private void showLongToast(int messageResId) {
+		android.widget.Toast.makeText(requireContext(), messageResId,
+				android.widget.Toast.LENGTH_LONG).show();
 	}
 
 }

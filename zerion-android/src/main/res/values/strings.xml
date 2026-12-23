@@ -3695,4 +3695,9 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="eth_ux10_swap_status_checking">Checking the status</string>
 	<string name="eth_ux10_refresh_running">Refresh, updating now</string>
 	<string name="st_about_thanks">Thanks to everyone who tests Zerion, reports problems and helps make it better.</string>
+	<string name="set11_password_checking">Checking the password</string>
+	<string name="set11_password_check_failed">The password could not be checked just now. Nothing was changed. Try again.</string>
+	<string name="set11_usb_connected_now">A computer is connected by USB right now. USB panic will act as soon as you turn it on.</string>
+	<string name="set11_wipe_password_unreadable">The wipe password could not be read. Restart Zerion.</string>
+	<string name="set11_password_checks_used_up">The password was checked too often. Try again later.</string>
 </resources>

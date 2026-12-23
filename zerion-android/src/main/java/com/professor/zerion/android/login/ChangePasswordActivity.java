@@ -225,6 +225,10 @@ public class ChangePasswordActivity extends ZerionActivity
 		if (result == KEY_STRENGTHENER_ERROR) {
 			createKeyStrengthenerErrorDialog(this).show();
 		} else if (result == KEY_REPLACEMENT_FAILED
+				&& viewModel.takeChecksUsedUp()) {
+			setError(newPasswordEntryWrapper,
+					getString(R.string.set11_password_checks_used_up), true);
+		} else if (result == KEY_REPLACEMENT_FAILED
 				&& viewModel.takeNewPasswordRefused()) {
 			setError(newPasswordEntryWrapper,
 					getString(R.string.change_password_new_unavailable), true);

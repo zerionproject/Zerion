@@ -113,8 +113,10 @@ public class HardenedBlockPolicyTest {
 		a.uiPrefs = prefs;
 		a.accountManager = am;
 
+		ShadowDialog.reset();
 		a.findViewById(R.id.hardenedBlockDisableButton).performClick();
-		shadowOf(Looper.getMainLooper()).idle();
+		com.professor.zerion.android.settings.PromptWait.until(
+				() -> ShadowDialog.getLatestDialog() != null);
 		android.app.Dialog dialog = ShadowDialog.getLatestDialog();
 		assertNotNull(dialog);
 		EditText field = findEditText(dialog.getWindow().getDecorView());
