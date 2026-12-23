@@ -681,32 +681,33 @@ public class ElectrumClient implements ElectrumRpc {
 			if (resp == null) {
 				throw new IOException("connection closed");
 			}
-			org.json.JSONObject reply;
+			Map<String, Object> reply;
 			try {
-				reply = new org.json.JSONObject(resp);
-			} catch (org.json.JSONException notAReply) {
+				reply = StrictJson.object(StrictJson.parse(resp));
+			} catch (IOException notAReply) {
 				if (++skipped > MAX_SKIPPED_LINES) {
 					throw new IOException("no reply from server");
 				}
 				continue;
 			}
-			if (reply.optLong("id", -1L) != reqId) {
+			if (!answers(reply.get("id"), reqId)) {
 				if (++skipped > MAX_SKIPPED_LINES) {
 					throw new IOException("no reply from server");
 				}
 				continue;
 			}
-			if (reply.has("error") && !reply.isNull("error")) {
-				Object error;
-				try {
-					error = StrictJson.object(StrictJson.parse(resp)).get("error");
-				} catch (IOException malformed) {
-					error = null;
-				}
+			Object error = reply.get("error");
+			if (error != null && error != StrictJson.NULL) {
 				throw rejection(error);
 			}
 			return resp;
 		}
+	}
+
+	static boolean answers(@Nullable Object id, int reqId) {
+		return id instanceof java.math.BigDecimal
+				&& ((java.math.BigDecimal) id).compareTo(
+						java.math.BigDecimal.valueOf(reqId)) == 0;
 	}
 
 	private String readLineBounded() throws IOException {

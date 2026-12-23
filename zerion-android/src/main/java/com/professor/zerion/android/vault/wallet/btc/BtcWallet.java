@@ -66,6 +66,7 @@ public class BtcWallet {
 
 	public static final int GAP_LIMIT = 20;
 	static final int MAX_CHAIN_INDEX = 2000;
+	static final int MAX_USE_PROOF_TRIES = 4;
 	static final int MAX_SCAN_ITEMS = 50_000;
 	static final int MAX_TX_CACHE = 512;
 	static final int MAX_CACHED_TX_BYTES = 64 * 1024;
@@ -967,7 +968,9 @@ public class BtcWallet {
 			String sh = change ? keys.changeScriptHash(i)
 					: keys.scriptHash(i);
 			List<ElectrumClient.HistItem> h = c.getHistory(sh);
-			if (h.isEmpty()) {
+			boolean used = !h.isEmpty()
+					&& (i < floor || provenUsed(c, change, i, sh, h));
+			if (!used) {
 				if (fresh < 0 && (!change || i >= floor)) {
 					fresh = i;
 				}
@@ -976,6 +979,8 @@ public class BtcWallet {
 				gap = 0;
 				maxUsed = i;
 				if (usedOut != null) usedOut.add(i);
+			}
+			if (!h.isEmpty()) {
 				if (hist != null) {
 					if (hist.size() + h.size() > MAX_SCAN_ITEMS) {
 						throw new IOException("Server returned too much history");
@@ -1009,6 +1014,36 @@ public class BtcWallet {
 			if (change && fresh < floor) fresh = floor;
 		}
 		return new int[]{fresh, probed, maxUsed};
+	}
+
+	private final Set<Integer> provenReceive =
+			java.util.concurrent.ConcurrentHashMap.newKeySet();
+	private final Set<Integer> provenChange =
+			java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+	private boolean provenUsed(ElectrumRpc c, boolean change, int index,
+			String scriptHash, List<ElectrumClient.HistItem> history) {
+		Set<Integer> proven = change ? provenChange : provenReceive;
+		if (proven.contains(index)) return true;
+		int tries = 0;
+		for (ElectrumClient.HistItem h : history) {
+			if (tries++ >= MAX_USE_PROOF_TRIES) break;
+			String txid = h.txHash.toLowerCase(java.util.Locale.ROOT);
+			try {
+				Transaction t = fetchTx(c, txid);
+				if (!t.getTxId().toString().equalsIgnoreCase(txid)) continue;
+				for (TransactionOutput o : t.getOutputs()) {
+					if (scriptHash.equals(BtcKeys.scriptHashOfBytes(
+							o.getScriptBytes()))) {
+						proven.add(index);
+						return true;
+					}
+				}
+			} catch (IOException | RuntimeException unproven) {
+				continue;
+			}
+		}
+		return false;
 	}
 
 	private Boolean confirmOnAnotherServer(String txid, String scanHost) {
@@ -2613,6 +2648,10 @@ public class BtcWallet {
 		} catch (IOException e) {
 			safePut(pending.withState(PendingTx.POSSIBLY_SENT));
 			throw new BroadcastUncertainException(localTxid, e);
+		} catch (RuntimeException | StackOverflowError e) {
+			safePut(pending.withState(PendingTx.POSSIBLY_SENT));
+			throw new BroadcastUncertainException(localTxid,
+					new IOException("broadcast answer unreadable"));
 		}
 	}
 

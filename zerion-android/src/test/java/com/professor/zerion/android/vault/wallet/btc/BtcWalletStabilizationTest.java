@@ -120,10 +120,8 @@ public class BtcWalletStabilizationTest {
 	@Test
 	public void scanResultCarriesFreshReceiveIndex() throws IOException {
 		FakeElectrum backend = new FakeElectrum();
-		String txid =
-				"3333333333333333333333333333333333333333333333333333333333333333";
-		backend.addHistoryOnly(TestKeys.scriptHash(MNEMONIC, 0, 0), txid);
-		backend.addHistoryOnly(TestKeys.scriptHash(MNEMONIC, 0, 1), txid);
+		backend.addPaidHistory(TestKeys.address(MNEMONIC, 0, 0));
+		backend.addPaidHistory(TestKeys.address(MNEMONIC, 0, 1));
 		BtcWallet.ScanResult r =
 				wallet((endpoint, socksPort, tag) -> backend).scan();
 		assertEquals("fresh receive index skips used addresses", 2,

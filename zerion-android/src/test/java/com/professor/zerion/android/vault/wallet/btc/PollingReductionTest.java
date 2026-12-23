@@ -25,7 +25,7 @@ public class PollingReductionTest {
 	@Test
 	public void lightScanIssuesFewerQueriesThanFull() throws IOException {
 		FakeElectrum e = new FakeElectrum();
-		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 10000);
+		e.addPayment(TestKeys.address(MNEMONIC, 0, 0), 10000);
 		BtcWallet w = wallet(e);
 		w.scan();
 		int full = e.getHistoryCalls;
@@ -39,7 +39,7 @@ public class PollingReductionTest {
 	public void lightScanFindsFundsOnActiveAndLookaheadAddresses()
 			throws IOException {
 		FakeElectrum e = new FakeElectrum();
-		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 10000);
+		e.addPayment(TestKeys.address(MNEMONIC, 0, 0), 10000);
 		BtcWallet w = wallet(e);
 		w.scan();
 		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 2), TX1, 0, 5000);
@@ -51,7 +51,7 @@ public class PollingReductionTest {
 	public void lightScanMissesBeyondLookaheadButFullRefreshFindsIt()
 			throws IOException {
 		FakeElectrum e = new FakeElectrum();
-		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 0), TX0, 0, 10000);
+		e.addPayment(TestKeys.address(MNEMONIC, 0, 0), 10000);
 		BtcWallet w = wallet(e);
 		w.scan();
 		e.addUtxo(TestKeys.scriptHash(MNEMONIC, 0, 10), TX1, 0, 7000);

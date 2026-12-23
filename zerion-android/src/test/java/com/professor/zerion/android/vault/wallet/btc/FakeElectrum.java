@@ -37,6 +37,42 @@ final class FakeElectrum implements ElectrumRpc {
 				.add(new ElectrumClient.Utxo(txid, vout, tip - 3, value));
 	}
 
+	private int payments;
+
+	String addPayment(String address, long value) {
+		return paid(address, value, true);
+	}
+
+	String addPaidHistory(String address) {
+		return paid(address, 10_000L, false);
+	}
+
+	private String paid(String address, long value, boolean unspentToo) {
+		org.bitcoinj.core.Transaction t = new org.bitcoinj.core.Transaction(
+				BtcKeys.PARAMS);
+		t.addOutput(org.bitcoinj.core.Coin.valueOf(value),
+				org.bitcoinj.core.Address.fromString(BtcKeys.PARAMS, address));
+		byte[] from = new byte[32];
+		payments++;
+		from[0] = (byte) payments;
+		from[1] = (byte) (payments >> 8);
+		from[31] = 2;
+		t.addInput(new org.bitcoinj.core.TransactionInput(BtcKeys.PARAMS, t,
+				new byte[0], new org.bitcoinj.core.TransactionOutPoint(
+				BtcKeys.PARAMS, 0, org.bitcoinj.core.Sha256Hash.wrap(from))));
+		String id = t.getTxId().toString();
+		txs.put(id, org.bitcoinj.core.Utils.HEX.encode(t.bitcoinSerialize()));
+		String sh = BtcKeys.scriptHashOfBytes(
+				t.getOutput(0).getScriptBytes());
+		history.computeIfAbsent(sh, k -> new ArrayList<>())
+				.add(new ElectrumClient.HistItem(id, tip - 3));
+		if (unspentToo) {
+			unspent.computeIfAbsent(sh, k -> new ArrayList<>())
+					.add(new ElectrumClient.Utxo(id, 0, tip - 3, value));
+		}
+		return id;
+	}
+
 	void addHistoryOnly(String scriptHash, String txid) {
 		history.computeIfAbsent(scriptHash, k -> new ArrayList<>())
 				.add(new ElectrumClient.HistItem(txid, tip - 3));
@@ -192,9 +228,18 @@ final class FakeElectrum implements ElectrumRpc {
 		return t;
 	}
 
+	RuntimeException broadcastUnreadable;
+	boolean broadcastOverflows;
+
 	@Override
 	public String broadcast(String rawHex) throws IOException {
 		broadcasts.add(rawHex);
+		if (broadcastUnreadable != null) {
+			throw broadcastUnreadable;
+		}
+		if (broadcastOverflows) {
+			throw new StackOverflowError();
+		}
 		if (broadcastError != null) {
 			throw broadcastError;
 		}

@@ -140,7 +140,7 @@ public class BtcScanGapLimitTest {
 	@Test
 	public void scanReportsUsedReceiveIndexes() throws IOException {
 		FakeElectrum e = new FakeElectrum();
-		e.addHistoryOnly(TestKeys.scriptHash(MNEMONIC, 0, 3), TXID);
+		e.addPaidHistory(TestKeys.address(MNEMONIC, 0, 3));
 		BtcWallet.ScanResult r = wallet(e).scan();
 		assertTrue(r.usedReceiveIndexes.contains(3));
 		assertEquals(1, r.usedReceiveIndexes.size());
@@ -168,7 +168,7 @@ public class BtcScanGapLimitTest {
 	@Test
 	public void freshReceiveAddressIsFirstUnused() throws IOException {
 		FakeElectrum e = new FakeElectrum();
-		e.addHistoryOnly(TestKeys.scriptHash(MNEMONIC, 0, 0), TXID);
+		e.addPaidHistory(TestKeys.address(MNEMONIC, 0, 0));
 		BtcWallet.ScanResult r = wallet(e).scan();
 		assertEquals(TestKeys.address(MNEMONIC, 0, 1), r.receiveAddress);
 	}
