@@ -32,6 +32,11 @@ final class WalletOpenRequest {
 		return walletId != null;
 	}
 
+	@Nullable
+	String askedWithoutPrompt() {
+		return prompted ? null : walletId;
+	}
+
 	boolean waitsFor(String walletId) {
 		return walletId.equals(this.walletId) && ticket == 0;
 	}

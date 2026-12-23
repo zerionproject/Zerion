@@ -1955,7 +1955,12 @@ public final class XmrWalletManager
 					return;
 				}
 				closeCurrentSession();
-				activateBackgroundSession(walletId, epoch, ticket);
+				try {
+					activateBackgroundSession(walletId, epoch, ticket);
+				} catch (XmrError.XmrException xe) {
+					if (!viewUnusable(xe)) throw xe;
+					fail(XmrError.WALLET_NEEDS_PASSWORD);
+				}
 			} catch (XmrError.XmrException xe) {
 				fail(xe.error);
 			} catch (Throwable e) {
@@ -2011,12 +2016,11 @@ public final class XmrWalletManager
 					fail(XmrError.WRONG_PASSWORD, walletPassword, null);
 					return;
 				}
+				boolean viewFailed = false;
 				if (viewReady(walletId)) {
-					java.util.Arrays.fill(seed, '\0');
-					java.util.Arrays.fill(walletPassword, '\0');
 					if (!vaultManager.isUnlocked()
 							|| epoch != vaultManager.getLockGeneration()) {
-						fail(XmrError.SESSION_INVALIDATED);
+						fail(XmrError.SESSION_INVALIDATED, walletPassword, null);
 						return;
 					}
 					if (liveFor(walletId)) {
@@ -2024,8 +2028,13 @@ public final class XmrWalletManager
 						return;
 					}
 					closeCurrentSession();
-					activateBackgroundSession(walletId, epoch, ticket);
-					return;
+					try {
+						activateBackgroundSession(walletId, epoch, ticket);
+						return;
+					} catch (XmrError.XmrException xe) {
+						if (!viewUnusable(xe)) throw xe;
+						viewFailed = true;
+					}
 				}
 				try {
 					ensureV2(walletId, seed, walletPassword);
@@ -2044,16 +2053,19 @@ public final class XmrWalletManager
 				}
 				closeCurrentSession();
 				reconcileExternalSpends(walletId, walletPassword);
-				try {
-					activateBackgroundSession(walletId, epoch, ticket);
-				} catch (XmrError.XmrException activateFailed) {
-					File live = liveDir(walletId);
-					shred(live);
-					live.mkdirs();
-					establishV2(walletId, live, seed,
-							readRestoreHeight(walletId), walletPassword);
-					activateBackgroundSession(walletId, epoch, ticket);
+				if (!viewFailed) {
+					try {
+						activateBackgroundSession(walletId, epoch, ticket);
+						return;
+					} catch (XmrError.XmrException activateFailed) {
+					}
 				}
+				File live = liveDir(walletId);
+				shred(live);
+				live.mkdirs();
+				establishV2(walletId, live, seed,
+						readRestoreHeight(walletId), walletPassword);
+				activateBackgroundSession(walletId, epoch, ticket);
 			} catch (XmrError.XmrException xe) {
 				fail(xe.error, walletPassword, null);
 			} catch (Throwable e) {
@@ -2071,6 +2083,11 @@ public final class XmrWalletManager
 	private boolean liveFor(String walletId) {
 		return walletId.equals(openWalletId) && openSerial == sessionSerial.get()
 				&& sessionLive();
+	}
+
+	private static boolean viewUnusable(XmrError.XmrException e) {
+		return e.error == XmrError.NATIVE_OPEN_FAILED
+				|| e.error == XmrError.CORRUPTED_ITEM;
 	}
 
 	private boolean viewReady(String walletId) {
@@ -2103,6 +2120,9 @@ public final class XmrWalletManager
 		try {
 			s = engine.open(new File(dir, "w.background").getAbsolutePath(),
 					bgPw);
+		} catch (RuntimeException openFailed) {
+			throw new XmrError.XmrException(XmrError.NATIVE_OPEN_FAILED,
+					openFailed);
 		} finally {
 			java.util.Arrays.fill(bgPw, '\0');
 		}

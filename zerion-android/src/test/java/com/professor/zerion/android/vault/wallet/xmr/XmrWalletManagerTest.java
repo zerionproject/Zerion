@@ -2791,6 +2791,110 @@ public class XmrWalletManagerTest {
 						+ ".singleThread(\"XmrPrice\");"));
 	}
 
+	private void assertAsksThePasswordThenRebuilds(String id) {
+		int restores = engine.restoreCalls.get();
+		mgr.openWalletForView(id);
+		assertEquals(XmrError.WALLET_NEEDS_PASSWORD, lastError());
+		assertFalse(mgr.isSessionValid());
+		assertNull(openedId());
+		assertEquals("nothing is rebuilt without the password", restores,
+				engine.restoreCalls.get());
+		store.throwOnLoad = new SecurityException("bad");
+		char[] wrong = "nope".toCharArray();
+		mgr.openWallet(id, wrong);
+		assertEquals(XmrError.WRONG_PASSWORD, lastError());
+		assertFalse(mgr.isSessionValid());
+		assertEquals("a wrong password rebuilds nothing", restores,
+				engine.restoreCalls.get());
+		assertArrayEquals(new char[4], wrong);
+		store.throwOnLoad = null;
+		store.handedOut.clear();
+		char[] pw = "pass".toCharArray();
+		mgr.openWallet(id, pw);
+		assertNull(lastError());
+		assertTrue(mgr.isSessionValid());
+		assertEquals(id, mgr.openWalletId());
+		assertEquals(id, openedId());
+		assertEquals("the view files were rebuilt from the phrase once",
+				restores + 1, engine.restoreCalls.get());
+		assertArrayEquals("the password is wiped", new char[4], pw);
+		assertEquals(1, store.handedOut.size());
+		assertArrayEquals("the phrase copy is wiped",
+				new char[store.handedOut.get(0).length],
+				store.handedOut.get(0));
+		FakeMoneroEngine.FakeSession bg = engine.lastBackgroundOpened;
+		assertNotNull(bg);
+		assertEquals(0, bg.status());
+		assertFalse(bg.closed);
+		mgr.closeSession();
+		mgr.openWalletForView(id);
+		assertNull("the rebuilt wallet opens for view again", lastError());
+		assertTrue(mgr.isSessionValid());
+		assertEquals(restores + 1, engine.restoreCalls.get());
+	}
+
+	@Test
+	public void aDamagedViewFileAsksThePasswordAndIsRebuiltFromThePhrase() {
+		String id = builtWallet();
+		engine.viewFileDamaged = true;
+		assertAsksThePasswordThenRebuilds(id);
+	}
+
+	@Test
+	public void aMissingViewPasswordAsksThePasswordAndIsRebuiltFromThePhrase()
+			throws Exception {
+		String id = builtWallet();
+		store.removeWalletSecret(id, "bgp");
+		assertAsksThePasswordThenRebuilds(id);
+	}
+
+	@Test
+	public void aFailedIdentityCheckAsksThePasswordAndIsRebuiltFromThePhrase()
+			throws Exception {
+		String id = builtWallet();
+		org.json.JSONObject o = new org.json.JSONObject(store.settings);
+		org.json.JSONObject w = o.getJSONObject("xmr").getJSONObject(id);
+		assertFalse(w.optString("af", "").isEmpty());
+		w.put("af", "00");
+		store.settings = o.toString();
+		assertAsksThePasswordThenRebuilds(id);
+	}
+
+	@Test
+	public void aHealthyWalletOpensForViewAndWithItsPasswordWithoutARebuild() {
+		String id = builtWallet();
+		int restores = engine.restoreCalls.get();
+		mgr.openWalletForView(id);
+		assertNull(lastError());
+		assertTrue(mgr.isSessionValid());
+		assertEquals(id, openedId());
+		mgr.closeSession();
+		int opens = engine.openCount;
+		mgr.openWallet(id, "pass".toCharArray());
+		assertNull(lastError());
+		assertTrue(mgr.isSessionValid());
+		assertEquals(id, openedId());
+		assertEquals("one native open, the view file", opens + 1,
+				engine.openCount);
+		assertEquals("a healthy wallet is never rebuilt", restores,
+				engine.restoreCalls.get());
+	}
+
+	@Test
+	public void aLockDuringAViewOpenIsNotTakenForADamagedFile() {
+		String id = builtWallet();
+		int restores = engine.restoreCalls.get();
+		engine.onBackgroundOpen = () -> vault.generation++;
+		mgr.openWallet(id, "pass".toCharArray());
+		assertEquals(XmrError.SESSION_INVALIDATED, lastError());
+		assertFalse(mgr.isSessionValid());
+		assertEquals(restores, engine.restoreCalls.get());
+		engine.onBackgroundOpen = null;
+		mgr.openWalletForView(id);
+		assertNull(lastError());
+		assertTrue(mgr.isSessionValid());
+	}
+
 	private static final class FakeVaultGate implements VaultGate {
 		boolean unlocked = true;
 		long generation = 5;
