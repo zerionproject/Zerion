@@ -3634,10 +3634,10 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="eth_ux10_swap_checking">Po kontrollohet këmbimi</string>
 	<string name="eth_ux10_swap_status_checking">Po kontrollohet gjendja</string>
 	<string name="eth_ux10_refresh_running">Rifresko, po përditësohet tani</string>
-	<string name="st_about_thanks">Faleminderit të gjithëve që testojnë Zerion, raportojnë probleme dhe ndihmojnë për ta bërë më të mirë.</string>
 	<string name="set11_password_checking">Po kontrollohet fjalëkalimi</string>
 	<string name="set11_password_check_failed">Fjalëkalimi nuk u kontrollua dot tani. Asgjë nuk u ndryshua. Provo sërish.</string>
 	<string name="set11_usb_connected_now">Një kompjuter është i lidhur me USB tani. Paniku USB do të veprojë sapo ta aktivizosh.</string>
 	<string name="set11_wipe_password_unreadable">Fjalëkalimi i fshirjes nuk u lexua dot. Rinise Zerion-in.</string>
 	<string name="set11_password_checks_used_up">Fjalëkalimi u kontrollua shumë herë. Provo sërish më vonë.</string>
+	<string name="st_about_motto">Privatësia është një e drejtë, jo një privilegj.</string>
 </resources>

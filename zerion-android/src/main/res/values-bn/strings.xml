@@ -3634,10 +3634,10 @@
 	<string name="eth_ux10_swap_checking">সোয়াপ যাচাই করা হচ্ছে</string>
 	<string name="eth_ux10_swap_status_checking">অবস্থা যাচাই করা হচ্ছে</string>
 	<string name="eth_ux10_refresh_running">রিফ্রেশ করুন, এখন আপডেট হচ্ছে</string>
-	<string name="st_about_thanks">যাঁরা Zerion পরীক্ষা করেন, সমস্যা জানান এবং এটিকে আরও ভালো করতে সাহায্য করেন, তাঁদের সবাইকে ধন্যবাদ।</string>
 	<string name="set11_password_checking">পাসওয়ার্ড যাচাই করা হচ্ছে</string>
 	<string name="set11_password_check_failed">এই মুহূর্তে পাসওয়ার্ড যাচাই করা যায়নি। কিছুই পরিবর্তন করা হয়নি। আবার চেষ্টা করুন।</string>
 	<string name="set11_usb_connected_now">এই মুহূর্তে USB দিয়ে একটি কম্পিউটার সংযুক্ত আছে। USB প্যানিক চালু করার সঙ্গে সঙ্গেই কাজ করবে।</string>
 	<string name="set11_wipe_password_unreadable">মুছে ফেলার পাসওয়ার্ড পড়া যায়নি। Zerion রিস্টার্ট করুন।</string>
 	<string name="set11_password_checks_used_up">পাসওয়ার্ড অনেক বেশিবার যাচাই করা হয়েছে। পরে আবার চেষ্টা করুন।</string>
+	<string name="st_about_motto">গোপনীয়তা একটি অধিকার, কোনো বিশেষ সুবিধা নয়।</string>
 </resources>

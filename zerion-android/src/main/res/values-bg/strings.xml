@@ -3629,10 +3629,10 @@
 	<string name="eth_ux10_swap_checking">Проверява се размяната</string>
 	<string name="eth_ux10_swap_status_checking">Проверява се състоянието</string>
 	<string name="eth_ux10_refresh_running">Опресни, обновява се сега</string>
-	<string name="st_about_thanks">Благодарим на всички, които тестват Zerion, съобщават за проблеми и помагат да стане по-добър.</string>
 	<string name="set11_password_checking">Проверка на паролата</string>
 	<string name="set11_password_check_failed">Паролата не можа да бъде проверена в момента. Нищо не е променено. Опитай отново.</string>
 	<string name="set11_usb_connected_now">В момента има компютър, свързан през USB. USB паниката ще се задейства веднага щом я включиш.</string>
 	<string name="set11_wipe_password_unreadable">Паролата за изтриване не можа да бъде прочетена. Рестартирай Zerion.</string>
 	<string name="set11_password_checks_used_up">Паролата беше проверявана твърде често. Опитай отново по-късно.</string>
+	<string name="st_about_motto">Поверителността е право, а не привилегия.</string>
 </resources>

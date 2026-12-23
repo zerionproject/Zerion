@@ -3629,10 +3629,10 @@
 	<string name="eth_ux10_swap_checking">स्वैप की जाँच हो रही है</string>
 	<string name="eth_ux10_swap_status_checking">स्थिति की जाँच हो रही है</string>
 	<string name="eth_ux10_refresh_running">रिफ़्रेश करें, अभी अपडेट हो रहा है</string>
-	<string name="st_about_thanks">उन सभी का धन्यवाद जो Zerion को परखते हैं, समस्याओं की जानकारी देते हैं और इसे बेहतर बनाने में मदद करते हैं।</string>
 	<string name="set11_password_checking">पासवर्ड जाँचा जा रहा है</string>
 	<string name="set11_password_check_failed">पासवर्ड अभी जाँचा नहीं जा सका। कुछ भी नहीं बदला गया। फिर से कोशिश करें।</string>
 	<string name="set11_usb_connected_now">अभी एक कंप्यूटर USB से जुड़ा है। USB पैनिक चालू करते ही तुरंत कार्रवाई करेगा।</string>
 	<string name="set11_wipe_password_unreadable">वाइप पासवर्ड पढ़ा नहीं जा सका। Zerion को रीस्टार्ट करें।</string>
 	<string name="set11_password_checks_used_up">पासवर्ड बहुत बार जाँचा गया। बाद में फिर से कोशिश करें।</string>
+	<string name="st_about_motto">निजता एक अधिकार है, विशेषाधिकार नहीं।</string>
 </resources>

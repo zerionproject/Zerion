@@ -3493,10 +3493,10 @@
 	<string name="eth_ux10_swap_checking">Menyemak pertukaran</string>
 	<string name="eth_ux10_swap_status_checking">Menyemak status</string>
 	<string name="eth_ux10_refresh_running">Muat semula, sedang dikemas kini</string>
-	<string name="st_about_thanks">Terima kasih kepada semua yang menguji Zerion, melaporkan masalah dan membantu menjadikannya lebih baik.</string>
 	<string name="set11_password_checking">Menyemak kata laluan</string>
 	<string name="set11_password_check_failed">Kata laluan tidak dapat disemak sekarang. Tiada apa-apa yang ditukar. Cuba lagi.</string>
 	<string name="set11_usb_connected_now">Sebuah komputer sedang disambungkan melalui USB sekarang. Panik USB akan bertindak sebaik anda mendayakannya.</string>
 	<string name="set11_wipe_password_unreadable">Kata laluan pemadaman tidak dapat dibaca. Mulakan semula Zerion.</string>
 	<string name="set11_password_checks_used_up">Kata laluan telah disemak terlalu kerap. Cuba lagi kemudian.</string>
+	<string name="st_about_motto">Privasi ialah hak, bukan keistimewaan.</string>
 </resources>

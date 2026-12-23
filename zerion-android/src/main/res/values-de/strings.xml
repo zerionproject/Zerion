@@ -3643,10 +3643,10 @@
 	<string name="eth_ux10_swap_checking">Tausch wird geprüft</string>
 	<string name="eth_ux10_swap_status_checking">Status wird geprüft</string>
 	<string name="eth_ux10_refresh_running">Aktualisieren, wird gerade aktualisiert</string>
-	<string name="st_about_thanks">Danke an alle, die Zerion testen, Probleme melden und helfen, es besser zu machen.</string>
 	<string name="set11_password_checking">Passwort wird geprüft</string>
 	<string name="set11_password_check_failed">Das Passwort konnte gerade nicht geprüft werden. Es wurde nichts geändert. Versuche es noch einmal.</string>
 	<string name="set11_usb_connected_now">Gerade ist ein Computer per USB verbunden. USB-Panik handelt, sobald du sie einschaltest.</string>
 	<string name="set11_wipe_password_unreadable">Das Lösch-Passwort konnte nicht gelesen werden. Starte Zerion neu.</string>
 	<string name="set11_password_checks_used_up">Das Passwort wurde zu oft geprüft. Versuche es später noch einmal.</string>
+	<string name="st_about_motto">Privatsphäre ist ein Recht, kein Privileg.</string>
 </resources>

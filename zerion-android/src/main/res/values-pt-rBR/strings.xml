@@ -3715,10 +3715,10 @@
 	<string name="eth_ux10_swap_checking">Verificando a troca</string>
 	<string name="eth_ux10_swap_status_checking">Verificando o status</string>
 	<string name="eth_ux10_refresh_running">Atualizar, atualizando agora</string>
-	<string name="st_about_thanks">Obrigado a todas as pessoas que testam o Zerion, relatam problemas e ajudam a melhorá-lo.</string>
 	<string name="set11_password_checking">Verificando a senha</string>
 	<string name="set11_password_check_failed">Não foi possível verificar a senha agora. Nada foi alterado. Tente novamente.</string>
 	<string name="set11_usb_connected_now">Há um computador conectado por USB neste momento. O pânico por USB vai agir assim que você o ativar.</string>
 	<string name="set11_wipe_password_unreadable">Não foi possível ler a senha de limpeza. Reinicie o Zerion.</string>
 	<string name="set11_password_checks_used_up">A senha foi verificada vezes demais. Tente novamente mais tarde.</string>
+	<string name="st_about_motto">Privacidade é um direito, não um privilégio.</string>
 </resources>

@@ -3565,10 +3565,10 @@
 	<string name="eth_ux10_swap_checking">正在檢查兌換</string>
 	<string name="eth_ux10_swap_status_checking">正在檢查狀態</string>
 	<string name="eth_ux10_refresh_running">重新整理，正在更新</string>
-	<string name="st_about_thanks">感謝所有測試 Zerion、回報問題並協助改進它的人。</string>
 	<string name="set11_password_checking">正在檢查密碼</string>
 	<string name="set11_password_check_failed">目前無法檢查密碼。未變更任何內容。請再試一次。</string>
 	<string name="set11_usb_connected_now">目前有電腦透過 USB 連線。USB 緊急一經開啟就會立即執行。</string>
 	<string name="set11_wipe_password_unreadable">無法讀取清除密碼。請重新啟動 Zerion。</string>
 	<string name="set11_password_checks_used_up">密碼檢查次數過多。請稍後再試。</string>
+	<string name="st_about_motto">隱私是一項權利，而不是特權。</string>
 </resources>

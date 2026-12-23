@@ -3777,10 +3777,10 @@
 	<string name="eth_ux10_swap_checking">Перевірка обміну</string>
 	<string name="eth_ux10_swap_status_checking">Перевірка стану</string>
 	<string name="eth_ux10_refresh_running">Оновити, триває оновлення</string>
-	<string name="st_about_thanks">Дякуємо всім, хто тестує Zerion, повідомляє про проблеми й допомагає зробити його кращим.</string>
 	<string name="set11_password_checking">Перевірка пароля</string>
 	<string name="set11_password_check_failed">Зараз не вдалося перевірити пароль. Нічого не змінено. Спробуйте ще раз.</string>
 	<string name="set11_usb_connected_now">Зараз через USB підключено комп\'ютер. USB-тривога спрацює, щойно ви її увімкнете.</string>
 	<string name="set11_wipe_password_unreadable">Не вдалося прочитати пароль стирання. Перезапустіть Zerion.</string>
 	<string name="set11_password_checks_used_up">Пароль перевіряли надто часто. Спробуйте пізніше.</string>
+	<string name="st_about_motto">Приватність є правом, а не привілеєм.</string>
 </resources>

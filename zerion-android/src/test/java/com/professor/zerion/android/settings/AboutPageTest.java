@@ -46,9 +46,11 @@ public class AboutPageTest {
 		assertEquals(page.getString(R.string.tor_version,
 				BuildConfig.TorVersion), text(page, R.id.TorVersion));
 		assertEquals("zerion.chat", text(page, R.id.st_about_website_url));
-		assertEquals(page.getString(R.string.st_about_thanks),
-				text(page, R.id.st_about_thanks));
-		assertTrue(text(page, R.id.st_about_thanks).contains("Zerion"));
+		assertEquals("ZERION", text(page, R.id.st_about_wordmark));
+		assertEquals("Privacy is a right, not a privilege.",
+				text(page, R.id.st_about_motto));
+		assertEquals("zerion.chat/donate.html",
+				text(page, R.id.st_about_donate_url));
 	}
 
 	@Test

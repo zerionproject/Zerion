@@ -3705,10 +3705,10 @@
 	<string name="eth_ux10_swap_checking">Se verifică schimbul</string>
 	<string name="eth_ux10_swap_status_checking">Se verifică starea</string>
 	<string name="eth_ux10_refresh_running">Reîmprospătează, se actualizează acum</string>
-	<string name="st_about_thanks">Mulțumim tuturor celor care testează Zerion, raportează probleme și ajută la îmbunătățirea lui.</string>
 	<string name="set11_password_checking">Se verifică parola</string>
 	<string name="set11_password_check_failed">Parola nu a putut fi verificată acum. Nu s-a modificat nimic. Încercați din nou.</string>
 	<string name="set11_usb_connected_now">Un computer este conectat prin USB chiar acum. Panica USB va acționa imediat ce o activați.</string>
 	<string name="set11_wipe_password_unreadable">Parola de ștergere nu a putut fi citită. Reporniți Zerion.</string>
 	<string name="set11_password_checks_used_up">Parola a fost verificată de prea multe ori. Încercați din nou mai târziu.</string>
+	<string name="st_about_motto">Confidențialitatea este un drept, nu un privilegiu.</string>
 </resources>

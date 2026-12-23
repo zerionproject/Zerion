@@ -3637,10 +3637,10 @@
 	<string name="eth_ux10_swap_checking">Provjera zamjene</string>
 	<string name="eth_ux10_swap_status_checking">Provjera statusa</string>
 	<string name="eth_ux10_refresh_running">Osvježi, ažurira se sada</string>
-	<string name="st_about_thanks">Hvala svima koji testiraju Zerion, prijavljuju probleme i pomažu da bude bolji.</string>
 	<string name="set11_password_checking">Provjera lozinke</string>
 	<string name="set11_password_check_failed">Lozinku trenutno nije moguće provjeriti. Ništa nije promijenjeno. Pokušaj ponovo.</string>
 	<string name="set11_usb_connected_now">Računar je upravo sada povezan preko USB-a. USB panik će reagovati čim ga uključiš.</string>
 	<string name="set11_wipe_password_unreadable">Lozinku za brisanje nije moguće pročitati. Ponovo pokreni Zerion.</string>
 	<string name="set11_password_checks_used_up">Lozinka je provjeravana previše puta. Pokušaj ponovo kasnije.</string>
+	<string name="st_about_motto">Privatnost je pravo, a ne privilegija.</string>
 </resources>

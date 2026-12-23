@@ -57,6 +57,9 @@ public class AboutFragment extends Fragment {
 				SettingsLinks.PRIVACY_POLICY);
 		view.findViewById(R.id.st_about_disclosure).setOnClickListener(v ->
 				showDisclosureOptions());
+		TextView donation = view.findViewById(R.id.st_about_donate_url);
+		donation.setText(SettingsLinks.shown(
+				DonationDialogFragment.DONATION_URL));
 		view.findViewById(R.id.st_about_donate_copy).setOnClickListener(v ->
 				copyDonationLink());
 		view.findViewById(R.id.st_about_donate_open).setOnClickListener(v ->

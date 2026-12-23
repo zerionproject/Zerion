@@ -3726,10 +3726,10 @@
 	<string name="eth_ux10_swap_checking">בודק את ההחלפה</string>
 	<string name="eth_ux10_swap_status_checking">בודק את המצב</string>
 	<string name="eth_ux10_refresh_running">רענון, מתעדכן כעת</string>
-	<string name="st_about_thanks">תודה לכל מי שבודק את Zerion, מדווח על בעיות ועוזר לשפר אותו.</string>
 	<string name="set11_password_checking">הסיסמה נבדקת</string>
 	<string name="set11_password_check_failed">לא ניתן היה לבדוק את הסיסמה כעת. דבר לא שונה. יש לנסות שוב.</string>
 	<string name="set11_usb_connected_now">מחשב מחובר כעת באמצעות USB. בהלת USB תפעל מיד עם הפעלתה.</string>
 	<string name="set11_wipe_password_unreadable">לא ניתן היה לקרוא את סיסמת המחיקה. יש להפעיל מחדש את Zerion.</string>
 	<string name="set11_password_checks_used_up">הסיסמה נבדקה פעמים רבות מדי. יש לנסות שוב מאוחר יותר.</string>
+	<string name="st_about_motto">פרטיות היא זכות, לא פריבילגיה.</string>
 </resources>

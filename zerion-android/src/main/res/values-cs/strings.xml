@@ -3777,10 +3777,10 @@
 	<string name="eth_ux10_swap_checking">Kontroluje se směna</string>
 	<string name="eth_ux10_swap_status_checking">Kontroluje se stav</string>
 	<string name="eth_ux10_refresh_running">Obnovit, právě se aktualizuje</string>
-	<string name="st_about_thanks">Děkujeme všem, kdo Zerion testují, hlásí problémy a pomáhají ho zlepšovat.</string>
 	<string name="set11_password_checking">Ověřování hesla</string>
 	<string name="set11_password_check_failed">Heslo se teď nepodařilo ověřit. Nic se nezměnilo. Zkuste to znovu.</string>
 	<string name="set11_usb_connected_now">Právě teď je přes USB připojen počítač. Panika přes USB zasáhne, jakmile ji zapnete.</string>
 	<string name="set11_wipe_password_unreadable">Heslo pro vymazání se nepodařilo načíst. Restartujte Zerion.</string>
 	<string name="set11_password_checks_used_up">Heslo se ověřovalo příliš často. Zkuste to znovu později.</string>
+	<string name="st_about_motto">Soukromí je právo, ne výsada.</string>
 </resources>

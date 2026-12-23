@@ -3566,10 +3566,10 @@
 	<string name="eth_ux10_swap_checking">スワップを確認中</string>
 	<string name="eth_ux10_swap_status_checking">状況を確認中</string>
 	<string name="eth_ux10_refresh_running">更新、現在更新中</string>
-	<string name="st_about_thanks">Zerion をテストし、問題を報告し、改善に協力してくださるすべての方に感謝します。</string>
 	<string name="set11_password_checking">パスワードを確認しています</string>
 	<string name="set11_password_check_failed">現在パスワードを確認できませんでした。何も変更されていません。もう一度お試しください。</string>
 	<string name="set11_usb_connected_now">現在、コンピューターが USB で接続されています。USB パニックは有効にするとすぐに作動します。</string>
 	<string name="set11_wipe_password_unreadable">消去パスワードを読み取れませんでした。Zerion を再起動してください。</string>
 	<string name="set11_password_checks_used_up">パスワードの確認回数が多すぎます。しばらくしてからもう一度お試しください。</string>
+	<string name="st_about_motto">プライバシーは権利であり、特権ではありません。</string>
 </resources>

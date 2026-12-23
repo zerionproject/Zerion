@@ -3705,10 +3705,10 @@
 	<string name="eth_ux10_swap_checking">Verifica dello scambio</string>
 	<string name="eth_ux10_swap_status_checking">Verifica dello stato</string>
 	<string name="eth_ux10_refresh_running">Aggiorna, aggiornamento in corso</string>
-	<string name="st_about_thanks">Grazie a tutte le persone che provano Zerion, segnalano problemi e aiutano a migliorarlo.</string>
 	<string name="set11_password_checking">Verifica della password</string>
 	<string name="set11_password_check_failed">Non è stato possibile verificare la password in questo momento. Non è stato modificato nulla. Riprova.</string>
 	<string name="set11_usb_connected_now">In questo momento un computer è collegato tramite USB. Il panico USB agirà appena lo attivi.</string>
 	<string name="set11_wipe_password_unreadable">Impossibile leggere la password di cancellazione. Riavvia Zerion.</string>
 	<string name="set11_password_checks_used_up">La password è stata verificata troppe volte. Riprova più tardi.</string>
+	<string name="st_about_motto">La privacy è un diritto, non un privilegio.</string>
 </resources>

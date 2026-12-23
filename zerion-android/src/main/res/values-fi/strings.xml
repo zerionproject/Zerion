@@ -3611,10 +3611,10 @@
 	<string name="eth_ux10_swap_checking">Tarkistetaan vaihtoa</string>
 	<string name="eth_ux10_swap_status_checking">Tarkistetaan tilaa</string>
 	<string name="eth_ux10_refresh_running">Päivitä, päivitetään nyt</string>
-	<string name="st_about_thanks">Kiitos kaikille, jotka testaavat Zerionia, ilmoittavat ongelmista ja auttavat tekemään siitä paremman.</string>
 	<string name="set11_password_checking">Tarkistetaan salasanaa</string>
 	<string name="set11_password_check_failed">Salasanaa ei voitu tarkistaa juuri nyt. Mitään ei muutettu. Yritä uudelleen.</string>
 	<string name="set11_usb_connected_now">Tietokone on juuri nyt yhdistetty USB:llä. USB-paniikki toimii heti, kun otat sen käyttöön.</string>
 	<string name="set11_wipe_password_unreadable">Tyhjennyssalasanaa ei voitu lukea. Käynnistä Zerion uudelleen.</string>
 	<string name="set11_password_checks_used_up">Salasana tarkistettiin liian monta kertaa. Yritä myöhemmin uudelleen.</string>
+	<string name="st_about_motto">Yksityisyys on oikeus, ei etuoikeus.</string>
 </resources>

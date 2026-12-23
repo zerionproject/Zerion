@@ -3616,10 +3616,10 @@
 	<string name="eth_ux10_swap_checking">Verificacion de l’escambi</string>
 	<string name="eth_ux10_swap_status_checking">Verificacion de l’estat</string>
 	<string name="eth_ux10_refresh_running">Actualizar, mesa a jorn en cors</string>
-	<string name="st_about_thanks">Mercé a totas las personas que pròvan Zerion, senhalan de problèmas e ajudan a lo melhorar.</string>
 	<string name="set11_password_checking">Verificacion del senhal</string>
 	<string name="set11_password_check_failed">Lo senhal a pas pogut èsser verificat pel moment. Res es pas estat modificat. Tornatz ensajar.</string>
 	<string name="set11_usb_connected_now">Un ordenador es connectat per USB en aqueste moment. L\'urgéncia USB agirà tre que l\'activaretz.</string>
 	<string name="set11_wipe_password_unreadable">Lo senhal d\'escafament a pas pogut èsser legit. Reaviatz Zerion.</string>
 	<string name="set11_password_checks_used_up">Lo senhal es estat verificat tròp sovent. Tornatz ensajar pus tard.</string>
+	<string name="st_about_motto">La vida privada es un drech, pas un privilègi.</string>
 </resources>

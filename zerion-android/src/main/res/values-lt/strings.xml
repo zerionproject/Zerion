@@ -3777,10 +3777,10 @@
 	<string name="eth_ux10_swap_checking">Tikrinamas keitimas</string>
 	<string name="eth_ux10_swap_status_checking">Tikrinama būsena</string>
 	<string name="eth_ux10_refresh_running">Atnaujinti, dabar atnaujinama</string>
-	<string name="st_about_thanks">Dėkojame visiems, kurie išbando Zerion, praneša apie problemas ir padeda tobulinti programėlę.</string>
 	<string name="set11_password_checking">Tikrinamas slaptažodis</string>
 	<string name="set11_password_check_failed">Šiuo metu slaptažodžio patikrinti nepavyko. Niekas nepakeista. Bandykite dar kartą.</string>
 	<string name="set11_usb_connected_now">Šiuo metu per USB prijungtas kompiuteris. USB panikos apsauga suveiks, kai tik ją įjungsite.</string>
 	<string name="set11_wipe_password_unreadable">Nepavyko nuskaityti ištrynimo slaptažodžio. Paleiskite Zerion iš naujo.</string>
 	<string name="set11_password_checks_used_up">Slaptažodis tikrintas per daug kartų. Bandykite dar kartą vėliau.</string>
+	<string name="st_about_motto">Privatumas yra teisė, o ne privilegija.</string>
 </resources>

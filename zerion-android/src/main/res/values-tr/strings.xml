@@ -3638,10 +3638,10 @@
 	<string name="eth_ux10_swap_checking">Takas denetleniyor</string>
 	<string name="eth_ux10_swap_status_checking">Durum denetleniyor</string>
 	<string name="eth_ux10_refresh_running">Yenile, şimdi güncelleniyor</string>
-	<string name="st_about_thanks">Zerion\'u test eden, sorunları bildiren ve onu daha iyi hâle getirmeye yardım eden herkese teşekkürler.</string>
 	<string name="set11_password_checking">Parola denetleniyor</string>
 	<string name="set11_password_check_failed">Parola şu anda denetlenemedi. Hiçbir şey değiştirilmedi. Yeniden deneyin.</string>
 	<string name="set11_usb_connected_now">Şu anda USB ile bir bilgisayar bağlı. USB paniği, etkinleştirdiğiniz anda devreye girer.</string>
 	<string name="set11_wipe_password_unreadable">Silme parolası okunamadı. Zerion\'u yeniden başlatın.</string>
 	<string name="set11_password_checks_used_up">Parola çok fazla kez denetlendi. Daha sonra yeniden deneyin.</string>
+	<string name="st_about_motto">Gizlilik bir haktır, ayrıcalık değil.</string>
 </resources>

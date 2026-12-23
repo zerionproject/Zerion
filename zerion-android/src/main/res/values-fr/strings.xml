@@ -3708,10 +3708,10 @@ copies des messages que vous envoyez.
 	<string name="eth_ux10_swap_checking">Vérification de l\'échange</string>
 	<string name="eth_ux10_swap_status_checking">Vérification de l\'état</string>
 	<string name="eth_ux10_refresh_running">Actualiser, mise à jour en cours</string>
-	<string name="st_about_thanks">Merci à toutes les personnes qui testent Zerion, signalent des problèmes et aident à l\'améliorer.</string>
 	<string name="set11_password_checking">Vérification du mot de passe</string>
 	<string name="set11_password_check_failed">Le mot de passe n\'a pas pu être vérifié pour le moment. Rien n\'a été modifié. Réessayez.</string>
 	<string name="set11_usb_connected_now">Un ordinateur est connecté en USB en ce moment. La panique USB agira dès que vous l\'activerez.</string>
 	<string name="set11_wipe_password_unreadable">Impossible de lire le mot de passe d\'effacement. Redémarrez Zerion.</string>
 	<string name="set11_password_checks_used_up">Le mot de passe a été vérifié trop souvent. Réessayez plus tard.</string>
+	<string name="st_about_motto">La vie privée est un droit, pas un privilège.</string>
 </resources>

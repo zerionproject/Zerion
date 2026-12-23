@@ -3636,10 +3636,10 @@
 	<string name="eth_ux10_swap_checking">Sjekker byttet</string>
 	<string name="eth_ux10_swap_status_checking">Sjekker statusen</string>
 	<string name="eth_ux10_refresh_running">Oppdater, oppdaterer nå</string>
-	<string name="st_about_thanks">Takk til alle som tester Zerion, melder fra om problemer og hjelper til med å gjøre appen bedre.</string>
 	<string name="set11_password_checking">Kontrollerer passordet</string>
 	<string name="set11_password_check_failed">Passordet kunne ikke kontrolleres akkurat nå. Ingenting ble endret. Prøv igjen.</string>
 	<string name="set11_usb_connected_now">En datamaskin er koblet til med USB akkurat nå. USB-panikk handler så snart du slår den på.</string>
 	<string name="set11_wipe_password_unreadable">Slettepassordet kunne ikke leses. Start Zerion på nytt.</string>
 	<string name="set11_password_checks_used_up">Passordet er kontrollert for mange ganger. Prøv igjen senere.</string>
+	<string name="st_about_motto">Personvern er en rettighet, ikke et privilegium.</string>
 </resources>

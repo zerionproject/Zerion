@@ -3639,10 +3639,10 @@
 	<string name="eth_ux10_swap_checking">Proverava se zamena</string>
 	<string name="eth_ux10_swap_status_checking">Proverava se status</string>
 	<string name="eth_ux10_refresh_running">Osveži, ažurira se sada</string>
-	<string name="st_about_thanks">Hvala svima koji testiraju Zerion, prijavljuju probleme i pomažu da bude bolji.</string>
 	<string name="set11_password_checking">Provera lozinke</string>
 	<string name="set11_password_check_failed">Lozinku trenutno nije moguće proveriti. Ništa nije promenjeno. Pokušaj ponovo.</string>
 	<string name="set11_usb_connected_now">Računar je upravo sada povezan preko USB-a. USB panika će reagovati čim je uključiš.</string>
 	<string name="set11_wipe_password_unreadable">Lozinku za brisanje nije moguće pročitati. Ponovo pokreni Zerion.</string>
 	<string name="set11_password_checks_used_up">Lozinka je proveravana previše puta. Pokušaj ponovo kasnije.</string>
+	<string name="st_about_motto">Privatnost je pravo, a ne privilegija.</string>
 </resources>

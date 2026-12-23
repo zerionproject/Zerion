@@ -3627,10 +3627,10 @@
 	<string name="eth_ux10_swap_checking">Comprobando o intercambio</string>
 	<string name="eth_ux10_swap_status_checking">Comprobando o estado</string>
 	<string name="eth_ux10_refresh_running">Actualizar, actualizando agora</string>
-	<string name="st_about_thanks">Grazas a todas as persoas que proban Zerion, informan de problemas e axudan a melloralo.</string>
 	<string name="set11_password_checking">Comprobando o contrasinal</string>
 	<string name="set11_password_check_failed">Non se puido comprobar o contrasinal neste momento. Non se cambiou nada. Inténtao de novo.</string>
 	<string name="set11_usb_connected_now">Hai un ordenador conectado por USB agora mesmo. O pánico por USB actuará en canto o actives.</string>
 	<string name="set11_wipe_password_unreadable">Non se puido ler o contrasinal de borrado. Reinicia Zerion.</string>
 	<string name="set11_password_checks_used_up">O contrasinal comprobouse demasiadas veces. Inténtao de novo máis tarde.</string>
+	<string name="st_about_motto">A privacidade é un dereito, non un privilexio.</string>
 </resources>
