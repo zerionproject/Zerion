@@ -267,7 +267,13 @@ concern with no fund-loss exposure.
   index` on mainnet.
 - **Fresh address per receive** with a gap limit of 20; the scan returns the first
   unused receive address and the receive index is persisted. Change goes to a
-  fresh change address.
+  fresh change address. At or above the saved receive or change position, a
+  position counts as used only after one transaction from its history was
+  fetched, its id was recomputed from its bytes, and one of its outputs pays
+  to that position's script (`BtcWallet.provenUsed`, at most 4 transactions
+  tried per position, each position proven once per open wallet). A history
+  answer without such a transaction raises no position and does not extend
+  the scan past the gap limit; coins listed there still count in the balance.
 - **Address-reuse avoidance.** Fresh change addresses; the privacy analyzer flags
   reuse.
 - **Silent Payments (receive).** Implemented but disabled by default (see below).

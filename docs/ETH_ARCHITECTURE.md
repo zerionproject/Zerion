@@ -335,11 +335,21 @@ never a send node and a built-in send node is never read from
 - **Cross-check** (`EthCrossCheck`, `EthNetworkSource`). The two read sources
   are asked the same questions. Their heads must be within 3 blocks
   (`MAX_HEAD_SPREAD`), and balances, contract calls, code, receipts and logs
-  are read at the lower head and must be equal on both. Nonces take the higher
-  pending reading and must be plausible against the wallet's own unmined count
-  (`EthNonce.plausible`). The finalized block is the lower of the two. A
+  are read at the lower head and must be equal on both. Nonces carry both the
+  higher and the lower pending reading and must be plausible against the
+  wallet's own unmined count (`EthNonce.plausible`); which of the two a new
+  send uses is described under Nonces below. The finalized block is the lower
+  of the two. A
   disagreement or an unavailable source yields no value; the screen keeps the
-  last known good value marked as not confirmed (`EthCrossCheck.Kept`).
+  last known good value marked as not confirmed (`EthCrossCheck.Kept`). A
+  read that is refused for a disagreement is never asked again on another pair
+  inside the same read. When the same pair of built-in or added read sources
+  (not a pair with an own node) has disagreed three times in a row, each at
+  least 10 seconds after the one before and none more than 10 minutes after
+  the one before, one member is rested like a source that failed
+  (`EthEndpointConfig.Health.disagreed`): the lower-ranked one first, and when
+  the pair that follows disagrees three times too, the member both pairs
+  shared. Every accepted value still needs two sources that agree.
   The two sources are asked at the same time (`EthTogether`), each still over
   its own circuit, and every answer is parsed alone by the same strict reader:
   there is no JSON-RPC batch. A balance read groups its questions, at most 4
@@ -390,12 +400,34 @@ never a send node and a built-in send node is never read from
   is checked for it at most every 5 minutes, and with an own node used alone
   the built-in read sources are not contacted for it.
 - **Prices** (`EthPrice`) come from the Kraken public ticker over Tor with
-  their own isolation tag, are used for display and the fee warning only, are
-  checked for plausibility (ETH between 1 and 1,000,000, stablecoins between
-  0.01 and 10), are fetched every 10 minutes plus jitter and count as fresh for
-  one hour. One pair is asked per asset and currency (the asset's symbol
-  followed by `USD` or `EUR`), for ETH and every token of the table, shown or
-  hidden: 8 requests per fetch with DAI, USDT and USDC.
+  their own isolation tag. They are used for display, for the fee warning and
+  for the amount field: when an amount is typed in currency, the price decides
+  how many coins are sent, so a price is bounded before it is used. A
+  stablecoin price (DAI, USDT, USDC) is accepted only between 0.8 and 1.25
+  USD. Its EUR price is accepted only when the same reading carries the ETH
+  price in USD and in EUR, the conversion they give (EUR per USD) lies between
+  0.5 and 1.5, and the EUR price divided by that conversion lies between 0.8
+  and 1.25; otherwise the coin has no EUR price. A stored EUR price outside
+  0.4 to 1.875 is dropped when it is read back. An ETH price must lie between
+  1 and 1,000,000. A new ETH price that differs by more than 30 percent from
+  the last accepted one, while that one is younger than 24 hours, is held
+  (`PriceGuard`): it is not shown and not used for typing an amount until a
+  later reading, at least 10 minutes after the first held one and within 5
+  percent of it, confirms it. A reading back within 30 percent of the last
+  accepted price ends the hold. While a price is held, the value is not shown
+  and the amount field takes coins only. The last accepted price and the held
+  one are kept with their times in the wallet settings inside the vault
+  (`ethPriceGuard`); a price stored by an earlier version counts as the last
+  accepted one. The same rule holds for the Bitcoin price (per currency, in
+  `BtcWalletSettings.accepted`, key `priceGuard`) and the Monero price (in
+  `XmrWalletManager`, key `xmrPriceGuard`). The rule stops a single wrong
+  reading; a source that repeats the same wrong price for ten minutes passes
+  it, and a first reading with nothing to compare it to is accepted. The
+  review always shows the coin amount that is sent. Prices are fetched every
+  10 minutes plus jitter and count as fresh for one hour. One pair is asked
+  per asset and currency (the asset's symbol followed by `USD` or `EUR`), for
+  ETH and every token of the table, shown or hidden: 8 requests per fetch with
+  DAI, USDT and USDC.
 - **Fiat values.** Each asset row shows its balance's value in USD, or in EUR
   when EUR is chosen in the Bitcoin wallet settings, behind the same show or
   hide switch as Bitcoin (shown by default). Without a fresh price the value
@@ -661,9 +693,23 @@ refuses on a mismatch. `EthFeeGuard` sets and bounds every fee:
 - **Limits.** At most 512 records and 64 active ones; a new send is refused
   while a `SIGNED` record is queued. A missing journal is told apart from a
   corrupted one by a marker in settings, and a corrupted journal blocks sending.
-- **Nonces** (`EthNonce`). The next nonce is the higher of the sources' pending
-  nonce and the local floor (one above every nonce the journal has not marked
-  `NOT_SENT`). A send while anything is unmined carries `PREVIOUS_PENDING`.
+- **Nonces** (`EthNonce`). While the journal holds no unmined record, the next
+  nonce is the lower of the two sources' pending readings, never below the
+  mined count both agree on and never below the local floor (one above every
+  nonce the journal has not marked `NOT_SENT`); one source alone cannot raise
+  it. While an unmined record exists, the next nonce is the higher of the
+  sources' pending nonce and the local floor, and the send carries
+  `PREVIOUS_PENDING`. One exception opens a way out for a record that sits
+  above a gap (`EthJournal.openGap`): when both sources agree that the mined
+  count is below the nonce of an unmined record and a nonce below it carries
+  no record other than `NOT_SENT`, the next send takes the lowest such nonce
+  at or above the lower pending reading and carries `GOES_BEFORE_EARLIER`,
+  which the review shows. The nonce of the waiting record itself is never
+  given out again: a record that a send node accepted cannot be shown as not
+  sent, so it stays tracked and can be mined once the gap is filled, or be
+  sped up or cancelled as before. A plan below the local floor is accepted at
+  send time only with that mark, one step, and an unmined record still above
+  it.
 - **Tracking** (`EthPendingTracker`, every 30 s plus jitter while the section is
   open). Receipts are read again for every watched nonce. A changed block or a
   missing receipt returns an included transaction to `SENT` (reorg). A
@@ -1694,6 +1740,10 @@ different operators.
   that are too high. The pool paid from and
   the pool paid out from are `Available` and not `trading_halted` on both
   nodes, and the swap is at most 5,000 USD or 1 percent of the smaller pool.
+  The value in USD comes from the price both nodes give, so a second limit
+  that no node can move is compiled in, in units of the asset paid from
+  (`ThorCrossCheck.coinLimit1e8`): 0.25 BTC, 5 ETH, and 5,500 of DAI, USDT or
+  USDC.
   `trading_halted` closes a pool in every direction, also for swaps between
   the user's own wallets.
   A swap to `THOR.RUNE` uses one pool only, so the pool paid from alone sets
@@ -1701,8 +1751,8 @@ different operators.
 - Each quote's expiry lies between 5 and 20 minutes ahead; the deposit uses the
   earliest of both quotes and 15 minutes from now.
 - These checks, the 150 basis point agreement, the tolerance, the fee and
-  minimum rules and the 5,000 USD or 1 percent size limit apply in every
-  direction, including to and from Bitcoin.
+  minimum rules, the 5,000 USD or 1 percent size limit and the compiled limit
+  per asset apply in every direction, including to and from Bitcoin.
 
 ### Review, approval and deposit
 

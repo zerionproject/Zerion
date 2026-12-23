@@ -52,10 +52,20 @@ release blocker, not a refactor.
    native code. Secrets never appear in exception messages. The release build
    enforces this (`enforceNoLogs`).
 
-4. **Hostile-daemon trust model.** A malicious daemon/server cannot forge
-   ownership of outputs or fabricate valid transactions; cryptographic
-   correctness does not depend on the daemon. It *can* censor, delay, withhold
-   responses, and lie about availability/tip, producing stale or incomplete state.
+4. **Hostile-daemon trust model.** A malicious daemon or node cannot spend the
+   wallet's outputs or make the wallet sign something it did not review; the
+   keys never leave the phone. It *can* censor, delay, withhold responses, and
+   lie about availability/tip, producing stale or incomplete state. A Monero
+   node can also show a payment that does not exist: the wallet library does
+   not check the proof of work of the blocks it scans, so a hostile node that
+   knows one of the wallet's receive addresses can feed it a made-up block
+   with a payment to that address. Such a payment shows as received and counts
+   in the balance until the wallet syncs from an honest node, and a send that
+   tries to spend it is refused by the network. A payment that matters should
+   be checked on a node of your own. A Monero node also answers the fee
+   estimate; a prepared send whose fee is above 0.01 XMR, or above 5 percent
+   of the amount where that is less (never less than 0.002 XMR), is refused
+   before the review (`XmrFeeCeiling`).
    The wallet fails **closed for correctness** (malformed rows are dropped, never
    allowed to fabricate balance/history/a reservation; a send is built against the
    spend wallet's own verified state) and **preserves last-known-good for
@@ -205,8 +215,14 @@ Details in [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md).
 
 4. **A nonce is never reused by accident.** A new plan starts at or above the
    local floor (one above every nonce the journal has not marked `NOT_SENT`)
-   and at or above the sources' pending nonce, and is refused if any other
-   record holds one of its nonces. Only a speed-up or cancel reuses a nonce,
+   and is refused if any other record holds one of its nonces. With no unmined
+   record it starts at the lower of the two sources' pending readings, so one
+   source cannot push it above a gap; with an unmined record it starts at or
+   above the higher one. The only plan below the local floor is one that fills
+   a gap under an unmined record: both sources must agree that the mined count
+   is below that record's nonce, the nonce taken must carry no record other
+   than `NOT_SENT`, and the record above must still be unmined when the plan
+   is sent. Only a speed-up or cancel reuses a nonce,
    only for an unmined record with no mined sibling, and only with both fees
    raised by at least 12.5 percent.
 

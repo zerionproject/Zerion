@@ -36,6 +36,9 @@ Release notes for every published version. The current architecture and its secu
 - Monero wallet: a wallet whose view files on the phone are damaged or incomplete could not be opened and never asked for its password. It now asks for the wallet password and rebuilds the view files from the recovery phrase; the wallet then scans again from its restore height.
 - Bitcoin wallet: "Stop waiting for this payment" could never succeed when the payment had been handed to a node that is no longer configured, so the coins of such a payment stayed held. The configured nodes are now asked instead, and the coins are released only when every one of them answers that it does not have the payment.
 - Bitcoin wallet: the line under the wallet name now follows the node in use. With a node on a private or loopback address it says "Bitcoin, own local node" also when routing is left on Tor, because such a node is contacted directly on the local network.
+- Monero network fee: a prepared send is refused before the review when its network fee is above 0.01 XMR, or above 5 percent of the amount where that is less (never less than 0.002 XMR). The node in use answers the fee estimate, and until now the wallet used it without a limit; Max no longer shrinks the amount to fit such a fee.
+- Prices: when you type an amount in currency, the price decides how many coins are sent. A stablecoin price is now used only between 0.8 and 1.25 USD (in EUR after conversion), and a Bitcoin, Ether or Monero price that differs by more than 30 percent from the last one of the past 24 hours is not shown and not used until a later reading, at least 10 minutes apart, confirms it within 5 percent. Until then the amount field takes coins only.
+- Monero history: an incoming payment that its sender locked until a later block or time shows as Locked, not as Confirmed, until the lock has ended.
 
 ## 3.0.19 (November 2026)
 

@@ -274,12 +274,31 @@ Zerion-vetted onion node set, the default, never marked "trusted"), **CUSTOM**
 (user-added remote nodes over Tor), and **DIRECT** (an explicit clearnet node,
 reduced privacy, exclusive and opt-in behind a warning). The vetted onion node
 set is defined in code, not in configuration. Failover is sequential and
-bounded. A daemon is never trusted for cryptographic correctness — it cannot
-forge ownership of outputs or fabricate transactions. It can, however, censor,
-delay, withhold responses, and lie about tip/availability, producing stale or
-incomplete state; against that the wallet fails closed for correctness and
-preserves the last known good balance/history rather than replacing it with an
-empty or degraded one on a transient error.
+bounded. Among the vetted nodes the one tried first is drawn at random once
+per app start with a secure random source (`XmrNodeSelector.vettedOrder`), so
+default users do not all start at the same node; the others follow in the
+listed order, and an own, custom or direct node choice is untouched. A daemon
+cannot spend the wallet's outputs or make the wallet sign something it did not
+review. It can censor, delay, withhold responses, and lie about
+tip/availability, producing stale or incomplete state; against that the wallet
+fails closed for correctness and preserves the last known good balance/history
+rather than replacing it with an empty or degraded one on a transient error.
+A daemon can also show a payment that does not exist. The wallet library does
+not check the proof of work of the blocks it scans, so a hostile node that
+knows one of the wallet's receive addresses can feed it a made-up block that
+pays to that address. Such a payment shows as received and counts in the
+balance until the wallet syncs from an honest node; a send that tries to spend
+it is refused by the network. Check a payment that matters on a node of your
+own. A daemon also answers the fee estimate, and the wallet library uses it.
+A prepared send is refused before the review when its fee is above 0.01 XMR,
+or above 5 percent of the amount where that is less, with a floor of 0.002 XMR
+so that small payments still work (`XmrFeeCeiling`, checked in
+`XmrSendSnapshot` and again before relay); Max is held to the same rule and
+does not shrink the amount to fit such a fee. An incoming payment whose unlock
+time set by the sender is still ahead (a block height above the chain height,
+or a clock time more than 120 seconds ahead) shows as locked, not as
+confirmed (`XmrTxInfo.lockedBySender`); what can be spent is still what the
+wallet library reports as unlocked.
 
 Tor and TLS are separate properties. The Tor path is a SOCKS5 proxy
 (`socks5://` from `XmrTorIsolation`) that hands the daemon hostname to Tor as a
@@ -336,7 +355,13 @@ is sent to the price endpoint, and a stale or missing price never blocks a send 
 it degrades to native-XMR-only operation and can never alter or block the signed
 transaction (the reviewed and relayed amounts are always the exact atomic-piconero
 values, never derived from a live rate at send time). Amount arithmetic uses exact
-decimal handling (atomic piconero via BigDecimal).
+decimal handling (atomic piconero via BigDecimal). Because a typed currency
+amount is converted with this price, a new price that differs by more than 30
+percent from the last accepted one, while that one is younger than 24 hours,
+is not shown and not used until a later reading, at least 10 minutes after the
+first held one and within 5 percent of it, confirms it (`PriceGuard`, the same
+rule as for Bitcoin and Ethereum, described in `ETH_ARCHITECTURE.md`). Until
+then the amount field takes XMR only.
 
 ## Intentionally absent / deferred
 
