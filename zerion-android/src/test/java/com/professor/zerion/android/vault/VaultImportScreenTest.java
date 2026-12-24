@@ -423,6 +423,31 @@ public class VaultImportScreenTest {
 	}
 
 	@Test
+	public void aFileWithoutItemsEndsAsDoneWithNothingCounted()
+			throws Exception {
+		VaultManager source = vault("wallets only");
+		new WalletStore(source).createWallet(WalletCoin.BTC, "Savings",
+				"abandon abandon abandon ability".toCharArray(), null);
+		byte[] file = exportOf(source);
+		assertEquals(56, file.length);
+		VaultManager target = vault("target");
+		VaultViewModel vm = screens(target);
+
+		assertTrue(vm.readImportFile(picked(file)));
+		runQueued();
+		assertEquals(Phase.FILE_READY, phase(vm));
+		assertTrue(vm.importVault(confirmed(vm), EXPORT.clone()));
+		runQueued();
+
+		ImportState done = vm.getImportState().getValue();
+		assertEquals(Phase.DONE, done.phase);
+		assertEquals(0, done.added);
+		assertEquals(0, done.alreadyPresent);
+		assertEquals(0, done.walletItemsSkipped);
+		assertEquals(0, target.listItems().size());
+	}
+
+	@Test
 	public void cancelStopsARunningImportAndLeavesNothing() throws Exception {
 		byte[] file = exportOf(filledSource());
 		VaultManager target = vault("target");

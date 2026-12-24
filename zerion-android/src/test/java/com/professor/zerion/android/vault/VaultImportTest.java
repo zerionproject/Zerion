@@ -1158,21 +1158,35 @@ public class VaultImportTest {
 		String good = "0f8fad5b-d9cb-469f-a165-70867728950e";
 		String bad = "1f8fad5b-d9cb-469f-a165-70867728950e";
 
+		Map<String, byte[]> names = new LinkedHashMap<>();
+		names.put("1366 bytes that are no text", repeated(1366, 0xFF));
+		names.put("4096 bytes that are no text", repeated(4096, 0xFF));
+		names.put("100 bytes that are no text", repeated(100, 0xFF));
+		names.put("a sequence that is cut off", new byte[] {'a', (byte) 0xC3});
+		names.put("half of a pair", new byte[] {(byte) 0xED, (byte) 0xA0,
+				(byte) 0x80});
+		names.put("a byte that continues nothing", new byte[] {'a',
+				(byte) 0x80, 'b'});
+		Map<String, String> expected = new LinkedHashMap<>();
+		Map<String, String> outcome = new LinkedHashMap<>();
 		for (int format : new int[] {3, 2}) {
-			for (byte[] name : new byte[][] {repeated(1366, 0xFF),
-					repeated(4096, 0xFF), repeated(100, 0xFF),
-					new byte[] {'a', (byte) 0xC3}, new byte[] {(byte) 0xED,
-					(byte) 0xA0, (byte) 0x80}, new byte[] {'a', (byte) 0x80,
-					'b'}}) {
+			for (Map.Entry<String, byte[]> name : names.entrySet()) {
+				String label = "format " + format + ", " + name.getKey();
 				byte[] file = crafted(format, EXPORT, 2, Arrays.asList(
 						entry(good, ItemType.NOTE, "fine", bytes("fine")),
-						withRawName(bad, ItemType.NOTE, name,
+						withRawName(bad, ItemType.NOTE, name.getValue(),
 								bytes("hidden"))));
-				assertEquals("format " + format + " name of " + name.length,
-						Reason.DAMAGED, refusal(target, file, EXPORT));
-				assertEquals(before, stored("target"));
+				expected.put(label, Reason.DAMAGED.name());
+				try {
+					outcome.put(label, "added "
+							+ unconfirmed(target, file, EXPORT).added);
+				} catch (ImportRefusedException e) {
+					outcome.put(label, e.reason.name());
+				}
 			}
 		}
+		assertEquals(expected, outcome);
+		assertEquals(before, stored("target"));
 		byte[] tooLong = crafted(withRawName(bad, ItemType.NOTE,
 				repeated(4097, 'n'), bytes("long")));
 		assertEquals(Reason.DAMAGED, refusal(target, tooLong, EXPORT));
