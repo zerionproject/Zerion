@@ -1349,6 +1349,34 @@ public class VaultImportTest {
 	}
 
 	@Test
+	public void anExportStoppedByOneEntryNamesThatEntry() throws Exception {
+		int limit = VaultManager.MAX_TEXT_ITEM_BYTES;
+		VaultManager note = vault("note");
+		note.addItem(ItemType.NOTE, "small", bytes("small"));
+		note.addItem(ItemType.NOTE, "My long diary", new byte[limit + 1]);
+		VaultManager.ExportTooLargeException tooLong = assertThrows(
+				VaultManager.ExportTooLargeException.class,
+				() -> export(note));
+		assertEquals("My long diary", tooLong.entryName);
+		assertFalse(tooLong.getMessage().contains("diary"));
+
+		VaultManager entry = vault("entry");
+		entry.addItem(ItemType.PASSWORD, "Bank", new byte[limit + 1]);
+		assertEquals("Bank", assertThrows(
+				VaultManager.ExportTooLargeException.class,
+				() -> export(entry)).entryName);
+
+		VaultManager files = vault("files");
+		files.addItem(ItemType.DOCUMENT, "plan.pdf", pattern(3000, 5));
+		files.setExportLimits(1000, 100);
+		assertNull(assertThrows(VaultManager.ExportTooLargeException.class,
+				() -> export(files)).entryName);
+		files.setExportLimits(VaultManager.MAX_EXPORT_FILE_BYTES, 0);
+		assertNull(assertThrows(VaultManager.ExportTooLargeException.class,
+				() -> export(files)).entryName);
+	}
+
+	@Test
 	public void aLockBetweenTwoItemsStopsTheImportWithoutWaitingForIt()
 			throws Exception {
 		VaultManager source = vault("source");

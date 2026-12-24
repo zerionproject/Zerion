@@ -2129,8 +2129,16 @@ public class VaultManager
 
 	public static final class ExportTooLargeException extends IOException {
 
+		@Nullable
+		public final String entryName;
+
 		ExportTooLargeException() {
+			this(null);
+		}
+
+		ExportTooLargeException(@Nullable String entryName) {
 			super("Vault too large for one export file");
+			this.entryName = entryName;
 		}
 	}
 
@@ -2218,9 +2226,11 @@ public class VaultManager
 
 			for (VaultItem item : items) {
 				byte[] content = getItemContent(item.id);
-				if (content.length > maxContentBytes(item.type)) {
+				long most = maxContentBytes(item.type);
+				if (content.length > most) {
 					SecureMemory.shred(content);
-					throw new ExportTooLargeException();
+					throw new ExportTooLargeException(
+							most == MAX_TEXT_ITEM_BYTES ? item.name : null);
 				}
 
 				byte[] metadata = item.serializeMetadata();

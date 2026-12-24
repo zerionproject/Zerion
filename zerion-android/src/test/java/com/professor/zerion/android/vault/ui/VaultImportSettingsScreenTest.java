@@ -152,6 +152,31 @@ public class VaultImportSettingsScreenTest {
 	}
 
 	@Test
+	public void anExportStoppedByOneEntryIsShownAsAScreenThatStays()
+			throws Exception {
+		String text = vault.getString(R.string.imp13_export_entry_too_large,
+				"My long diary");
+		Method show = VaultSettingsFragment.class.getDeclaredMethod(
+				"showExportRefusal", String.class);
+		show.setAccessible(true);
+		show.invoke(settings, text);
+		idle();
+
+		AlertDialog shown = (AlertDialog) ShadowDialog.getLatestDialog();
+		assertTrue(shown.isShowing());
+		assertEquals(vault.getString(R.string.vault_settings_export),
+				title(shown));
+		assertEquals(text, message(shown));
+		assertTrue(message(shown).contains("My long diary"));
+		assertEquals(vault.getString(R.string.ok),
+				shown.getButton(AlertDialog.BUTTON_POSITIVE).getText()
+						.toString());
+		shown.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+		idle();
+		assertFalse(shown.isShowing());
+	}
+
+	@Test
 	public void everyStepOfAnImportHasItsScreen() throws Exception {
 		Dialog reading = shown(ImportState.in(ImportState.Phase.READING));
 		assertTrue(reading.isShowing());

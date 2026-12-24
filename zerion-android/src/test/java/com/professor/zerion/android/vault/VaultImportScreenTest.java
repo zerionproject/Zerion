@@ -447,6 +447,79 @@ public class VaultImportScreenTest {
 		assertEquals(0, target.listItems().size());
 	}
 
+	private List<String> exportRefusal(VaultManager m) {
+		VaultViewModel vm = screens(m);
+		List<String> seen = new java.util.ArrayList<>();
+		vm.exportVault(confirmed(vm), EXPORT.clone(),
+				new VaultViewModel.ExportCallback() {
+					@Override
+					public void onExportSuccess(byte[] data) {
+						seen.add("saved");
+					}
+
+					@Override
+					public void onExportError(String error) {
+						seen.add("toast: " + error);
+					}
+
+					@Override
+					public void onExportEntryTooLarge(String message) {
+						seen.add("dialog: " + message);
+					}
+				});
+		runQueued();
+		return seen;
+	}
+
+	@Test
+	public void anExportStoppedByOneEntryShowsItsNameCleanedAndCut()
+			throws Exception {
+		byte[] tooLong = new byte[VaultManager.MAX_TEXT_ITEM_BYTES + 1];
+		String forty = "0123456789012345678901234567890123456789";
+
+		VaultManager shortName = vault("short");
+		shortName.addItem(VaultItem.ItemType.NOTE, "Diary\u202E\n 2026",
+				tooLong);
+		assertEquals(Collections.singletonList("dialog: " + app.getString(
+				R.string.imp13_export_entry_too_large, "Diary 2026")),
+				exportRefusal(shortName));
+		assertTrue(app.getString(R.string.imp13_export_entry_too_large,
+				"Diary 2026").startsWith("The entry Diary 2026 is larger"));
+
+		VaultManager exact = vault("exact");
+		exact.addItem(VaultItem.ItemType.PASSWORD, forty, tooLong);
+		assertEquals(Collections.singletonList("dialog: " + app.getString(
+				R.string.imp13_export_entry_too_large, forty)),
+				exportRefusal(exact));
+
+		VaultManager longName = vault("long");
+		longName.addItem(VaultItem.ItemType.PASSWORD,
+				forty + "and more that does not fit", tooLong);
+		assertEquals(Collections.singletonList("dialog: " + app.getString(
+				R.string.imp13_export_entry_too_large, forty + "\u2026")),
+				exportRefusal(longName));
+
+		VaultManager sealed = vault("sealed");
+		sealed.addItem(VaultItem.ItemType.NOTE,
+				com.professor.zerion.android.vault.crypto.ProtectedNoteCodec
+						.TITLE_PREFIX + "Letters", tooLong);
+		assertEquals(Collections.singletonList("dialog: " + app.getString(
+				R.string.imp13_export_entry_too_large, "Letters")),
+				exportRefusal(sealed));
+
+		VaultManager noName = vault("no name");
+		noName.addItem(VaultItem.ItemType.NOTE, "\u202E\n", tooLong);
+		assertEquals(Collections.singletonList("toast: " + app.getString(
+				R.string.imp13_export_too_large)), exportRefusal(noName));
+
+		VaultManager wholeVault = vault("whole");
+		wholeVault.addItem(VaultItem.ItemType.DOCUMENT, "plan.pdf",
+				new byte[3000]);
+		wholeVault.setExportLimits(1000, 100);
+		assertEquals(Collections.singletonList("toast: " + app.getString(
+				R.string.imp13_export_too_large)), exportRefusal(wholeVault));
+	}
+
 	@Test
 	public void cancelStopsARunningImportAndLeavesNothing() throws Exception {
 		byte[] file = exportOf(filledSource());

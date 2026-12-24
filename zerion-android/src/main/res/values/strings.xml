@@ -3757,4 +3757,5 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="imp13_fail_busy">An import is already running.</string>
 	<string name="imp13_export_explained">Saves one encrypted file, protected by a password you set. The file holds the notes, media, documents, passwords and bookmarks of this vault, and Import can add them to a vault again.\n\nWallets are not in the file. Restore a wallet from its recovery phrase.\n\nVault settings are not in the file.</string>
 	<string name="imp13_export_too_large">The vault is too large to export on this phone.</string>
+	<string name="imp13_export_entry_too_large">The entry %1$s is larger than 1 MB, so the vault cannot be exported. Shorten or delete it, then export again.</string>
 </resources>

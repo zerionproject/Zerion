@@ -203,7 +203,25 @@ public class VaultSettingsFragment extends BaseFragment {
 								R.string.vault_settings_export_failed)
 								: error);
 					}
+
+					@Override
+					public void onExportEntryTooLarge(String message) {
+						showExportRefusal(message);
+					}
 				});
+	}
+
+	private void showExportRefusal(String message) {
+		android.app.Activity host = getActivity();
+		if (host == null) return;
+		host.runOnUiThread(() -> {
+			if (!isAdded() || getView() == null) return;
+			new SecureAlertDialogBuilder(requireContext())
+					.setTitle(R.string.vault_settings_export)
+					.setMessage(message)
+					.setPositiveButton(R.string.ok, null)
+					.show();
+		});
 	}
 
 	private void showOnUiThread(String msg) {

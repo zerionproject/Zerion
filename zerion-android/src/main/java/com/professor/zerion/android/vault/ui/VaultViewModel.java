@@ -5747,8 +5747,16 @@ public class VaultViewModel extends AndroidViewModel {
 				callback.onExportError(text(NewPassword.refuses(e)
 						? R.string.vault_password_rule
 						: R.string.vault_document_export_generic_failed));
-			} catch (VaultManager.ExportTooLargeException
-					| OutOfMemoryError e) {
+			} catch (VaultManager.ExportTooLargeException e) {
+				String entry = exportEntryLabel(e.entryName);
+				if (entry == null) {
+					callback.onExportError(
+							text(R.string.imp13_export_too_large));
+				} else {
+					callback.onExportEntryTooLarge(getApplication().getString(
+							R.string.imp13_export_entry_too_large, entry));
+				}
+			} catch (OutOfMemoryError e) {
 				callback.onExportError(text(R.string.imp13_export_too_large));
 			} catch (Exception e) {
 				callback.onExportError(text(R.string.vault_document_export_generic_failed));
@@ -5758,9 +5766,30 @@ public class VaultViewModel extends AndroidViewModel {
 		});
 	}
 
+	static final int MAX_EXPORT_ENTRY_LABEL = 40;
+
+	@Nullable
+	static String exportEntryLabel(@Nullable String name) {
+		if (name == null) return null;
+		String clean = com.professor.zerion.android.util.DisplayNames.clean(
+				com.professor.zerion.android.vault.util.NotePreview
+						.title(name)).trim();
+		if (clean.isEmpty()) return null;
+		if (clean.codePointCount(0, clean.length())
+				<= MAX_EXPORT_ENTRY_LABEL) {
+			return clean;
+		}
+		return clean.substring(0, clean.offsetByCodePoints(0,
+				MAX_EXPORT_ENTRY_LABEL)).trim() + '\u2026';
+	}
+
 	public interface ExportCallback {
 		void onExportSuccess(byte[] data);
 		void onExportError(String error);
+
+		default void onExportEntryTooLarge(String message) {
+			onExportError(message);
+		}
 	}
 
 	public static final class ImportState {
