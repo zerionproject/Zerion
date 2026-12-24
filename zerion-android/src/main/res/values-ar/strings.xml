@@ -1506,7 +1506,6 @@
 	<string name="vault_settings_enter_current_password">أدخل كلمة المرور الحالية</string>
 	<string name="vault_settings_password_changed">تم تغيير كلمة المرور بنجاح</string>
 	<string name="vault_settings_clipboard_timeout_title">مهلة مسح الحافظة</string>
-	<string name="vault_export_message">ينشئ نسخة احتياطية مشفّرة من الخزنة، محمية بكلمة مرور تعيّنها.</string>
 	<string name="vault_export_action">تصدير</string>
 	<string name="vault_export_password_title">تعيين كلمة مرور التصدير</string>
 	<string name="vault_export_password_message">أدخل كلمة مرور لتشفير نسخة خزنتك الاحتياطية</string>

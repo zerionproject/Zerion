@@ -1762,7 +1762,6 @@
 	<string name="vault_settings_enter_current_password">လက်ရှိ စကားဝှက်ကို ထည့်ပါ</string>
 	<string name="vault_settings_password_changed">စကားဝှက်ကို အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ</string>
 	<string name="vault_settings_clipboard_timeout_title">ကလစ်ဘုတ် ရှင်းလင်းမည့်အချိန်</string>
-	<string name="vault_export_message">သင်သတ်မှတ်သော စကားဝှက်ဖြင့် ကာကွယ်ထားသည့် လုံခြုံသေတ္တာ၏ ကုဒ်ဝှက် အရန်ကူးယူမှု တစ်ခု ဖန်တီးသည်။</string>
 	<string name="vault_export_action">ထုတ်ယူမည်</string>
 	<string name="vault_export_password_title">ထုတ်ယူမှု စကားဝှက် သတ်မှတ်ပါ</string>
 	<string name="vault_export_password_message">သင့်လုံခြုံသေတ္တာ အရန်သိမ်းဆည်းမှုကို ကုဒ်ဝှက်ရန် စကားဝှက်တစ်ခု ထည့်ပါ</string>

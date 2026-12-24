@@ -1907,7 +1907,6 @@
 	<string name="vault_settings_enter_current_password">Zadajte aktuálne heslo</string>
 	<string name="vault_settings_password_changed">Heslo bolo úspešne zmenené</string>
 	<string name="vault_settings_clipboard_timeout_title">Časový limit vymazania schránky</string>
-	<string name="vault_export_message">Vytvorí šifrovanú zálohu trezoru chránenú heslom, ktoré nastavíte.</string>
 	<string name="vault_export_action">Exportovať</string>
 	<string name="vault_export_password_title">Nastaviť heslo exportu</string>
 	<string name="vault_export_password_message">Zadajte heslo na zašifrovanie zálohy trezoru</string>

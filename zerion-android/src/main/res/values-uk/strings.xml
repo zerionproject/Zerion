@@ -1907,7 +1907,6 @@
 	<string name="vault_settings_enter_current_password">Введіть поточний пароль</string>
 	<string name="vault_settings_password_changed">Пароль успішно змінено</string>
 	<string name="vault_settings_clipboard_timeout_title">Час до очищення буфера обміну</string>
-	<string name="vault_export_message">Створює зашифровану резервну копію сховища, захищену паролем, який Ви задасте.</string>
 	<string name="vault_export_action">Експортувати</string>
 	<string name="vault_export_password_title">Установіть пароль експорту</string>
 	<string name="vault_export_password_message">Введіть пароль, щоб зашифрувати резервну копію сховища</string>

@@ -1633,7 +1633,6 @@
 	<string name="vault_settings_enter_current_password">Roit ar ger-tremen a-vremañ</string>
 	<string name="vault_settings_password_changed">Cheñchet eo bet ar ger-tremen</string>
 	<string name="vault_settings_clipboard_timeout_title">Dale skarzhañ ar golver</string>
-	<string name="vault_export_message">Krouiñ a ra ur gopi-wareziñ enkriptet eus ar c\'hofr-kreñv, gwarezet gant ur ger-tremen a termenit.</string>
 	<string name="vault_export_action">Ezporzhiañ</string>
 	<string name="vault_export_password_title">Termeniñ ar ger-tremen ezporzhiañ</string>
 	<string name="vault_export_password_message">Roit ur ger-tremen evit enrinegañ gwared ho kofr-kreñv</string>

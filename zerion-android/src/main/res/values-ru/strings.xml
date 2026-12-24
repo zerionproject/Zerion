@@ -1486,7 +1486,6 @@
 	<string name="vault_settings_enter_current_password">Введите текущий пароль</string>
 	<string name="vault_settings_password_changed">Пароль успешно изменён</string>
 	<string name="vault_settings_clipboard_timeout_title">Время до очистки буфера обмена</string>
-	<string name="vault_export_message">Создаёт зашифрованную резервную копию хранилища, защищённую заданным Вами паролем.</string>
 	<string name="vault_export_action">Экспортировать</string>
 	<string name="vault_export_password_title">Задать пароль экспорта</string>
 	<string name="vault_export_password_message">Введите пароль для шифрования резервной копии хранилища</string>

@@ -1592,7 +1592,6 @@
 	<string name="vault_settings_enter_current_password">Introduz la contraseña actual</string>
 	<string name="vault_settings_password_changed">La contraseña camudóse correutamente</string>
 	<string name="vault_settings_clipboard_timeout_title">Tiempu pa llimpiar el cartafueyu</string>
-	<string name="vault_export_message">Crea una copia de seguridá cifrada de la caxa fuerte, protexida por una contraseña que configures.</string>
 	<string name="vault_export_action">Esportar</string>
 	<string name="vault_export_password_title">Configurar la contraseña d\'esportación</string>
 	<string name="vault_export_password_message">Introduz una contraseña pa cifrar la copia de seguridá de la caxa fuerte</string>

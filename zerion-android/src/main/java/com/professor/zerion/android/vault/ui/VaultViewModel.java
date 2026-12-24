@@ -3662,6 +3662,7 @@ public class VaultViewModel extends AndroidViewModel {
 			plainPasswordIds.clear();
 		}
 		cancelKeePassImport();
+		forgetPendingImport();
 		wipeUnsavedNotes();
 		forgetNotePreviews();
 		forgetHomeWallets();
@@ -5480,6 +5481,9 @@ public class VaultViewModel extends AndroidViewModel {
 				callback.onExportError(text(NewPassword.refuses(e)
 						? R.string.vault_password_rule
 						: R.string.vault_document_export_generic_failed));
+			} catch (VaultManager.ExportTooLargeException
+					| OutOfMemoryError e) {
+				callback.onExportError(text(R.string.imp13_export_too_large));
 			} catch (Exception e) {
 				callback.onExportError(text(R.string.vault_document_export_generic_failed));
 			} finally {
@@ -5491,6 +5495,276 @@ public class VaultViewModel extends AndroidViewModel {
 	public interface ExportCallback {
 		void onExportSuccess(byte[] data);
 		void onExportError(String error);
+	}
+
+	public static final class ImportState {
+
+		public enum Phase {
+			IDLE, READING, FILE_READY, IMPORTING, DONE, FAILED
+		}
+
+		public final Phase phase;
+		public final int added;
+		public final int alreadyPresent;
+		public final int walletItemsSkipped;
+		@StringRes
+		public final int failure;
+
+		private ImportState(Phase phase, int added, int alreadyPresent,
+				int walletItemsSkipped, @StringRes int failure) {
+			this.phase = phase;
+			this.added = added;
+			this.alreadyPresent = alreadyPresent;
+			this.walletItemsSkipped = walletItemsSkipped;
+			this.failure = failure;
+		}
+
+		static ImportState in(Phase phase) {
+			return new ImportState(phase, 0, 0, 0, 0);
+		}
+
+		static ImportState done(int added, int alreadyPresent,
+				int walletItemsSkipped) {
+			return new ImportState(Phase.DONE, added, alreadyPresent,
+					walletItemsSkipped, 0);
+		}
+
+		static ImportState failed(@StringRes int failure) {
+			return new ImportState(Phase.FAILED, 0, 0, 0, failure);
+		}
+	}
+
+	private final Object importLock = new Object();
+	private ImportState.Phase importPhase = ImportState.Phase.IDLE;
+	@Nullable
+	private byte[] importFile;
+	private final MutableLiveData<ImportState> importState =
+			new MutableLiveData<>(ImportState.in(ImportState.Phase.IDLE));
+
+	public LiveData<ImportState> getImportState() {
+		return importState;
+	}
+
+	private void moveImportTo(ImportState next) {
+		importPhase = next.phase;
+		importState.postValue(next);
+	}
+
+	public boolean readImportFile(android.net.Uri uri) {
+		boolean unlocked = !vaultManager.isLockedNow();
+		long locks = vaultLocks.get();
+		synchronized (importLock) {
+			if (importPhase == ImportState.Phase.READING
+					|| importPhase == ImportState.Phase.IMPORTING) {
+				return false;
+			}
+			importFile = null;
+			if (!unlocked) {
+				moveImportTo(ImportState.failed(R.string.imp13_fail_locked));
+				return true;
+			}
+			moveImportTo(ImportState.in(ImportState.Phase.READING));
+		}
+		try {
+			dbExecutor.execute(() -> readImportFileNow(uri, locks));
+		} catch (java.util.concurrent.RejectedExecutionException e) {
+			synchronized (importLock) {
+				moveImportTo(ImportState.failed(R.string.imp13_fail_read));
+			}
+		}
+		return true;
+	}
+
+	private void readImportFileNow(android.net.Uri uri, long locks) {
+		byte[] content = null;
+		int failure = 0;
+		try {
+			android.content.ContentResolver resolver =
+					getApplication().getContentResolver();
+			long declared = -1;
+			try (android.database.Cursor c = resolver.query(uri,
+					new String[] {android.provider.OpenableColumns.SIZE},
+					null, null, null)) {
+				if (c != null && c.moveToFirst() && !c.isNull(0)) {
+					declared = c.getLong(0);
+				}
+			} catch (RuntimeException ignored) {
+			}
+			if (declared > VaultManager.MAX_EXPORT_FILE_BYTES) {
+				throw new VaultManager.ImportRefusedException(VaultManager
+						.ImportRefusedException.Reason.TOO_LARGE);
+			}
+			java.io.InputStream in = resolver.openInputStream(uri);
+			if (in == null) throw new IOException("not readable");
+			try (java.io.InputStream source = in) {
+				content = readBackupFile(source, declared,
+						VaultManager.MAX_EXPORT_FILE_BYTES);
+			}
+			VaultManager.requireExportShape(content);
+		} catch (VaultManager.ImportRefusedException e) {
+			failure = importRefusalText(e.reason);
+		} catch (OutOfMemoryError e) {
+			failure = R.string.imp13_fail_memory;
+		} catch (Exception e) {
+			failure = R.string.imp13_fail_read;
+		}
+		boolean unlocked = vaultManager.isUnlocked();
+		synchronized (importLock) {
+			if (importPhase != ImportState.Phase.READING) return;
+			if (failure == 0 && (!unlocked || vaultLocks.get() != locks)) {
+				failure = R.string.imp13_fail_locked;
+			}
+			if (failure != 0 || content == null) {
+				moveImportTo(ImportState.failed(failure != 0 ? failure
+						: R.string.imp13_fail_read));
+				return;
+			}
+			importFile = content;
+			moveImportTo(ImportState.in(ImportState.Phase.FILE_READY));
+		}
+	}
+
+	static byte[] readBackupFile(java.io.InputStream in, long declared,
+			long cap) throws IOException {
+		if (declared > cap) {
+			throw new VaultManager.ImportRefusedException(VaultManager
+					.ImportRefusedException.Reason.TOO_LARGE);
+		}
+		int step = 64 * 1024;
+		byte[] buffer = new byte[declared > 0 ? (int) declared : step];
+		int filled = 0;
+		while (true) {
+			if (filled == buffer.length) {
+				int next = in.read();
+				if (next < 0) break;
+				if (filled >= cap) {
+					throw new VaultManager.ImportRefusedException(VaultManager
+							.ImportRefusedException.Reason.TOO_LARGE);
+				}
+				long grown = Math.min(cap,
+						Math.max(2L * buffer.length, (long) step));
+				buffer = Arrays.copyOf(buffer, (int) grown);
+				buffer[filled++] = (byte) next;
+				continue;
+			}
+			int read = in.read(buffer, filled, buffer.length - filled);
+			if (read < 0) break;
+			filled += read;
+		}
+		return filled == buffer.length ? buffer
+				: Arrays.copyOf(buffer, filled);
+	}
+
+	@StringRes
+	static int importRefusalText(
+			VaultManager.ImportRefusedException.Reason reason) {
+		switch (reason) {
+			case NOT_A_BACKUP:
+				return R.string.imp13_fail_not_backup;
+			case DAMAGED:
+				return R.string.imp13_fail_damaged;
+			case WRONG_PASSWORD:
+				return R.string.imp13_fail_wrong_password;
+			case TOO_LARGE:
+				return R.string.imp13_fail_too_large;
+			case NO_MEMORY:
+				return R.string.imp13_fail_memory;
+			case LOCKED:
+				return R.string.imp13_fail_locked;
+			case BUSY:
+				return R.string.imp13_fail_busy;
+			case STORAGE:
+				return R.string.imp13_fail_storage;
+			case PARTLY_ADDED:
+				return R.string.imp13_fail_partly;
+			default:
+				return R.string.imp13_fail_other;
+		}
+	}
+
+	public boolean importVault(
+			@Nullable VaultManager.MasterConfirmation confirmation,
+			char[] exportPassword) {
+		byte[] file;
+		boolean running;
+		synchronized (importLock) {
+			running = importPhase == ImportState.Phase.IMPORTING;
+			file = importPhase == ImportState.Phase.FILE_READY
+					? importFile : null;
+			if (file != null) {
+				importFile = null;
+				moveImportTo(ImportState.in(ImportState.Phase.IMPORTING));
+			}
+		}
+		if (file == null) {
+			Arrays.fill(exportPassword, '\0');
+			if (!running) vaultManager.discard(confirmation);
+			return false;
+		}
+		try {
+			dbExecutor.execute(() ->
+					importVaultNow(confirmation, file, exportPassword));
+		} catch (java.util.concurrent.RejectedExecutionException e) {
+			Arrays.fill(exportPassword, '\0');
+			vaultManager.discard(confirmation);
+			synchronized (importLock) {
+				moveImportTo(ImportState.failed(R.string.imp13_fail_other));
+			}
+		}
+		return true;
+	}
+
+	private void importVaultNow(
+			@Nullable VaultManager.MasterConfirmation confirmation,
+			byte[] file, char[] exportPassword) {
+		ImportState end;
+		try {
+			VaultManager.ImportResult result = vaultManager.importVault(
+					confirmation, file, exportPassword);
+			end = ImportState.done(result.added, result.alreadyPresent,
+					result.walletItemsSkipped);
+		} catch (VaultManager.ImportRefusedException e) {
+			end = ImportState.failed(importRefusalText(e.reason));
+		} catch (SecurityException e) {
+			end = ImportState.failed(
+					VaultManager.NOT_CONFIRMED.equals(e.getMessage())
+							? R.string.imp13_fail_not_confirmed
+							: R.string.imp13_fail_locked);
+		} catch (OutOfMemoryError e) {
+			end = ImportState.failed(R.string.imp13_fail_memory);
+		} catch (Exception e) {
+			end = ImportState.failed(R.string.imp13_fail_other);
+		} finally {
+			Arrays.fill(exportPassword, '\0');
+		}
+		synchronized (importLock) {
+			moveImportTo(end);
+		}
+		if (end.phase == ImportState.Phase.DONE && end.added > 0) {
+			loadVaultItems();
+		}
+	}
+
+	public void cancelImport() {
+		synchronized (importLock) {
+			if (importPhase == ImportState.Phase.IMPORTING
+					|| importPhase == ImportState.Phase.IDLE) {
+				return;
+			}
+			importFile = null;
+			moveImportTo(ImportState.in(ImportState.Phase.IDLE));
+		}
+	}
+
+	private void forgetPendingImport() {
+		synchronized (importLock) {
+			if (importPhase != ImportState.Phase.READING
+					&& importPhase != ImportState.Phase.FILE_READY) {
+				return;
+			}
+			importFile = null;
+			moveImportTo(ImportState.in(ImportState.Phase.IDLE));
+		}
 	}
 
 	private final Runnable lockHook = this::onVaultLocked;

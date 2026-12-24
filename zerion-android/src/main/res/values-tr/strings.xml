@@ -1876,7 +1876,6 @@
 	<string name="vault_settings_enter_current_password">Geçerli parolayı girin</string>
 	<string name="vault_settings_password_changed">Parola değiştirildi</string>
 	<string name="vault_settings_clipboard_timeout_title">Panoyu temizleme süresi</string>
-	<string name="vault_export_message">Belirlediğiniz bir parolayla korunan, kasanın şifreli bir yedeğini oluşturur.</string>
 	<string name="vault_export_action">Dışa aktar</string>
 	<string name="vault_export_password_title">Dışa aktarma parolasını ayarla</string>
 	<string name="vault_export_password_message">Kasa yedeğinizi şifrelemek için bir parola girin</string>

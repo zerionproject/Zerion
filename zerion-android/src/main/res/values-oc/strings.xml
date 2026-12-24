@@ -1757,7 +1757,6 @@
 	<string name="vault_settings_enter_current_password">Picatz lo senhal actual</string>
 	<string name="vault_settings_password_changed">Senhal cambiat</string>
 	<string name="vault_settings_clipboard_timeout_title">Relambi de voidatge del quichapapièrs</string>
-	<string name="vault_export_message">Crèa un salvament chifrat del còfre, protegit per un senhal que definissètz.</string>
 	<string name="vault_export_action">Exportar</string>
 	<string name="vault_export_password_title">Definir lo senhal d’exportacion</string>
 	<string name="vault_export_password_message">Picatz un senhal per chifrar la salvagarda de vòstre còfre</string>

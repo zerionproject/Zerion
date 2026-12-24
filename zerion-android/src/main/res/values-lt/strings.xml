@@ -1907,7 +1907,6 @@
 	<string name="vault_settings_enter_current_password">Įveskite dabartinį slaptažodį</string>
 	<string name="vault_settings_password_changed">Slaptažodis sėkmingai pakeistas</string>
 	<string name="vault_settings_clipboard_timeout_title">Iškarpinės išvalymo laikas</string>
-	<string name="vault_export_message">Sukuria užšifruotą saugyklos atsarginę kopiją, apsaugotą jūsų nustatytu slaptažodžiu.</string>
 	<string name="vault_export_action">Eksportuoti</string>
 	<string name="vault_export_password_title">Nustatyti eksporto slaptažodį</string>
 	<string name="vault_export_password_message">Įveskite slaptažodį, kuriuo bus užšifruota saugyklos atsarginė kopija</string>

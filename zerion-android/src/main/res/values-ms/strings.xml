@@ -1770,7 +1770,6 @@
 	<string name="vault_settings_enter_current_password">Masukkan kata laluan semasa</string>
 	<string name="vault_settings_password_changed">Kata laluan berjaya ditukar</string>
 	<string name="vault_settings_clipboard_timeout_title">Tamat masa pengosongan papan keratan</string>
-	<string name="vault_export_message">Mencipta sandaran disulitkan bagi bilik kebal, dilindungi oleh kata laluan yang anda tetapkan.</string>
 	<string name="vault_export_action">Eksport</string>
 	<string name="vault_export_password_title">Tetapkan kata laluan eksport</string>
 	<string name="vault_export_password_message">Masukkan kata laluan untuk menyulitkan sandaran bilik kebal anda</string>

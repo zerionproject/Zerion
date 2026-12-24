@@ -1871,7 +1871,6 @@
 	<string name="vault_settings_enter_current_password">Ange nuvarande lösenord</string>
 	<string name="vault_settings_password_changed">Lösenordet har ändrats</string>
 	<string name="vault_settings_clipboard_timeout_title">Tid till rensning av urklipp</string>
-	<string name="vault_export_message">Skapar en krypterad säkerhetskopia av valvet, skyddad av ett lösenord som du anger.</string>
 	<string name="vault_export_action">Exportera</string>
 	<string name="vault_export_password_title">Välj exportlösenord</string>
 	<string name="vault_export_password_message">Ange ett lösenord för att kryptera säkerhetskopian av valvet</string>

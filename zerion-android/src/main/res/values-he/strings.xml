@@ -1880,7 +1880,6 @@
 	<string name="vault_settings_enter_current_password">יש להזין את הסיסמה הנוכחית</string>
 	<string name="vault_settings_password_changed">הסיסמה שונתה בהצלחה</string>
 	<string name="vault_settings_clipboard_timeout_title">זמן עד לניקוי לוח ההעתקה</string>
-	<string name="vault_export_message">יוצר גיבוי מוצפן של הכספת, מוגן בסיסמה שאתה קובע.</string>
 	<string name="vault_export_action">ייצוא</string>
 	<string name="vault_export_password_title">הגדרת סיסמת ייצוא</string>
 	<string name="vault_export_password_message">יש להזין סיסמה להצפנת גיבוי הכספת שלך</string>

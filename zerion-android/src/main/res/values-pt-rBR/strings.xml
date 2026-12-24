@@ -1482,7 +1482,6 @@
 	<string name="vault_settings_enter_current_password">Digite a senha atual</string>
 	<string name="vault_settings_password_changed">Senha alterada com sucesso</string>
 	<string name="vault_settings_clipboard_timeout_title">Tempo para limpar a área de transferência</string>
-	<string name="vault_export_message">Cria um backup criptografado do cofre, protegido por uma senha que você define.</string>
 	<string name="vault_export_action">Exportar</string>
 	<string name="vault_export_password_title">Definir senha de exportação</string>
 	<string name="vault_export_password_message">Digite uma senha para criptografar o backup do seu cofre</string>

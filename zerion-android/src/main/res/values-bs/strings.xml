@@ -1681,7 +1681,6 @@
 	<string name="vault_settings_enter_current_password">Unesi trenutnu lozinku</string>
 	<string name="vault_settings_password_changed">Lozinka je uspješno promijenjena</string>
 	<string name="vault_settings_clipboard_timeout_title">Vrijeme do čišćenja međuspremnika</string>
-	<string name="vault_export_message">Pravi šifrovanu sigurnosnu kopiju sefa, zaštićenu lozinkom koju postaviš.</string>
 	<string name="vault_export_action">Izvezi</string>
 	<string name="vault_export_password_title">Postavi lozinku za izvoz</string>
 	<string name="vault_export_password_message">Unesi lozinku za šifrovanje rezervne kopije sefa</string>

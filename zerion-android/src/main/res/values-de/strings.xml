@@ -1473,7 +1473,6 @@
 	<string name="vault_settings_enter_current_password">Aktuelles Passwort eingeben</string>
 	<string name="vault_settings_password_changed">Passwort erfolgreich geändert</string>
 	<string name="vault_settings_clipboard_timeout_title">Zeit bis zum Leeren der Zwischenablage</string>
-	<string name="vault_export_message">Erstellt ein verschlüsseltes Backup des Tresors, geschützt durch ein Passwort, das du festlegst.</string>
 	<string name="vault_export_action">Exportieren</string>
 	<string name="vault_export_password_title">Export-Passwort festlegen</string>
 	<string name="vault_export_password_message">Gib ein Passwort ein, um dein Tresor-Backup zu verschlüsseln</string>
