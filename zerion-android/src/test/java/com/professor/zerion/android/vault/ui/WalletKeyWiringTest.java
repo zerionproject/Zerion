@@ -153,20 +153,40 @@ public class WalletKeyWiringTest {
 	@Test
 	public void theMoneroScreenShowsOnlyTheKeysItAskedFor() throws Exception {
 		String s = flat(UI + "XmrWalletDetailFragment.java");
-		assertTrue(s.contains("boolean shows = r.walletId.equals(walletId) "
-				+ "&& revealAsked && keysAsked && asking != null "
-				+ "&& asking.isShowing() && viewModel.walletOpen(walletId); "
-				+ "revealAsked = false; keysAsked = false; "
-				+ "dismissRevealScreen(); "
-				+ "com.professor.zerion.android.vault.wallet.WalletKeys keys "
+		assertTrue(s.contains(
+				"com.professor.zerion.android.vault.wallet.WalletKeys keys "
 				+ "= r.keys; "
+				+ "if (revealKind != REVEAL_KEYS) { "
+				+ "viewModel.releaseKeys(keys); return; } "
+				+ "WalletPasswordScreen asking = revealScreen; "
+				+ "boolean shows = r.walletId.equals(walletId) "
+				+ "&& revealAsked && asking != null "
+				+ "&& asking.isShowing() && viewModel.walletOpen(walletId); "
+				+ "revealAsked = false; "
+				+ "dismissRevealScreen(); "
 				+ "if (!shows) { viewModel.releaseKeys(keys); return; } "
 				+ "if (keys == null) { "
 				+ "track(WalletKeyScreen.unavailable(requireContext(), "
 				+ "WalletCoin.XMR)).show(); return; } "
 				+ "if (!viewModel.claimKeys(walletId, keys)) return;"));
-		assertTrue(s.contains("revealAsked = true; keysAsked = true; "
-				+ "viewModel.revealKeys(walletId, entry.password);"));
+		assertTrue(s.contains("revealAsked = true; "
+				+ "viewModel.revealKeys(walletId, entry.password); }); "
+				+ "revealScreen = screen; revealKind = REVEAL_KEYS;"));
+		assertTrue(s.contains("revealAsked = true; "
+				+ "viewModel.revealSeed(walletId, entry.password); }); "
+				+ "revealScreen = screen; revealKind = REVEAL_PHRASE;"));
+		assertTrue(s.contains("private void onSeedReveal(String id) { "
+				+ "if (revealKind != REVEAL_PHRASE) { "
+				+ "viewModel.discardRecoverySeed(id); return; }"));
+		assertTrue(s.contains("private void dismissRevealScreen() { "
+				+ "WalletPasswordScreen s = revealScreen; "
+				+ "revealScreen = null; revealKind = REVEAL_NONE;"));
+		assertEquals(2, s.split("if \\(revealScreen == screen\\) \\{ "
+				+ "revealScreen = null; revealAsked = false; "
+				+ "revealKind = REVEAL_NONE; \\}", -1).length - 1);
+		assertTrue("a wallet without its own password gets a plain answer "
+				+ "for its phrase", s.contains("case NO_WALLET_PASSWORD: "
+				+ "return getString(R.string.key13_phrase_unavailable);"));
 		assertTrue(s.contains("() -> viewModel.walletOpen(walletId), () -> { "
 				+ "viewModel.releaseKeys(keys);"));
 		assertTrue("the row sits directly under the recovery phrase row",
@@ -229,11 +249,11 @@ public class WalletKeyWiringTest {
 						&& text.charAt(i) >= 0x20);
 			}
 		}
-		assertEquals(25, names.size());
+		assertEquals(26, names.size());
 		assertEquals("the block is kept together at the end of the file",
 				"</resources>", xml.substring(lastEnd).trim());
 		String block = xml.substring(firstStart, lastEnd);
-		assertEquals(25, block.split("<string name=\"", -1).length - 1);
-		assertEquals(25, block.split("<string name=\"key13_", -1).length - 1);
+		assertEquals(26, block.split("<string name=\"", -1).length - 1);
+		assertEquals(26, block.split("<string name=\"key13_", -1).length - 1);
 	}
 }

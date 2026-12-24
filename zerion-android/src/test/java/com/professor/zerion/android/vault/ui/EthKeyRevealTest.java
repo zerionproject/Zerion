@@ -203,6 +203,51 @@ public class EthKeyRevealTest {
 	}
 
 	@Test
+	public void thePhraseOfAWalletWithoutPasswordIsShownOnlyForTheSectionSecret()
+			throws Exception {
+		String id = withoutPassword();
+		for (String entry : new String[] {"anything", SECTION}) {
+			char[] typed = entry.toCharArray();
+			vm.revealPhrase(id, true, typed);
+			idle();
+			assertNull("a typed wallet password is checked by nothing here, "
+					+ "so it opens nothing", taken(vm.getPhrase()));
+			assertEquals(Integer.valueOf(R.string.eth_error_wrong_password),
+					taken(vm.getError()));
+			assertArrayEquals(new char[typed.length], typed);
+		}
+		vm.revealPhrase(id, false, "not-the-one".toCharArray());
+		idle();
+		assertNull(taken(vm.getPhrase()));
+		assertEquals(Integer.valueOf(R.string.eth_error_wrong_password),
+				taken(vm.getError()));
+		vm.revealPhrase(id, false, SECTION.toCharArray());
+		idle();
+		EthViewModel.Phrase p = taken(vm.getPhrase());
+		assertNotNull(p);
+		assertEquals(id, p.walletId);
+		assertEquals(vector.get("mnemonic"), new String(p.words));
+		assertNull(taken(vm.getError()));
+		vm.release(p.words);
+	}
+
+	@Test
+	public void thePhraseOfAWalletWithItsOwnPasswordNeedsThatPassword() {
+		String id = restored();
+		vm.revealPhrase(id, false, SECTION.toCharArray());
+		idle();
+		assertNull(taken(vm.getPhrase()));
+		assertEquals(Integer.valueOf(R.string.eth_error_wrong_password),
+				taken(vm.getError()));
+		vm.revealPhrase(id, true, WALLET.toCharArray());
+		idle();
+		EthViewModel.Phrase p = taken(vm.getPhrase());
+		assertNotNull(p);
+		assertEquals(vector.get("mnemonic"), new String(p.words));
+		vm.release(p.words);
+	}
+
+	@Test
 	public void theSectionSecretDoesNotReplaceAWalletPassword() {
 		String id = restored();
 		assertNull(ask(id, false, SECTION));

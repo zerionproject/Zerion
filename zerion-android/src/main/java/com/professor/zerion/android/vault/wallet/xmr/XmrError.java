@@ -26,7 +26,8 @@ public enum XmrError {
 	SPEND_CACHE_INCOMPLETE,
 	UNKNOWN,
 	SEND_ALL_NO_FIT,
-	FEE_TOO_HIGH;
+	FEE_TOO_HIGH,
+	NO_WALLET_PASSWORD;
 
 	public static final class XmrException extends Exception {
 		public final XmrError error;

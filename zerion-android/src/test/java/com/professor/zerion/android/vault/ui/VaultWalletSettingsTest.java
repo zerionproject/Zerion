@@ -29,6 +29,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import static com.professor.zerion.android.vault.ui.VaultViewModelRig.await;
 import static com.professor.zerion.android.vault.ui.VaultViewModelRig.field;
 import static com.professor.zerion.android.vault.ui.VaultViewModelRig.settle;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -205,8 +206,10 @@ public class VaultWalletSettingsTest {
 			throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();
 		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "section-pass");
 		String id = rig.createWallet(vm, "first");
-		vm.renameBtcWallet(id, "renamed", new char[0]);
+		vm.renameBtcWalletBySection(id, "renamed",
+				"section-pass".toCharArray());
 		settle();
 		assertEquals("renamed", rig.settings().getJSONObject("btc")
 				.getJSONObject(id).getString("nm"));
@@ -218,13 +221,115 @@ public class VaultWalletSettingsTest {
 		assertEquals("renamed", next.getWallets().getValue().get(0).name);
 	}
 
+	private static String nameOf(VaultViewModel vm, String id) {
+		for (WalletRecord r : vm.getWallets().getValue()) {
+			if (r.id.equals(id)) return r.name;
+		}
+		throw new AssertionError(id);
+	}
+
+	private static String walletError(VaultViewModel vm) {
+		Event<String> e = vm.getWalletError().getValue();
+		return e == null ? null : e.getIfNotHandled();
+	}
+
+	@Test
+	public void renameOfAWalletWithoutItsOwnPasswordNeedsTheSectionSecret()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "section-pass");
+		String id = rig.createWallet(vm, "first");
+		walletError(vm);
+		String wrong = rig.app.getString(
+				com.professor.zerion.R.string.wallet_wrong_password);
+		for (String entry : new String[] {"anything", "", "section-pass"}) {
+			char[] typed = entry.toCharArray();
+			vm.renameBtcWallet(id, "taken", typed);
+			settle();
+			assertEquals("a typed wallet password is checked by nothing "
+					+ "here, so it renames nothing", "first", nameOf(vm, id));
+			assertEquals(wrong, walletError(vm));
+			assertArrayEquals(new char[typed.length], typed);
+		}
+		vm.renameBtcWallet(id, "taken", null);
+		settle();
+		assertEquals("first", nameOf(vm, id));
+		assertEquals(wrong, walletError(vm));
+		vm.renameBtcWalletBySection(id, "taken", "not-it".toCharArray());
+		settle();
+		assertEquals("first", nameOf(vm, id));
+		assertEquals("Wrong Bitcoin wallets password.", walletError(vm));
+		assertEquals(Boolean.FALSE, vm.getWalletBusy().getValue());
+		vm.renameBtcWalletBySection(id, "taken",
+				"section-pass".toCharArray());
+		settle();
+		assertEquals("taken", nameOf(vm, id));
+		assertNull(walletError(vm));
+		assertEquals(Boolean.FALSE, vm.getWalletBusy().getValue());
+	}
+
+	@Test
+	public void renameOfAWalletWithItsOwnPasswordNeedsThatPassword()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "section-pass");
+		vm.createBtcWallet("first", "wallet-pass".toCharArray());
+		settle();
+		String id = rig.store.listWallets().get(0).id;
+		assertTrue(rig.store.listWallets().get(0).hasPassword);
+		walletError(vm);
+		String wrong = rig.app.getString(
+				com.professor.zerion.R.string.wallet_wrong_password);
+		vm.renameBtcWalletBySection(id, "taken",
+				"section-pass".toCharArray());
+		settle();
+		assertEquals("first", nameOf(vm, id));
+		assertEquals(wrong, walletError(vm));
+		vm.renameBtcWallet(id, "taken", "not-it".toCharArray());
+		settle();
+		assertEquals("first", nameOf(vm, id));
+		assertEquals(wrong, walletError(vm));
+		vm.renameBtcWallet(id, "taken", "wallet-pass".toCharArray());
+		settle();
+		assertEquals("taken", nameOf(vm, id));
+		assertNull(walletError(vm));
+	}
+
+	@Test
+	public void theRenamePromptAsksForTheSecretTheWalletRecordNames()
+			throws Exception {
+		String s = new String(java.nio.file.Files.readAllBytes(
+				java.nio.file.Paths.get("src/main/java/com/professor/zerion/"
+						+ "android/vault/ui/VaultWalletFragment.java")),
+				java.nio.charset.StandardCharsets.UTF_8)
+				.replaceAll("\\s+", " ");
+		assertTrue(s.contains("boolean guarded = openWalletHasPassword(id); "
+				+ "WalletPasswordScreen screen = guarded "
+				+ "? WalletPasswordScreen.forWallet(requireContext(), "
+				+ "WalletCoin.BTC, openWalletTitle(), "
+				+ "getString(R.string.wallet_rename_title), \"\", "
+				+ "R.string.wallet_settings_rename) "
+				+ ": WalletPasswordScreen.forSection(requireContext(), "
+				+ "WalletCoin.BTC, viewModel.sectionUsesPin(WalletCoin.BTC), "
+				+ "getString(R.string.wallet_rename_title), \"\", "
+				+ "R.string.wallet_settings_rename);"));
+		assertTrue(s.contains("if (guarded) { "
+				+ "viewModel.renameBtcWallet(id, entry.extra, entry.password); "
+				+ "} else { viewModel.renameBtcWalletBySection(id, "
+				+ "entry.extra, entry.password); } backToList();"));
+	}
+
 	@Test
 	public void passwordChangeMovesTheWalletRecordsToTheNewWallet()
 			throws Exception {
 		VaultViewModelRig rig = new VaultViewModelRig();
 		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "section-pass");
 		String id = rig.createWallet(vm, "first");
-		vm.renameBtcWallet(id, "shown", new char[0]);
+		vm.renameBtcWalletBySection(id, "shown",
+				"section-pass".toCharArray());
 		vm.setWalletRouting(id, VaultViewModel.ROUTING_LOCAL);
 		settle();
 		JSONObject o = rig.settings();
@@ -263,7 +368,8 @@ public class VaultWalletSettingsTest {
 		rig.unlockWalletSection(vm, "section-pass");
 		String id = rig.createWallet(vm, "first");
 		String other = rig.createWallet(vm, "second");
-		vm.renameBtcWallet(id, "shown", new char[0]);
+		vm.renameBtcWalletBySection(id, "shown",
+				"section-pass".toCharArray());
 		vm.setWalletRouting(id, VaultViewModel.ROUTING_DIRECT);
 		vm.setWalletRouting(other, VaultViewModel.ROUTING_LOCAL);
 		settle();

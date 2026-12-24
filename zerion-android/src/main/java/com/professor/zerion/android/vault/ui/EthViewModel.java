@@ -1834,6 +1834,7 @@ public class EthViewModel extends AndroidViewModel {
 		blocking(() -> {
 			char[] words = null;
 			try {
+				requireSecretKind(walletId, walletHasPassword);
 				if (walletHasPassword) {
 					if (!manager.sectionUnlocked()) {
 						throw new EthWalletException(
@@ -1868,19 +1869,7 @@ public class EthViewModel extends AndroidViewModel {
 			char[] words = null;
 			WalletKeys keys = null;
 			try {
-				boolean guarded = false;
-				boolean found = false;
-				for (WalletRecord r : manager.wallets()) {
-					if (r.id.equals(walletId)) {
-						found = true;
-						guarded = r.hasPassword;
-					}
-				}
-				if (!found) throw new IllegalArgumentException("wallet");
-				if (guarded != walletHasPassword) {
-					throw new EthWalletException(
-							EthWalletException.Reason.WRONG_PASSWORD);
-				}
+				requireSecretKind(walletId, walletHasPassword);
 				if (walletHasPassword) {
 					if (!manager.sectionUnlocked()) {
 						throw new EthWalletException(
@@ -1936,6 +1925,23 @@ public class EthViewModel extends AndroidViewModel {
 				publishQuietly();
 			}
 		}, secret);
+	}
+
+	private void requireSecretKind(String walletId, boolean walletHasPassword)
+			throws Exception {
+		boolean guarded = false;
+		boolean found = false;
+		for (WalletRecord r : manager.wallets()) {
+			if (r.id.equals(walletId)) {
+				found = true;
+				guarded = r.hasPassword;
+			}
+		}
+		if (!found) throw new IllegalArgumentException("wallet");
+		if (guarded != walletHasPassword) {
+			throw new EthWalletException(
+					EthWalletException.Reason.WRONG_PASSWORD);
+		}
 	}
 
 	private char[] loadPhrase(String walletId, @Nullable char[] password)

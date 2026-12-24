@@ -30,7 +30,11 @@ and the vault UI in `vault/ui/`. Bitcoin primitives use bitcoinj on mainnet.
 - **Per-wallet password.** A wallet may carry its own password. Reads are
   fail-closed (`WalletStore.accessFor`): a password-protected wallet with an
   empty/absent password is rejected and never falls through to the no-password
-  path.
+  path. For a wallet without its own password that read tests nothing, so
+  showing the recovery phrase, showing the account key and renaming such a
+  wallet ask for the wallets PIN or password through the counted section check
+  instead, and a typed wallet password opens nothing there
+  (`VaultViewModel.requireSecretKind`).
 - **Showing the account key.** "Show private key" in the wallet settings
   shows the account extended private key of `m/84'/0'/account'` in the `zprv`
   form (version bytes `04b2430c`), the path, the script type and the first
@@ -40,7 +44,10 @@ and the vault UI in `vault/ui/`. Bitcoin primitives use bitcoinj on mainnet.
   and child number are checked, the address at `/0/0` is derived from it and
   must equal the first receive address of the open wallet. A wallet with its
   own password asks for it through the counted path; a wallet without one asks
-  for the wallets PIN or password through the counted section check. No key
+  for the wallets PIN or password through the counted section check. The
+  answer is taken only while the wallet it was asked for is still the open
+  one, and closing the wallet wipes the keys and drops an answer that is
+  still on its way (`VaultViewModel.closeBtcWallet`). No key
   of a single address is shown. See cross-cutting invariant 11 in
   [WALLET_SECURITY_INVARIANTS.md](WALLET_SECURITY_INVARIANTS.md).
 - **Wallet-section authentication.** The BTC section has its own credential

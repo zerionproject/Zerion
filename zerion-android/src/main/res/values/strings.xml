@@ -3729,4 +3729,5 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="key13_copy_warning">Other apps may be able to read your clipboard, and anyone who reads a private key can use it. The clipboard is cleared automatically after 30 seconds. If another app is open at that moment, it is cleared when you return to Zerion.</string>
 	<string name="key13_copied">Copied. The clipboard is cleared automatically after 30 seconds. If another app is open at that moment, it is cleared when you return to Zerion.</string>
 	<string name="key13_unavailable">The private key is not available for this wallet. Your recovery phrase is still the backup.</string>
+	<string name="key13_phrase_unavailable">The recovery phrase cannot be shown, because this wallet has no password of its own.</string>
 </resources>

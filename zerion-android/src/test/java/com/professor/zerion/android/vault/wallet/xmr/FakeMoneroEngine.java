@@ -14,6 +14,8 @@ public final class FakeMoneroEngine implements MoneroEngine {
 	@Nullable
 	volatile String primaryAddress;
 	@Nullable
+	volatile Runnable onPrimaryAddress;
+	@Nullable
 	volatile java.util.concurrent.CountDownLatch restoreGate;
 	@Nullable
 	volatile String lastRestoreSeed;
@@ -298,6 +300,10 @@ public final class FakeMoneroEngine implements MoneroEngine {
 
 		@Override
 		public String address(long account, long subaddress) {
+			Runnable asked = onPrimaryAddress;
+			if (asked != null && account == 0 && subaddress == 0) {
+				asked.run();
+			}
 			String fixed = primaryAddress;
 			if (fixed != null && account == 0 && subaddress == 0) {
 				return fixed;

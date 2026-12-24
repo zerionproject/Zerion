@@ -162,7 +162,18 @@ release blocker, not a refactor.
       the wallet record says: a wallet without a password is not opened by
       any typed wallet password, and the wallets PIN or password does not
       stand in for a wallet password. A Monero wallet without its own
-      password gets "not available".
+      password gets "not available". The recovery phrase follows the same
+      rule: `WalletStore.loadMnemonicChars` tests nothing for a wallet
+      without its own password, so the Bitcoin phrase and the Bitcoin
+      rename of such a wallet ask for the wallets PIN or password through
+      the counted check (`VaultViewModel.revealSeedBySection`,
+      `renameBtcWalletBySection`), the Ethereum phrase checks the asked kind
+      against the wallet record (`EthViewModel.revealPhrase`), and the
+      phrase of a Monero wallet without its own password is not shown
+      (`XmrError.NO_WALLET_PASSWORD`), because the Monero wallet manager has
+      no counted check of the wallets PIN or password. A change of the
+      wallet password is not part of this rule: for a wallet without a
+      password it sets the first one and tests no typed secret, as before.
     - *What is shown.* Ethereum: the 32-byte private key as `0x` plus 64
       hex digits, and the address. Bitcoin: the account extended private
       key of `m/84'/0'/account'` in the `zprv` form, the derivation path,
@@ -180,7 +191,14 @@ release blocker, not a refactor.
       address built in Java from both keys with the primary address that
       the wallet library reports for the open wallet (`XmrKeyExport`). On
       any mismatch or error nothing is shown and the screen says that the
-      private key is not available for this wallet.
+      private key is not available for this wallet. For Monero the primary
+      address is read first, on the wallet's session thread, with a wait of
+      at most 5 seconds (`XmrWalletManager.KEY_ADDRESS_WAIT_MS`); the phrase
+      is loaded only after the address is there, so nothing secret is in
+      memory while the session thread is waited for, and without the
+      address nothing is loaded and the screen says that the wallet is
+      busy. A Bitcoin answer is taken only by the wallet screen that asked
+      and only while the wallet it was asked for is still the open one.
     - *Screen.* `WalletKeyScreen` is a full-screen window that carries the
       screenshot block itself and opens only above a wallet fragment
       (`VaultScreenProtection.isWalletScreen`), whose window is blocked as

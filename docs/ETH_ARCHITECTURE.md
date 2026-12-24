@@ -57,7 +57,8 @@ library, no WebView and no dapp browser.
   digits and the address (`EthKeyExport`, `EthViewModel.revealPrivateKey`).
   The wallet password is typed again and tested through the counted path; a
   wallet without a password asks for the wallets PIN or password instead, and
-  the secret that was asked must match what the wallet record says. Before
+  the secret that was asked must match what the wallet record says; showing
+  the recovery phrase checks the same (`EthViewModel.revealPhrase`). Before
   the key is returned, its text is parsed back, the address is derived from it
   and must equal the address saved at creation; otherwise the screen says that
   the private key is not available. The key is wiped when the screen closes,

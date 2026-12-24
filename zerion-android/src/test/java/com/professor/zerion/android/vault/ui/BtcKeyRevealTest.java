@@ -348,25 +348,101 @@ public class BtcKeyRevealTest {
 	}
 
 	@Test
+	public void closingTheWalletWipesTheKeysAndTheirEvent() throws Exception {
+		start(WALLET, true);
+		VaultViewModel.KeyReveal r = ask(true, WALLET);
+		assertNotNull(r);
+		assertNotNull(r.keys);
+		assertTrue(vm.claimKeys(r));
+		vm.closeBtcWallet();
+		assertWiped(r.keys);
+		assertNull(vm.getWalletKeyReveal().getValue());
+		assertFalse(vm.claimKeys(r));
+	}
+
+	@Test
+	public void closingTheWalletWipesKeysNoScreenHasTaken() throws Exception {
+		start(WALLET, true);
+		long request = vm.revealAccountKey(walletId, true,
+				WALLET.toCharArray());
+		settle();
+		Event<VaultViewModel.KeyReveal> ev =
+				vm.getWalletKeyReveal().getValue();
+		assertNotNull(ev);
+		VaultViewModel.KeyReveal r = ev.getIfNotHandled();
+		assertNotNull(r);
+		assertEquals(request, r.request);
+		assertNotNull(r.keys);
+		vm.closeBtcWallet();
+		assertWiped(r.keys);
+		assertNull(vm.getWalletKeyReveal().getValue());
+	}
+
+	@Test
+	public void aKeyAskedBeforeTheWalletClosedIsNeverPublished()
+			throws Exception {
+		start(WALLET, true);
+		Field f = VaultViewModel.class.getDeclaredField("CRYPTO_EXECUTOR");
+		f.setAccessible(true);
+		Executor crypto = (Executor) f.get(null);
+		CountDownLatch entered = new CountDownLatch(1);
+		CountDownLatch go = new CountDownLatch(1);
+		crypto.execute(() -> {
+			entered.countDown();
+			try {
+				go.await(60, TimeUnit.SECONDS);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
+		});
+		assertTrue(entered.await(60, TimeUnit.SECONDS));
+		vm.revealAccountKey(walletId, true, WALLET.toCharArray());
+		vm.closeBtcWallet();
+		go.countDown();
+		settle();
+		assertNull("an answer for a wallet that was closed meanwhile is "
+				+ "dropped, also the plain not available one",
+				vm.getWalletKeyReveal().getValue());
+	}
+
+	@Test
 	public void theWalletScreenTakesOnlyTheKeyItAskedFor() throws Exception {
 		String s = new String(Files.readAllBytes(Paths.get(
 				"src/main/java/com/professor/zerion/android/vault/ui/"
 						+ "VaultWalletFragment.java")), StandardCharsets.UTF_8)
 				.replaceAll("\\s+", " ");
-		assertTrue(s.contains("if (keyAsked == 0 || reveal.request != keyAsked) "
+		assertTrue(s.contains("String asked = keyAskedWallet; "
+				+ "if (keyAsked == 0 || reveal.request != keyAsked "
+				+ "|| asked == null || !asked.equals(openWalletId)) "
 				+ "{ viewModel.releaseKeys(reveal.keys); return; } "
-				+ "keyAsked = 0; "
+				+ "keyAsked = 0; keyAskedWallet = null; "
 				+ "if (reveal.keys == null) { "
 				+ "track(WalletKeyScreen.unavailable(requireContext(), "
 				+ "WalletCoin.BTC)).show(); return; } "
 				+ "if (viewModel.claimKeys(reveal)) "
 				+ "showKeyScreen(reveal.keys);"));
-		assertTrue(s.contains(".onSubmit(entry -> keyAsked = "
-				+ "viewModel.revealAccountKey(id, guarded, entry.password))"));
-		assertTrue(s.contains("WalletKeyScreen.openOver(this, "
+		assertTrue(s.contains(".onSubmit(entry -> { "
+				+ "if (!id.equals(openWalletId)) { entry.wipe(); return; } "
+				+ "keyAskedWallet = id; "
+				+ "keyAsked = viewModel.revealAccountKey(id, guarded, "
+				+ "entry.password); })"));
+		assertTrue(s.contains("closeKeyScreen(); "
+				+ "WalletKeyScreen[] opened = new WalletKeyScreen[1]; "
+				+ "opened[0] = WalletKeyScreen.openOver(this, "
 				+ "openWalletTitle(), keys, viewModel::walletSessionValid, "
-				+ "() -> viewModel.releaseKeys(keys));"));
-		assertTrue(s.contains("super.onDestroyView(); keyAsked = 0;"));
+				+ "() -> { viewModel.releaseKeys(keys); "
+				+ "if (keyScreen == opened[0]) keyScreen = null; }); "
+				+ "keyScreen = opened[0];"));
+		assertTrue(s.contains("private void closeKeyScreen() { keyAsked = 0; "
+				+ "keyAskedWallet = null; WalletKeyScreen shown = keyScreen; "
+				+ "keyScreen = null; "
+				+ "if (shown != null) shown.dialog.dismiss(); }"));
+		assertTrue("leaving the wallet closes its key screen and forgets "
+				+ "what was asked", s.contains("private void backToList() { "
+				+ "closeKeyScreen(); closeSwapScreens(); stopPolling(); "
+				+ "viewModel.closeBtcWallet(); openWalletId = null;"));
+		assertTrue(s.contains("super.onDestroyView(); keyAsked = 0; "
+				+ "keyAskedWallet = null; keyScreen = null;"));
 		assertTrue("the row sits directly under the recovery phrase row",
 				s.contains("sheet.action(R.drawable.ic_backup, "
 						+ "R.string.wallet_settings_backup, this::showBackup); "

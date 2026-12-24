@@ -2463,6 +2463,11 @@ public final class XmrWalletManager
 			char[] seed = null;
 			try {
 				try {
+					if (!hasOwnPassword(walletId)) {
+						fail(XmrError.NO_WALLET_PASSWORD, walletPassword,
+								null);
+						return;
+					}
 					seed = walletStore.loadMnemonicChars(walletId, walletPassword);
 				} catch (Throwable t) {
 					fail(isWrongPassword(t) ? XmrError.WRONG_PASSWORD
@@ -2479,6 +2484,17 @@ public final class XmrWalletManager
 			}
 		});
 	}
+
+	private boolean hasOwnPassword(String walletId) throws Exception {
+		for (WalletRecord w : walletStore.listWallets()) {
+			if (w.id.equals(walletId) && w.coin == WalletCoin.XMR) {
+				return w.hasPassword;
+			}
+		}
+		throw new IllegalStateException("wallet");
+	}
+
+	static final long KEY_ADDRESS_WAIT_MS = 5_000;
 
 	public static final class KeyReveal {
 
@@ -2565,7 +2581,8 @@ public final class XmrWalletManager
 				});
 		syncManager.submit(task);
 		try {
-			return task.get(30, java.util.concurrent.TimeUnit.SECONDS);
+			return task.get(KEY_ADDRESS_WAIT_MS,
+					java.util.concurrent.TimeUnit.MILLISECONDS);
 		} catch (Throwable e) {
 			task.cancel(false);
 			return null;
@@ -2589,27 +2606,26 @@ public final class XmrWalletManager
 			char[] seed = null;
 			com.professor.zerion.android.vault.wallet.WalletKeys keys = null;
 			try {
-				boolean guarded = false;
+				boolean guarded;
 				try {
-					for (WalletRecord w : walletStore.listWallets()) {
-						if (w.id.equals(walletId)
-								&& w.coin == WalletCoin.XMR) {
-							guarded = w.hasPassword;
-						}
-					}
-					if (guarded) {
-						seed = walletStore.loadMnemonicChars(walletId,
-								walletPassword);
-					}
+					guarded = hasOwnPassword(walletId);
 				} catch (Throwable t) {
-					fail(isWrongPassword(t) ? XmrError.WRONG_PASSWORD
-							: XmrError.CORRUPTED_ITEM, walletPassword, null);
+					fail(XmrError.CORRUPTED_ITEM, walletPassword, null);
 					return;
 				}
-				if (seed != null) {
+				if (guarded) {
 					String address = primaryAddressOf(walletId);
 					if (address == null || address.isEmpty()) {
 						fail(XmrError.BUSY, walletPassword, null);
+						return;
+					}
+					try {
+						seed = walletStore.loadMnemonicChars(walletId,
+								walletPassword);
+					} catch (Throwable t) {
+						fail(isWrongPassword(t) ? XmrError.WRONG_PASSWORD
+								: XmrError.CORRUPTED_ITEM, walletPassword,
+								null);
 						return;
 					}
 					try {

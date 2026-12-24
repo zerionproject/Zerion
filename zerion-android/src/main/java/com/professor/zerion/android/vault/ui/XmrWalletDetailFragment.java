@@ -70,8 +70,11 @@ public class XmrWalletDetailFragment extends BaseFragment {
 
 	private boolean leaving;
 	private boolean phraseShown;
+	private static final int REVEAL_NONE = 0;
+	private static final int REVEAL_PHRASE = 1;
+	private static final int REVEAL_KEYS = 2;
 	private boolean revealAsked;
-	private boolean keysAsked;
+	private int revealKind = REVEAL_NONE;
 	@Nullable
 	private WalletPasswordScreen revealScreen;
 	private boolean synced = false;
@@ -310,7 +313,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		leaving = false;
 		phraseShown = false;
 		revealAsked = false;
-		keysAsked = false;
+		revealKind = REVEAL_NONE;
 		revealScreen = null;
 		requireActivity().getOnBackPressedDispatcher().addCallback(
 				getViewLifecycleOwner(),
@@ -371,7 +374,6 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			WalletPasswordScreen asking = revealScreen;
 			if (revealAsked && asking != null && asking.isShowing()) {
 				revealAsked = false;
-				keysAsked = false;
 				asking.error(messageFor(e, true));
 			} else {
 				toast(messageFor(e, false));
@@ -415,6 +417,8 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				return getString(R.string.wallet_xmr_busy);
 			case RELAY_UNRESOLVED:
 				return getString(R.string.wallet_xmr_release_not_yet);
+			case NO_WALLET_PASSWORD:
+				return getString(R.string.key13_phrase_unavailable);
 			default:
 				return getString(R.string.wallet_xmr_generic_error);
 		}
@@ -1610,6 +1614,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			if (revealScreen == screen) {
 				revealScreen = null;
 				revealAsked = false;
+				revealKind = REVEAL_NONE;
 			}
 		}).onSubmit(entry -> {
 			if (!viewModel.walletOpen(walletId)) {
@@ -1622,6 +1627,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			viewModel.revealSeed(walletId, entry.password);
 		});
 		revealScreen = screen;
+		revealKind = REVEAL_PHRASE;
 		track(screen.dialog);
 		screen.show();
 	}
@@ -1643,7 +1649,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			if (revealScreen == screen) {
 				revealScreen = null;
 				revealAsked = false;
-				keysAsked = false;
+				revealKind = REVEAL_NONE;
 			}
 		}).onSubmit(entry -> {
 			if (!viewModel.walletOpen(walletId)) {
@@ -1653,10 +1659,10 @@ public class XmrWalletDetailFragment extends BaseFragment {
 				return;
 			}
 			revealAsked = true;
-			keysAsked = true;
 			viewModel.revealKeys(walletId, entry.password);
 		});
 		revealScreen = screen;
+		revealKind = REVEAL_KEYS;
 		track(screen.dialog);
 		screen.show();
 	}
@@ -1664,14 +1670,17 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private void onKeyReveal(
 			com.professor.zerion.android.vault.wallet.xmr.XmrWalletManager
 					.KeyReveal r) {
+		com.professor.zerion.android.vault.wallet.WalletKeys keys = r.keys;
+		if (revealKind != REVEAL_KEYS) {
+			viewModel.releaseKeys(keys);
+			return;
+		}
 		WalletPasswordScreen asking = revealScreen;
 		boolean shows = r.walletId.equals(walletId) && revealAsked
-				&& keysAsked && asking != null && asking.isShowing()
+				&& asking != null && asking.isShowing()
 				&& viewModel.walletOpen(walletId);
 		revealAsked = false;
-		keysAsked = false;
 		dismissRevealScreen();
-		com.professor.zerion.android.vault.wallet.WalletKeys keys = r.keys;
 		if (!shows) {
 			viewModel.releaseKeys(keys);
 			return;
@@ -1695,11 +1704,14 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	}
 
 	private void onSeedReveal(String id) {
+		if (revealKind != REVEAL_PHRASE) {
+			viewModel.discardRecoverySeed(id);
+			return;
+		}
 		WalletPasswordScreen asking = revealScreen;
 		boolean shows = id.equals(walletId) && revealAsked && asking != null
 				&& asking.isShowing() && viewModel.walletOpen(walletId);
 		revealAsked = false;
-		keysAsked = false;
 		dismissRevealScreen();
 		if (!shows) {
 			viewModel.discardRecoverySeed(id);
@@ -1713,6 +1725,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private void dismissRevealScreen() {
 		WalletPasswordScreen s = revealScreen;
 		revealScreen = null;
+		revealKind = REVEAL_NONE;
 		if (s != null) s.dismiss();
 	}
 

@@ -3037,6 +3037,124 @@ public class XmrWalletManagerTest {
 	}
 
 	@Test(timeout = 90_000)
+	public void thePhraseOfAWalletWithoutItsOwnPasswordIsNotAvailable()
+			throws Exception {
+		store.records.clear();
+		store.records.add(new WalletRecord("id", WalletCoin.XMR, "id", 0,
+				false));
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		mgr.openWallet("id", "pw".toCharArray());
+		assertTrue(mgr.walletOpen("id"));
+		store.handedOut.clear();
+		lastError();
+		int loads = store.loadsEntered.get();
+		char[] pw = "anything".toCharArray();
+		mgr.revealSeed("id", pw);
+		assertEquals(XmrError.NO_WALLET_PASSWORD, lastError());
+		assertEquals("the phrase is not read where no counted password "
+				+ "guards it", loads, store.loadsEntered.get());
+		assertTrue(store.handedOut.isEmpty());
+		assertNull(stashedSeed());
+		Event<String> shown = mgr.getSeedReveal().getValue();
+		assertTrue(shown == null || shown.getIfNotHandled() == null);
+		assertArrayEquals(new char[pw.length], pw);
+	}
+
+	@Test(timeout = 90_000)
+	public void thePhraseOfAWalletWithItsOwnPasswordIsStillShown()
+			throws Exception {
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		mgr.openWallet("id", "pw".toCharArray());
+		assertTrue(mgr.walletOpen("id"));
+		lastError();
+		mgr.revealSeed("id", "pw".toCharArray());
+		assertNull(lastError());
+		Event<String> shown = mgr.getSeedReveal().getValue();
+		assertNotNull(shown);
+		assertEquals("id", shown.getIfNotHandled());
+		char[] seed = mgr.takePendingSeed("id");
+		assertNotNull(seed);
+		assertEquals(FakeMoneroEngine.FAKE_SEED, new String(seed));
+		java.util.Arrays.fill(seed, '\0');
+	}
+
+	@Test(timeout = 90_000)
+	public void theWalletAddressIsReadBeforeThePhraseIsLoaded() {
+		openForKeys(keySpend(23));
+		int before = store.loadsEntered.get();
+		List<Integer> loadsAtTheAddressRead =
+				java.util.Collections.synchronizedList(new ArrayList<>());
+		engine.onPrimaryAddress = () -> loadsAtTheAddressRead.add(
+				store.loadsEntered.get() - before);
+		try {
+			mgr.revealKeys("id", "pw".toCharArray());
+		} finally {
+			engine.onPrimaryAddress = null;
+		}
+		XmrWalletManager.KeyReveal r = shownKeys();
+		assertNotNull(r);
+		assertNotNull(r.keys);
+		assertEquals("the address is asked once, while no phrase is in "
+				+ "memory", java.util.Collections.singletonList(0),
+				new ArrayList<>(loadsAtTheAddressRead));
+		assertEquals(before + 1, store.loadsEntered.get());
+		assertEquals(engine.primaryAddress, keyText(r.keys,
+				com.professor.zerion.android.vault.wallet.WalletKeys.Kind
+						.XMR_ADDRESS));
+		mgr.releaseKeys(r.keys);
+	}
+
+	@Test(timeout = 90_000)
+	public void nothingIsLoadedWhenTheWalletAddressCannotBeRead() {
+		openForKeys(keySpend(24));
+		engine.primaryAddress = "";
+		int before = store.loadsEntered.get();
+		char[] pw = "pw".toCharArray();
+		mgr.revealKeys("id", pw);
+		assertEquals(XmrError.BUSY, lastError());
+		assertNull(mgr.getKeyReveal().getValue());
+		assertEquals("no phrase is loaded without the address to compare "
+				+ "it with", before, store.loadsEntered.get());
+		assertTrue(store.handedOut.isEmpty());
+		assertArrayEquals(new char[2], pw);
+	}
+
+	@Test(timeout = 90_000)
+	public void aBusyWalletThreadIsWaitedForOnlyBrieflyAndWithNothingLoaded() {
+		List<Runnable> queued =
+				java.util.Collections.synchronizedList(new ArrayList<>());
+		XmrWalletManager m = new XmrWalletManager(tmpBase, vault, store, engine,
+				Runnable::run, queued::add);
+		byte[] spend = keySpend(25);
+		store.secret = MoneroReference.phrase(spend).toCharArray();
+		engine.primaryAddress = MoneroReference.addressOfSpendKey(spend);
+		m.openWallet("id", "pw".toCharArray());
+		while (!queued.isEmpty()) queued.remove(0).run();
+		assertTrue(m.walletOpen("id"));
+		store.handedOut.clear();
+		int before = store.loadsEntered.get();
+		char[] pw = "pw".toCharArray();
+		long started = System.nanoTime();
+		m.revealKeys("id", pw);
+		long waited = (System.nanoTime() - started) / 1_000_000;
+		Event<XmrError> e = m.getError().getValue();
+		assertNotNull(e);
+		assertEquals(XmrError.BUSY, e.getIfNotHandled());
+		assertNull(m.getKeyReveal().getValue());
+		assertEquals("nothing secret is held while the wallet thread is "
+				+ "waited for", before, store.loadsEntered.get());
+		assertTrue(store.handedOut.isEmpty());
+		assertArrayEquals(new char[2], pw);
+		assertTrue("waited " + waited + " ms", waited < 15_000);
+		assertEquals(5_000, XmrWalletManager.KEY_ADDRESS_WAIT_MS);
+		while (!queued.isEmpty()) queued.remove(0).run();
+		assertNull("an answer that comes after the wait is not used",
+				m.getKeyReveal().getValue());
+		m.closeSession();
+		while (!queued.isEmpty()) queued.remove(0).run();
+	}
+
+	@Test(timeout = 90_000)
 	public void aWalletThatIsNotOpenShowsNoKeysAndReadsNothing() {
 		byte[] spend = keySpend(17);
 		store.secret = MoneroReference.phrase(spend).toCharArray();

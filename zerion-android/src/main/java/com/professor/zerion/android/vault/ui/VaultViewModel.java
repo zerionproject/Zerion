@@ -774,24 +774,63 @@ public class VaultViewModel extends AndroidViewModel {
 
 	public void renameBtcWallet(String id, String newName, char[] password) {
 		walletBusy.postValue(true);
-		WALLET_EXECUTOR.execute(() -> {
-			char[] mnemonic = null;
-			try {
-				mnemonic = walletStore.loadMnemonicChars(id, password);
-				walletSettings.saveDisplayName(id, newName);
-				postBtcWallets();
-			} catch (Throwable e) {
+		WALLET_EXECUTOR.execute(
+				() -> renameChecked(id, newName, password, true));
+	}
+
+	public void renameBtcWalletBySection(String id, String newName,
+			char[] credential) {
+		walletBusy.postValue(true);
+		checkWalletCredentialThen(credential, (authed, unreadable) -> {
+			if (unreadable) {
 				walletError.postValue(new Event<>(getApplication().getString(
-						walletFailureText(e,
-								R.string.wallet_create_failed))));
-			} finally {
-				if (mnemonic != null) {
-					SecureMemory.shred(mnemonic);
-				}
-				SecureMemory.shred(password);
+						R.string.uw3_section_read_failed)));
 				walletBusy.postValue(false);
+				return;
 			}
+			if (!authed) {
+				walletError.postValue(new Event<>(bitcoinSecretRefused()));
+				walletBusy.postValue(false);
+				return;
+			}
+			renameChecked(id, newName, null, false);
 		});
+	}
+
+	private void renameChecked(String id, String newName,
+			@Nullable char[] password, boolean ownPassword) {
+		char[] mnemonic = null;
+		try {
+			requireSecretKind(id, ownPassword);
+			mnemonic = walletStore.loadMnemonicChars(id, password);
+			walletSettings.saveDisplayName(id, newName);
+			postBtcWallets();
+		} catch (Throwable e) {
+			walletError.postValue(new Event<>(getApplication().getString(
+					walletFailureText(e, R.string.wallet_create_failed))));
+		} finally {
+			if (mnemonic != null) {
+				SecureMemory.shred(mnemonic);
+			}
+			if (password != null) {
+				SecureMemory.shred(password);
+			}
+			walletBusy.postValue(false);
+		}
+	}
+
+	private void requireSecretKind(String walletId, boolean ownPassword)
+			throws Exception {
+		Boolean guarded = null;
+		for (WalletRecord r : walletStore.listWallets()) {
+			if (r.id.equals(walletId) && r.coin == WalletCoin.BTC) {
+				guarded = r.hasPassword;
+			}
+		}
+		if (guarded == null) throw new IllegalStateException("wallet");
+		if (guarded != ownPassword) {
+			throw new SecurityException("Wallet password required");
+		}
 	}
 
 	public void changeBtcWalletPassword(String id, String name, char[] oldPw,
@@ -2096,25 +2135,47 @@ public class VaultViewModel extends AndroidViewModel {
 	public long revealSeed(String walletId, char[] password) {
 		long request = seedRequests.incrementAndGet();
 		long epoch = seedEpochNow();
-		CRYPTO_EXECUTOR.execute(() -> {
-			char[] mnemonic = null;
-			try {
-				mnemonic = walletStore.loadMnemonicChars(walletId, password);
-				publishSeed(request, epoch, mnemonic.clone());
-			} catch (Exception e) {
+		CRYPTO_EXECUTOR.execute(() -> loadSeed(request, epoch, walletId,
+				password, true));
+		return request;
+	}
+
+	public long revealSeedBySection(String walletId, char[] credential) {
+		long request = seedRequests.incrementAndGet();
+		long epoch = seedEpochNow();
+		checkWalletCredentialThen(credential, (authed, unreadable) -> {
+			if (unreadable) {
 				walletError.postValue(new Event<>(getApplication().getString(
-						walletFailureText(e,
-								R.string.wallet_open_failed))));
-			} finally {
-				if (mnemonic != null) {
-					SecureMemory.shred(mnemonic);
-				}
-				if (password != null) {
-					SecureMemory.shred(password);
-				}
+						R.string.uw3_section_read_failed)));
+				return;
 			}
+			if (!authed) {
+				walletError.postValue(new Event<>(bitcoinSecretRefused()));
+				return;
+			}
+			loadSeed(request, epoch, walletId, null, false);
 		});
 		return request;
+	}
+
+	private void loadSeed(long request, long epoch, String walletId,
+			@Nullable char[] password, boolean ownPassword) {
+		char[] mnemonic = null;
+		try {
+			requireSecretKind(walletId, ownPassword);
+			mnemonic = walletStore.loadMnemonicChars(walletId, password);
+			publishSeed(request, epoch, mnemonic.clone());
+		} catch (Exception e) {
+			walletError.postValue(new Event<>(getApplication().getString(
+					walletFailureText(e, R.string.wallet_open_failed))));
+		} finally {
+			if (mnemonic != null) {
+				SecureMemory.shred(mnemonic);
+			}
+			if (password != null) {
+				SecureMemory.shred(password);
+			}
+		}
 	}
 
 	public static final class KeyReveal {
@@ -2135,12 +2196,14 @@ public class VaultViewModel extends AndroidViewModel {
 	private final Set<com.professor.zerion.android.vault.wallet.WalletKeys>
 			heldKeys = java.util.Collections.newSetFromMap(
 					new java.util.IdentityHashMap<>());
+	private long keyEpoch;
 
 	public LiveData<Event<KeyReveal>> getWalletKeyReveal() {
 		return walletKeyReveal;
 	}
 
 	private void forgetKeyRevealsLocked() {
+		keyEpoch++;
 		for (com.professor.zerion.android.vault.wallet.WalletKeys k
 				: heldKeys) {
 			k.wipe();
@@ -2149,10 +2212,23 @@ public class VaultViewModel extends AndroidViewModel {
 		walletKeyReveal.postValue(null);
 	}
 
-	private void publishKeys(long request, long epoch, @Nullable
+	public void forgetKeyReveals() {
+		synchronized (seedLock) {
+			forgetKeyRevealsLocked();
+		}
+	}
+
+	private long keyEpochNow() {
+		synchronized (seedLock) {
+			return keyEpoch;
+		}
+	}
+
+	private void publishKeys(long request, long epoch, long keysEpoch,
+			@Nullable
 			com.professor.zerion.android.vault.wallet.WalletKeys keys) {
 		synchronized (seedLock) {
-			if (epoch != seedEpoch) {
+			if (epoch != seedEpoch || keysEpoch != keyEpoch) {
 				if (keys != null) keys.wipe();
 				return;
 			}
@@ -2189,9 +2265,10 @@ public class VaultViewModel extends AndroidViewModel {
 			char[] secret) {
 		long request = seedRequests.incrementAndGet();
 		long epoch = seedEpochNow();
+		long keysEpoch = keyEpochNow();
 		if (walletPassword) {
 			CRYPTO_EXECUTOR.execute(() -> deriveAccountKey(request, epoch,
-					walletId, secret));
+					keysEpoch, walletId, secret, true));
 			return request;
 		}
 		checkWalletCredentialThen(secret, (authed, unreadable) -> {
@@ -2204,28 +2281,21 @@ public class VaultViewModel extends AndroidViewModel {
 				walletError.postValue(new Event<>(bitcoinSecretRefused()));
 				return;
 			}
-			deriveAccountKey(request, epoch, walletId, null);
+			deriveAccountKey(request, epoch, keysEpoch, walletId, null,
+					false);
 		});
 		return request;
 	}
 
-	private void deriveAccountKey(long request, long epoch, String walletId,
-			@Nullable char[] password) {
+	private void deriveAccountKey(long request, long epoch, long keysEpoch,
+			String walletId, @Nullable char[] password,
+			boolean ownPassword) {
 		char[] mnemonic = null;
 		try {
 			if (!walletSessionValidChecked()) {
 				throw new IllegalStateException("section");
 			}
-			Boolean guarded = null;
-			for (WalletRecord r : walletStore.listWallets()) {
-				if (r.id.equals(walletId) && r.coin == WalletCoin.BTC) {
-					guarded = r.hasPassword;
-				}
-			}
-			if (guarded == null) throw new IllegalStateException("wallet");
-			if (guarded != (password != null && password.length > 0)) {
-				throw new SecurityException("Wallet password required");
-			}
+			requireSecretKind(walletId, ownPassword);
 			mnemonic = walletStore.loadMnemonicChars(walletId, password);
 			BtcWallet w = openBtc;
 			com.professor.zerion.android.vault.wallet.WalletKeys keys = null;
@@ -2239,7 +2309,7 @@ public class VaultViewModel extends AndroidViewModel {
 					keys = null;
 				}
 			}
-			publishKeys(request, epoch, keys);
+			publishKeys(request, epoch, keysEpoch, keys);
 		} catch (Exception e) {
 			walletError.postValue(new Event<>(getApplication().getString(
 					walletFailureText(e, R.string.wallet_open_failed))));
@@ -2614,6 +2684,7 @@ public class VaultViewModel extends AndroidViewModel {
 	}
 
 	public void closeBtcWallet() {
+		forgetKeyReveals();
 		scanEpoch++;
 		dropReviewedPlans();
 		spCoins.clear();

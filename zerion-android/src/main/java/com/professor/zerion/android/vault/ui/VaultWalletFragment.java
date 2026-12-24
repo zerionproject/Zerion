@@ -272,6 +272,10 @@ public class VaultWalletFragment extends BaseFragment {
 	private static final String STATE_SEED_ASKED = "vt_seed_asked";
 	private long seedAsked;
 	private long keyAsked;
+	@Nullable
+	private String keyAskedWallet;
+	@Nullable
+	private WalletKeyScreen keyScreen;
 	private static final int START_CREATE = 1;
 	private static final int START_RESTORE = 2;
 
@@ -735,11 +739,14 @@ public class VaultWalletFragment extends BaseFragment {
 			VaultViewModel.KeyReveal reveal =
 					ev == null ? null : ev.getIfNotHandled();
 			if (reveal == null) return;
-			if (keyAsked == 0 || reveal.request != keyAsked) {
+			String asked = keyAskedWallet;
+			if (keyAsked == 0 || reveal.request != keyAsked || asked == null
+					|| !asked.equals(openWalletId)) {
 				viewModel.releaseKeys(reveal.keys);
 				return;
 			}
 			keyAsked = 0;
+			keyAskedWallet = null;
 			if (reveal.keys == null) {
 				track(WalletKeyScreen.unavailable(requireContext(),
 						WalletCoin.BTC)).show();
@@ -2005,15 +2012,23 @@ public class VaultWalletFragment extends BaseFragment {
 		if (id == null) {
 			return;
 		}
-		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
-				openWalletTitle(),
-				getString(R.string.wallet_backup_title), openWalletTitle(),
-				R.string.wallet_show_recovery)
-				.icon(R.drawable.ic_key)
+		boolean guarded = openWalletHasPassword(id);
+		WalletPasswordScreen screen = guarded
+				? WalletPasswordScreen.forWallet(requireContext(),
+						WalletCoin.BTC, openWalletTitle(),
+						getString(R.string.wallet_backup_title),
+						openWalletTitle(), R.string.wallet_show_recovery)
+				: WalletPasswordScreen.forSection(requireContext(),
+						WalletCoin.BTC,
+						viewModel.sectionUsesPin(WalletCoin.BTC),
+						getString(R.string.wallet_backup_title),
+						openWalletTitle(), R.string.wallet_show_recovery);
+		track(screen.icon(R.drawable.ic_key)
 				.guardConfirm()
 				.closeOnSubmit()
-				.onSubmit(entry -> seedAsked =
-						viewModel.revealSeed(id, entry.password))
+				.onSubmit(entry -> seedAsked = guarded
+						? viewModel.revealSeed(id, entry.password)
+						: viewModel.revealSeedBySection(id, entry.password))
 				.show().dialog);
 	}
 
@@ -2060,18 +2075,39 @@ public class VaultWalletFragment extends BaseFragment {
 		track(screen.icon(R.drawable.ic_key)
 				.guardConfirm()
 				.closeOnSubmit()
-				.onSubmit(entry -> keyAsked =
-						viewModel.revealAccountKey(id, guarded, entry.password))
+				.onSubmit(entry -> {
+					if (!id.equals(openWalletId)) {
+						entry.wipe();
+						return;
+					}
+					keyAskedWallet = id;
+					keyAsked = viewModel.revealAccountKey(id, guarded,
+							entry.password);
+				})
 				.show().dialog);
 	}
 
 	private void showKeyScreen(
 			com.professor.zerion.android.vault.wallet.WalletKeys keys) {
-		WalletKeyScreen screen = WalletKeyScreen.openOver(this,
+		closeKeyScreen();
+		WalletKeyScreen[] opened = new WalletKeyScreen[1];
+		opened[0] = WalletKeyScreen.openOver(this,
 				openWalletTitle(), keys, viewModel::walletSessionValid,
-				() -> viewModel.releaseKeys(keys));
-		track(screen.dialog);
-		screen.dialog.show();
+				() -> {
+					viewModel.releaseKeys(keys);
+					if (keyScreen == opened[0]) keyScreen = null;
+				});
+		keyScreen = opened[0];
+		track(opened[0].dialog);
+		opened[0].dialog.show();
+	}
+
+	private void closeKeyScreen() {
+		keyAsked = 0;
+		keyAskedWallet = null;
+		WalletKeyScreen shown = keyScreen;
+		keyScreen = null;
+		if (shown != null) shown.dialog.dismiss();
 	}
 
 	private void showWalletSettings() {
@@ -2564,18 +2600,31 @@ public class VaultWalletFragment extends BaseFragment {
 		if (id == null) {
 			return;
 		}
-		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
-				openWalletTitle(),
-				getString(R.string.wallet_rename_title), "",
-				R.string.wallet_settings_rename)
-				.icon(R.drawable.ic_edit)
+		boolean guarded = openWalletHasPassword(id);
+		WalletPasswordScreen screen = guarded
+				? WalletPasswordScreen.forWallet(requireContext(),
+						WalletCoin.BTC, openWalletTitle(),
+						getString(R.string.wallet_rename_title), "",
+						R.string.wallet_settings_rename)
+				: WalletPasswordScreen.forSection(requireContext(),
+						WalletCoin.BTC,
+						viewModel.sectionUsesPin(WalletCoin.BTC),
+						getString(R.string.wallet_rename_title), "",
+						R.string.wallet_settings_rename);
+		track(screen.icon(R.drawable.ic_edit)
 				.extraField(R.string.uw_wallet_name_hint,
 						InputType.TYPE_CLASS_TEXT
 								| InputType.TYPE_TEXT_FLAG_CAP_SENTENCES,
 						openWalletTitle(), true)
 				.closeOnSubmit()
 				.onSubmit(entry -> {
-					viewModel.renameBtcWallet(id, entry.extra, entry.password);
+					if (guarded) {
+						viewModel.renameBtcWallet(id, entry.extra,
+								entry.password);
+					} else {
+						viewModel.renameBtcWalletBySection(id, entry.extra,
+								entry.password);
+					}
 					backToList();
 				})
 				.show().dialog);
@@ -2819,6 +2868,7 @@ public class VaultWalletFragment extends BaseFragment {
 	}
 
 	private void backToList() {
+		closeKeyScreen();
 		closeSwapScreens();
 		stopPolling();
 		viewModel.closeBtcWallet();
@@ -3217,6 +3267,8 @@ public class VaultWalletFragment extends BaseFragment {
 	public void onDestroyView() {
 		super.onDestroyView();
 		keyAsked = 0;
+		keyAskedWallet = null;
+		keyScreen = null;
 		if (!requireActivity().isChangingConfigurations()) {
 			seedAsked = 0;
 			viewModel.forgetSeedReveals();

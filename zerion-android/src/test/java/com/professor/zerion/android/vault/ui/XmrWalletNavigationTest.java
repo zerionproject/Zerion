@@ -577,6 +577,68 @@ public class XmrWalletNavigationTest {
 		assertFalse(manager.walletOpen(walletId));
 	}
 
+	private WalletPasswordScreen askKeys() throws Exception {
+		VaultViewModelRig.invoke(detail(), "showPrivateKeys",
+				new Class<?>[0]);
+		WalletScreensRig.settle();
+		WalletPasswordScreen prompt = detail().revealScreen();
+		assertNotNull("the wallet screen asks the wallet password", prompt);
+		assertTrue(prompt.isShowing());
+		return prompt;
+	}
+
+	@Test
+	public void aLatePhraseAnswerLeavesAShowingKeyPromptAlone()
+			throws Exception {
+		openWithPassword();
+		WalletPasswordScreen phrase = submitPhraseWhileHeld();
+		phrase.dialog.cancel();
+		WalletScreensRig.settle();
+		assertNull(detail().revealScreen());
+		WalletPasswordScreen keys = askKeys();
+		kit.releaseCrypto();
+		nothingRevealed();
+		assertTrue("the key prompt still waits for its password",
+				keys.isShowing());
+		assertTrue(detail().revealScreen() == keys);
+		assertTrue(manager.walletOpen(walletId));
+		WalletScreensRig.type(keys, WALLET);
+		await(() -> detail().revealScreen() == null);
+		quiet();
+		assertFalse("the key prompt was answered by its own request",
+				keys.isShowing());
+		assertFalse(phraseAnywhere());
+	}
+
+	@Test
+	public void aLateKeyAnswerLeavesAShowingPhrasePromptAlone()
+			throws Exception {
+		openWithPassword();
+		WalletPasswordScreen keys = askKeys();
+		kit.holdCrypto();
+		WalletScreensRig.type(keys, WALLET);
+		WalletScreensRig.settle();
+		assertTrue(keys.isShowing());
+		keys.dialog.cancel();
+		WalletScreensRig.settle();
+		assertNull(detail().revealScreen());
+		WalletPasswordScreen phrase = askPhrase();
+		kit.releaseCrypto();
+		quiet();
+		assertTrue("the phrase prompt still waits for its password",
+				phrase.isShowing());
+		assertTrue(detail().revealScreen() == phrase);
+		assertFalse(phraseAnywhere());
+		Event<XmrWalletManager.KeyReveal> left =
+				manager.getKeyReveal().getValue();
+		assertTrue("no key answer is left to be shown",
+				left == null || left.getIfNotHandled() == null);
+		WalletScreensRig.type(phrase, WALLET);
+		await(() -> host.shown() instanceof XmrRecoveryPhraseFragment);
+		quiet();
+		assertTrue("the words are shown", wordsShown(host.shown()) >= 25);
+	}
+
 	@Test
 	public void aNewWalletStillShowsItsRecoveryPhrase() throws Exception {
 		VaultViewModelRig.invoke(list(), "showCreateDialog", new Class<?>[0]);

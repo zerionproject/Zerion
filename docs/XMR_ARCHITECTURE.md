@@ -113,13 +113,23 @@ group order, multiplies both by the base point and builds the mainnet address
 (network byte `0x12`, both public keys, four checksum bytes, Monero's Base58).
 `XmrKeyExport` returns the keys only when that address equals, character by
 character, the primary address the wallet library reports for the open wallet
-(`address(0, 0)`). A phrase in another language, a phrase with a seed offset, a
+(`address(0, 0)`). That address is read first, on the session thread, with a
+wait of at most 5 seconds; the phrase is loaded only once the address is there,
+and without it nothing is loaded and the request ends as busy. A phrase in another language, a phrase with a seed offset, a
 wallet without its own password or any mismatch gives "not available", and
 nothing is shown. The curve arithmetic is `BigInteger` code and is not constant
 time. The keys follow the rules of the revealed phrase above: they are
 announced only while the same wallet is open in the same session, handed to the
 wallet screen that asked, and wiped when the wallet session closes, when the
-Monero wallets are locked and when the vault locks.
+Monero wallets are locked and when the vault locks. The wallet screen remembers
+whether its password prompt asked for the phrase or for the keys, and an answer
+of the other kind is wiped without touching the prompt.
+
+The recovery phrase of a wallet without its own password is not shown
+(`XmrError.NO_WALLET_PASSWORD`): for such a wallet `loadMnemonicChars` tests no
+password, and the wallet manager has no counted check of the Monero wallets PIN
+or password to ask instead. Every Monero create and restore screen requires a
+wallet password.
 
 The English word list (`MoneroWords`, 1626 words) is the list of
 `src/mnemonics/english.h` at the pinned Monero commit named in
