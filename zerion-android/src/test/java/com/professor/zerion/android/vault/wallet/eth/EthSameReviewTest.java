@@ -12,8 +12,10 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 import javax.annotation.Nullable;
 
@@ -246,6 +248,51 @@ public class EthSameReviewTest {
 		}
 	}
 
+	private static String detail(String fault) {
+		StringBuilder sb = new StringBuilder();
+		sb.append(" || vm ").append(System.getProperty("java.vm.version"))
+				.append(' ').append(Locale.getDefault());
+		World w = new World(Mode.AHEAD);
+		FAULTS.get(fault).apply(w);
+		for (EthTokens.Token t : EthTokens.enabled()) {
+			sb.append(" | guard ").append(t.symbol).append(' ')
+					.append(EthTokenGuard.check(w.f.source, t, OWN, DEST))
+					.append(' ')
+					.append(EthTokenGuard.check(w.gated, t, OWN, DEST))
+					.append(' ').append(t.contract.toLowerHex());
+		}
+		String usdt = EthTokens.USDT.contract.toLowerHex();
+		for (Map.Entry<String, byte[]> e
+				: new TreeMap<>(w.f.source.calls).entrySet()) {
+			if (e.getKey().startsWith(usdt)) {
+				sb.append(" | ").append(e.getKey()).append('=')
+						.append(Hex.toHexString(e.getValue()));
+			}
+		}
+		try {
+			byte[] raw = w.f.source.call(EthTokens.USDT.contract,
+					Erc20Calls.upgradedAddress(), null);
+			EthAddress decoded = Abi.decodeAddress(raw);
+			sb.append(" | upgraded ").append(Hex.toHexString(raw)).append(' ')
+					.append(decoded.toLowerHex()).append(' ')
+					.append(decoded.isZero());
+		} catch (EthSourceException | EthDecodeException
+				| RuntimeException e) {
+			sb.append(" | upgraded ").append(e);
+		}
+		w.f.source.asked.clear();
+		String sent;
+		try {
+			sent = describe(send(WalletBalanceCache.Asset.USDT).run(w));
+		} catch (EthWalletException e) {
+			sent = "refused " + e.reason();
+		}
+		sb.append(" | send USDT again: ").append(sent).append(" | asked ")
+				.append(w.f.source.asked).append(" | failing ")
+				.append(w.gated.fail);
+		return sb.toString();
+	}
+
 	private static List<List<String>> combinations(boolean pairs) {
 		List<String> names = new ArrayList<>(FAULTS.keySet());
 		List<List<String>> out = new ArrayList<>();
@@ -390,6 +437,7 @@ public class EthSameReviewTest {
 			changed |= !calm.equals(faulty);
 			seen.append(" | speed up: ").append(brief(calm)).append(" / ")
 					.append(brief(faulty));
+			if (!changed) seen.append(detail(fault));
 			assertTrue(seen.toString(), changed);
 		}
 	}
