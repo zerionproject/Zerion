@@ -98,6 +98,35 @@ until that screen takes it, the Monero wallets are locked or the vault locks. A
 kept phrase older than ten minutes is not handed out and is wiped when it is
 next asked for.
 
+"Show private keys" in the wallet settings shows the secret spend key, the
+secret view key and the primary address of the open wallet
+(`XmrWalletManager.revealKeys`). The wallet library and its JNI are not asked
+for a key and are unchanged. The keys are derived in Java from the stored
+25-word English phrase, read with the wallet password through the counted path:
+`MoneroSeedWords` turns the words into the 32-byte spend key (words matched by
+their first three letters as the wallet library does, three words per four
+bytes, the 25th word checked with CRC32 over the prefixes, and the result
+encoded again and compared with the words), `MoneroKeyMath` reduces it modulo
+the group order, takes the view key as Keccak-256 of the spend key modulo the
+group order, multiplies both by the base point and builds the mainnet address
+(network byte `0x12`, both public keys, four checksum bytes, Monero's Base58).
+`XmrKeyExport` returns the keys only when that address equals, character by
+character, the primary address the wallet library reports for the open wallet
+(`address(0, 0)`). A phrase in another language, a phrase with a seed offset, a
+wallet without its own password or any mismatch gives "not available", and
+nothing is shown. The curve arithmetic is `BigInteger` code and is not constant
+time. The keys follow the rules of the revealed phrase above: they are
+announced only while the same wallet is open in the same session, handed to the
+wallet screen that asked, and wiped when the wallet session closes, when the
+Monero wallets are locked and when the vault locks.
+
+The English word list (`MoneroWords`, 1626 words) is the list of
+`src/mnemonics/english.h` at the pinned Monero commit named in
+[packaging/monero-android/PROVENANCE.md](../packaging/monero-android/PROVENANCE.md).
+`MoneroWordsTest` pins the number of words, the unique three-letter prefixes
+and the SHA-256 of the list written one word per line
+(`eaa6bce7dd92f4d6dd74f224264e0ef4ad21095d68ec77616b26ceb599baf4f7`).
+
 A **transient spend session** is opened only when the user sends. It opens the
 spend wallet `w` with the wallet-password-derived key, builds and relays exactly
 one transaction, and is closed immediately. The spend wallet is opened only for

@@ -243,6 +243,32 @@ leave no logs.
 Within Zerion, wallets damaged by the earlier rename defect (seed sealed under a
 zeroed password) recover automatically when opened with the correct password.
 
+## Showing private keys
+
+The recovery phrase is the backup. For moving a wallet into other software, the
+settings of each wallet also have a "Show private key" row (Monero: "Show
+private keys") directly under the recovery phrase row.
+
+| Coin | Shown | Derived by | Compared before it is shown |
+|---|---|---|---|
+| Bitcoin | account extended private key (`zprv`, `m/84'/0'/account'`), path, script type, first receive address | `BtcKeyExport` | first receive address derived from the decoded `zprv` equals the open wallet's |
+| Monero | secret spend key, secret view key, primary address | `MoneroSeedWords`, `MoneroKeyMath`, `XmrKeyExport` | mainnet address built from both keys equals the primary address the wallet library reports |
+| Ethereum | private key (`0x` plus 64 hex digits), address | `EthKeyExport` | address derived from the parsed key equals the saved address |
+
+The flow is the one of the recovery phrase: the wallet password is typed again
+and tested through the counted path, the result is handed to the screen that
+asked for it, once, and it is wiped when the screen closes, the wallet or its
+coin's wallets close or the vault locks. A result that fails its comparison is
+never handed out; the screen then says that the private key is not available
+for this wallet. The values are shown by `WalletKeyScreen`, hidden until "Show"
+is pressed, and can only be copied, one value at a time, through the sensitive
+clipboard path. The exact rules are cross-cutting invariant 11 in
+[WALLET_SECURITY_INVARIANTS.md](WALLET_SECURITY_INVARIANTS.md).
+
+The Bitcoin key covers the receive and change addresses of the account. Coins
+received through Silent Payments use keys at `m/352'/0'/account'` and are not
+covered by it; the screen says so. The recovery phrase covers everything.
+
 ## Release model
 
 Wallets ship only after clean source (no developer comments, no logging),

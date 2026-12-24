@@ -39,6 +39,7 @@ The embedded Tor process is run by `org.zerionproject.tor`, which is derived fro
 - SQLCipher (BSD).
 - bitcoinj (Apache 2.0).
 - Monero `wallet2` (BSD), built from pinned source into `libzmonero.so`; see [packaging/monero-android/PROVENANCE.md](packaging/monero-android/PROVENANCE.md).
+- Monero English mnemonic word list (Copyright 2014 to 2022 The Monero Project; BSD 3-clause), the 1626 words of `src/mnemonics/english.h` at Monero `v0.18.5.5` (commit `618450bc6b3c9fc87f82156c9b6153f6af00b814`), kept as a table in `zerion-android/src/main/java/com/professor/zerion/android/vault/wallet/xmr/MoneroWords.java`.
 - Argon2 reference implementation (CC0 / Apache 2.0), vendored under `zerion-android/src/main/cpp/argon2/` with its [LICENSE](zerion-android/src/main/cpp/argon2/LICENSE).
 - PhotoView (Apache 2.0), vendored under `zerion-android/src/main/java/com/github/chrisbanes/photoview/` with its [LICENSE](zerion-android/src/main/java/com/github/chrisbanes/photoview/LICENSE).
 - Guardian Project panic-kit and trusted-intents (Apache 2.0), under `zerion-android/src/main/java/info/guardianproject/` with their [LICENSE.txt](zerion-android/src/main/java/info/guardianproject/LICENSE.txt).

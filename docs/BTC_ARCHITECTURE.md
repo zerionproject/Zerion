@@ -31,6 +31,18 @@ and the vault UI in `vault/ui/`. Bitcoin primitives use bitcoinj on mainnet.
   fail-closed (`WalletStore.accessFor`): a password-protected wallet with an
   empty/absent password is rejected and never falls through to the no-password
   path.
+- **Showing the account key.** "Show private key" in the wallet settings
+  shows the account extended private key of `m/84'/0'/account'` in the `zprv`
+  form (version bytes `04b2430c`), the path, the script type and the first
+  receive address (`BtcKeyExport`, `VaultViewModel.revealAccountKey`). The
+  key text is built in `char[]` by the app's own serialisation and Base58Check
+  code; before it is returned it is decoded again, checksum, version, depth
+  and child number are checked, the address at `/0/0` is derived from it and
+  must equal the first receive address of the open wallet. A wallet with its
+  own password asks for it through the counted path; a wallet without one asks
+  for the wallets PIN or password through the counted section check. No key
+  of a single address is shown. See cross-cutting invariant 11 in
+  [WALLET_SECURITY_INVARIANTS.md](WALLET_SECURITY_INVARIANTS.md).
 - **Wallet-section authentication.** The BTC section has its own credential
   (PBKDF2, 120,000 iterations, 32-byte hash) distinct from the vault master
   password, behind the shared credential throttle (`WalletCredentialThrottle`)

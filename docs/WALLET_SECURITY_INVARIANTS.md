@@ -147,6 +147,69 @@ release blocker, not a refactor.
     accessibility, so only a service declared as an accessibility tool reads
     them.
 
+11. **A private key is shown only after the counted password, only when it
+    gives the wallet's own address, and it leaves the screen only through
+    the clipboard.** The settings of each wallet have a "Show private key"
+    row (Monero: "Show private keys") directly under the recovery phrase
+    row.
+    - *Gate.* The vault and that coin's wallets must be open, and the
+      wallet's own password is typed again and tested through the counted
+      path (`WalletStore.loadMnemonicChars`, invariant 9), so wrong entries
+      on this prompt count toward the same limit as every other entry. A
+      Bitcoin or Ethereum wallet without its own password asks for that
+      coin's wallets PIN or password instead, through the counted check of
+      that credential. The kind of secret that was asked must match what
+      the wallet record says: a wallet without a password is not opened by
+      any typed wallet password, and the wallets PIN or password does not
+      stand in for a wallet password. A Monero wallet without its own
+      password gets "not available".
+    - *What is shown.* Ethereum: the 32-byte private key as `0x` plus 64
+      hex digits, and the address. Bitcoin: the account extended private
+      key of `m/84'/0'/account'` in the `zprv` form, the derivation path,
+      the script type in words (native SegWit, P2WPKH) and the first
+      receive address; no key of a single address is shown, and the screen
+      says that coins received through Silent Payments are not covered by
+      this key. Monero: the secret spend key, the secret view key and the
+      primary address.
+    - *Check before anything is shown.* The text that will be shown is
+      parsed back, the address is derived from it again and compared with
+      the wallet's own: for Ethereum with the address saved at creation
+      (`EthKeyExport`); for Bitcoin the first receive address derived from
+      the decoded `zprv` with the first receive address of the open wallet
+      (`BtcKeyExport`; the wallet must be open); for Monero the mainnet
+      address built in Java from both keys with the primary address that
+      the wallet library reports for the open wallet (`XmrKeyExport`). On
+      any mismatch or error nothing is shown and the screen says that the
+      private key is not available for this wallet.
+    - *Screen.* `WalletKeyScreen` is a full-screen window that carries the
+      screenshot block itself and opens only above a wallet fragment
+      (`VaultScreenProtection.isWalletScreen`), whose window is blocked as
+      well. Every secret value is hidden until "Show" is pressed and is
+      hidden again when the app goes to the background or the window loses
+      focus. The Show and Copy buttons refuse covered presses like the
+      other confirm buttons of invariant 10, the prompts before the screen
+      too. On Android 14 and later the key texts are marked as sensitive
+      for accessibility.
+    - *Export is copy only.* Each secret value has one Copy button. It asks
+      first, then copies through `SecureClipboard.copySensitive` (marked
+      sensitive, cleared after 30 seconds). There is no file export, no QR
+      code and no share sheet, nothing is written to disk or to a cache,
+      and the toast after a copy is a fixed text.
+    - *Memory.* The values live in `char[]` (`WalletKeys`) and are
+      zero-filled when the screen closes, when the wallet or that coin's
+      wallets close, when the vault locks and on `clearSensitiveMemory`; a
+      key that no screen has taken is wiped the same way and is never
+      published after the close. Copies that cannot be wiped exist while
+      the work runs or the value is on screen: the `BigInteger` values of
+      the Monero and Bitcoin arithmetic, bitcoinj's key objects, the text
+      inside the text view while a value is shown, and the string handed
+      to the clipboard. The Monero public key arithmetic is plain
+      `BigInteger` code and is not constant time; it runs on the user's
+      own phone, only after the password, and its result is accepted only
+      when it reproduces the wallet's address.
+    - Nothing of this uses the network, and the Monero library, its JNI
+      and `NativeMonero` are unchanged.
+
 ## Bitcoin invariants
 
 1. **reviewed == authenticated == signed == broadcast.** The transaction the user

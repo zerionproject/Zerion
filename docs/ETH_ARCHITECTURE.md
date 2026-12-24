@@ -52,6 +52,18 @@ library, no WebView and no dapp browser.
   wallet's password in the swap form and derives and compares its address the
   same way (`EthWalletManager.checkedAddress`), without opening it and without
   changing the current wallet or its checked address.
+- **Showing the private key.** "Show private key" in the wallet settings
+  shows the private key of `m/44'/60'/0'/0/0` as `0x` plus 64 lower-case hex
+  digits and the address (`EthKeyExport`, `EthViewModel.revealPrivateKey`).
+  The wallet password is typed again and tested through the counted path; a
+  wallet without a password asks for the wallets PIN or password instead, and
+  the secret that was asked must match what the wallet record says. Before
+  the key is returned, its text is parsed back, the address is derived from it
+  and must equal the address saved at creation; otherwise the screen says that
+  the private key is not available. The key is wiped when the screen closes,
+  when the Ethereum wallets lock and when the vault locks. See cross-cutting
+  invariant 11 in
+  [WALLET_SECURITY_INVARIANTS.md](WALLET_SECURITY_INVARIANTS.md).
 - **Start block.** A wallet restored with a date stores a scan start block
   estimated from that date at 12 seconds per block
   (`EthWalletSetup.blockForDate`). A wallet without a stored start block (a new
