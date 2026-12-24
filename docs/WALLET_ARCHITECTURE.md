@@ -97,10 +97,12 @@ Three independent secrets, never conflated:
    only in a 64-bit process on a phone that is not a low-RAM device and
    with the native library, otherwise 256 MiB / t=3, or 128 MiB / t=6 where
    256 MiB cannot be allocated, plus the keystore factor). The backup of
-   a wallet is its recovery phrase. A vault export holds the wallet
-   entries, recovery phrases included, but the vault import leaves every
-   wallet entry out and never opens it, so a wallet is restored from its
-   phrase and not from an export. With the vault open, an export, an
+   a wallet is its recovery phrase. A vault export made by 3.0.20 or later
+   holds no wallet data, and the vault import leaves every wallet entry of
+   an older file out and never opens it, so a wallet is restored from its
+   phrase and not from an export. An export file made by an earlier version
+   holds the wallet entries, recovery phrases included, and is to be kept
+   as carefully as a recovery phrase. With the vault open, an export, an
    import and the vault wipe in the vault settings ask for this password
    again and check it as an unlock is checked.
 2. **Per-wallet password**: a second factor sealing an individual wallet's seed

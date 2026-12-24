@@ -107,10 +107,15 @@ release blocker, not a refactor.
    the same time floor. A confirmation is used once, also by an export whose export password is
    then refused and by an import that is refused, ends with the next lock
    and after 10 minutes, and only the newest one counts. A wrong password
-   exports nothing, imports nothing and wipes nothing. A vault import never
-   adds, changes or opens a wallet entry: items of the wallet type in the
-   file (wallets, wallet secrets, wallet settings, journals) are counted and
-   skipped without decrypting their content, and every other item is added
+   exports nothing, imports nothing and wipes nothing. A vault export writes
+   no wallet entry and a vault import never adds, changes or opens one. Both
+   use the one test `VaultManager.isWalletData`, the wallet item type, which
+   `WalletStore` gives to everything it writes (wallets, wallet secrets with
+   the try counters, wallet settings with the PIN or password hash,
+   journals): export leaves these items out of the file, and import skips
+   them in a file that has them without decrypting their content. A file
+   made before 3.0.20 holds them and is to be kept as carefully as a
+   recovery phrase. Every other item is added
    under its own identifier only when that identifier is free, so no item of
    the vault is replaced. The account wipe, the panic paths and
    the removal of a profile do not go through the vault settings and are not
