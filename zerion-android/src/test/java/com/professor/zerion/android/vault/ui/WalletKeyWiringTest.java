@@ -214,7 +214,7 @@ public class WalletKeyWiringTest {
 		assertEquals("the only message shown outside the screen is a fixed "
 				+ "text", 1, s.split("Toast\\.makeText\\(", -1).length - 1);
 		assertTrue(s.replaceAll("\\s+", " ").contains(
-				"Toast.makeText(appContext, R.string.key13_copied, "
+				"Toast.makeText(appContext, R.string.key13_copied_brief, "
 						+ "Toast.LENGTH_LONG)"));
 		String item = read("src/main/res/layout/key13_item_value.xml");
 		assertTrue(item.contains("android:textIsSelectable=\"false\""));

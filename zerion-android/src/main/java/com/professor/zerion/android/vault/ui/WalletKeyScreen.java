@@ -266,7 +266,7 @@ final class WalletKeyScreen {
 		if (!dialog.isShowing() || !usable()) return;
 		SecureClipboard.copySensitive(appContext, "",
 				new String(row.value.text), CLIPBOARD_TTL_MS);
-		Toast.makeText(appContext, R.string.key13_copied, Toast.LENGTH_LONG)
+		Toast.makeText(appContext, R.string.key13_copied_brief, Toast.LENGTH_LONG)
 				.show();
 	}
 }
