@@ -171,9 +171,17 @@ release blocker, not a refactor.
       against the wallet record (`EthViewModel.revealPhrase`), and the
       phrase of a Monero wallet without its own password is not shown
       (`XmrError.NO_WALLET_PASSWORD`), because the Monero wallet manager has
-      no counted check of the wallets PIN or password. A change of the
-      wallet password is not part of this rule: for a wallet without a
-      password it sets the first one and tests no typed secret, as before.
+      no counted check of the wallets PIN or password. Giving a Bitcoin
+      or Ethereum wallet without a password its first one follows the rule
+      as well, because the phrase would then open with the new password:
+      the change dialog asks such a wallet for the wallets PIN or password,
+      and `VaultViewModel.changeBtcWalletPassword` and
+      `EthWalletManager.changePassword` read from the stored record which
+      secret they test, the wallet's own password or, for a wallet without
+      one, the wallets PIN or password through the counted check. Without
+      it nothing is changed. Making an Ethereum wallet from a Bitcoin
+      phrase always tests the Bitcoin wallets PIN or password through its
+      counted check (`EthWalletManager.reuseBitcoinPhrase`).
     - *What is shown.* Ethereum: the 32-byte private key as `0x` plus 64
       hex digits, and the address. Bitcoin: the account extended private
       key of `m/84'/0'/account'` in the `zprv` form, the derivation path,

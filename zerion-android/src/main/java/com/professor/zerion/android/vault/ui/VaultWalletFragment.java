@@ -2636,15 +2636,22 @@ public class VaultWalletFragment extends BaseFragment {
 			return;
 		}
 		String name = headerTitle.getText().toString();
+		boolean guarded = openWalletHasPassword(id);
+		boolean pin = !guarded && viewModel.sectionUsesPin(WalletCoin.BTC);
+		WalletSecretText.Kind kind = WalletSecretText.kind(pin);
 		track(WalletPasswordScreen.forWallet(requireContext(), WalletCoin.BTC,
 				name,
 				getString(R.string.wallet_change_pw_title), name,
 				R.string.wallet_settings_change_pw)
 				.icon(R.drawable.ic_key)
 				.emptyError(R.string.uw_password_empty)
-				.askCurrent(WalletSecretText.walletCurrent(requireContext(),
-						name), WalletSecretText.walletEmpty(requireContext(),
-						name), false)
+				.askCurrent(guarded
+						? WalletSecretText.walletCurrent(requireContext(), name)
+						: WalletSecretText.sectionCurrent(requireContext(),
+								WalletCoin.BTC, kind), guarded
+						? WalletSecretText.walletEmpty(requireContext(), name)
+						: WalletSecretText.sectionEmpty(requireContext(),
+								WalletCoin.BTC, kind), pin)
 				.newPassword()
 				.closeOnSubmit()
 				.onSubmit(entry -> {

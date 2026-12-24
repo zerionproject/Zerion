@@ -1050,8 +1050,22 @@ public final class EthWalletManager {
 				heal();
 				requireSettled(walletId);
 				WalletRecord record = record(walletId);
+				if (!record.hasPassword) {
+					if (oldPassword.length == 0) {
+						throw new EthWalletException(
+								EthWalletException.Reason.EMPTY_PASSWORD);
+					}
+					if (!verify(oldPassword)) {
+						throw new EthWalletException(sectionValid()
+								? EthWalletException.Reason.WRONG_PASSWORD
+								: EthWalletException.Reason
+										.SESSION_INVALIDATED);
+					}
+					requireSection();
+				}
 				try {
-					mnemonic = store.loadMnemonicChars(walletId, oldPassword);
+					mnemonic = store.loadMnemonicChars(walletId,
+							record.hasPassword ? oldPassword : null);
 				} catch (Exception e) {
 					throw new EthWalletException(oldPassword.length == 0
 							? EthWalletException.Reason.EMPTY_PASSWORD

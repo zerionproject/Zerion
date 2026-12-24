@@ -470,7 +470,7 @@ public class VaultHomeWalletsTest {
 				.remember(id, 700L);
 		assertEquals(Collections.singletonList(id), rig.store
 				.walletIdsWithSecret(WalletBalanceCache.ITEM_NAME));
-		vm.changeBtcWalletPassword(id, "Daily", new char[0],
+		vm.changeBtcWalletPassword(id, "Daily", "wallet-pass".toCharArray(),
 				"own wallet pass".toCharArray());
 		settle();
 		List<WalletRecord> now = rig.store.listWallets();

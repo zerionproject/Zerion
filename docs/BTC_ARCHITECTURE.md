@@ -31,10 +31,12 @@ and the vault UI in `vault/ui/`. Bitcoin primitives use bitcoinj on mainnet.
   fail-closed (`WalletStore.accessFor`): a password-protected wallet with an
   empty/absent password is rejected and never falls through to the no-password
   path. For a wallet without its own password that read tests nothing, so
-  showing the recovery phrase, showing the account key and renaming such a
-  wallet ask for the wallets PIN or password through the counted section check
-  instead, and a typed wallet password opens nothing there
-  (`VaultViewModel.requireSecretKind`).
+  showing the recovery phrase, showing the account key, renaming such a
+  wallet and giving it its first password ask for the wallets PIN or password
+  through the counted section check instead, and a typed wallet password opens
+  nothing there (`VaultViewModel.requireSecretKind`,
+  `VaultViewModel.changeBtcWalletPassword`, which reads from the stored record
+  which of the two secrets it tests).
 - **Showing the account key.** "Show private key" in the wallet settings
   shows the account extended private key of `m/84'/0'/account'` in the `zprv`
   form (version bytes `04b2430c`), the path, the script type and the first

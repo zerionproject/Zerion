@@ -2241,8 +2241,15 @@ public class EthWalletDetailFragment extends BaseFragment {
 	private void askChangePassword() {
 		Context ctx = requireContext();
 		LinearLayout box = column();
-		EditText old = hasPassword ? field(box, new TextInputLayout(ctx),
-				WalletSecretText.walletCurrent(ctx, walletName), true) : null;
+		boolean pin = !hasPassword && viewModel.credentialIsPin();
+		EditText old = field(box, new TextInputLayout(ctx), hasPassword
+				? WalletSecretText.walletCurrent(ctx, walletName)
+				: WalletSecretText.sectionCurrent(ctx, WalletCoin.ETH,
+						WalletSecretText.kind(pin)), true);
+		if (pin) {
+			old.setInputType(InputType.TYPE_CLASS_NUMBER
+					| InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+		}
 		EditText next = field(box, new TextInputLayout(ctx),
 				R.string.eth_password_new, true);
 		EditText again = field(box, new TextInputLayout(ctx),
@@ -2255,11 +2262,10 @@ public class EthWalletDetailFragment extends BaseFragment {
 				.create();
 		dlg.setOnShowListener(d -> dlg.getButton(AlertDialog.BUTTON_POSITIVE)
 				.setOnClickListener(x -> {
-					char[] o = old == null ? new char[0]
-							: EthSendReviewDialog.chars(old);
+					char[] o = EthSendReviewDialog.chars(old);
 					char[] n1 = EthSendReviewDialog.chars(next);
 					char[] n2 = EthSendReviewDialog.chars(again);
-					boolean ok = (old == null || o.length > 0) && n1.length > 0
+					boolean ok = o.length > 0 && n1.length > 0
 							&& Arrays.equals(n1, n2);
 					Arrays.fill(n2, '\0');
 					if (!ok) {
@@ -2276,11 +2282,15 @@ public class EthWalletDetailFragment extends BaseFragment {
 						return;
 					}
 					dlg.dismiss();
-					secretAsk.wallet(walletName);
+					if (hasPassword) {
+						secretAsk.wallet(walletName);
+					} else {
+						secretAsk.section();
+					}
 					viewModel.changePassword(walletId, o, n1);
 				}));
 		dlg.setOnDismissListener(d -> {
-			if (old != null) clear(old);
+			clear(old);
 			clear(next);
 			clear(again);
 		});

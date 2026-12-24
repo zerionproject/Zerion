@@ -28,6 +28,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -245,6 +246,145 @@ public class EthKeyRevealTest {
 		assertNotNull(p);
 		assertEquals(vector.get("mnemonic"), new String(p.words));
 		vm.release(p.words);
+	}
+
+	private com.professor.zerion.android.vault.wallet.WalletRecord record(
+			String id) throws Exception {
+		for (com.professor.zerion.android.vault.wallet.WalletRecord r
+				: rig.store.listWallets()) {
+			if (r.id.equals(id)) return r;
+		}
+		return null;
+	}
+
+	@Test
+	public void aFirstWalletPasswordNeedsTheSectionSecret() throws Exception {
+		String id = withoutPassword();
+		char[] typed = "anything".toCharArray();
+		char[] next = "new-wallet-pass".toCharArray();
+		vm.changePassword(id, typed, next);
+		idle();
+		assertNull(taken(vm.getPasswordChanged()));
+		assertEquals(Integer.valueOf(R.string.eth_error_wrong_password),
+				taken(vm.getError()));
+		assertNotNull("nothing changes without the wallets password",
+				record(id));
+		assertFalse(record(id).hasPassword);
+		assertArrayEquals(new char[typed.length], typed);
+		assertArrayEquals(new char[next.length], next);
+		vm.changePassword(id, new char[0], "new-wallet-pass".toCharArray());
+		idle();
+		assertNull(taken(vm.getPasswordChanged()));
+		assertNotNull(taken(vm.getError()));
+		assertFalse(record(id).hasPassword);
+		vm.revealPhrase(id, true, "new-wallet-pass".toCharArray());
+		idle();
+		assertNull(taken(vm.getPhrase()));
+		taken(vm.getError());
+		for (int i = 0; i < 10 && !manager.credentialThrottled(); i++) {
+			vm.changePassword(id, "not-it".toCharArray(),
+					"new-wallet-pass".toCharArray());
+			idle();
+			assertNull(taken(vm.getPasswordChanged()));
+			assertNotNull(taken(vm.getError()));
+		}
+		assertTrue("wrong entries here are counted like every other entry "
+				+ "of the wallets password", manager.credentialThrottled());
+		vm.changePassword(id, SECTION.toCharArray(),
+				"new-wallet-pass".toCharArray());
+		idle();
+		assertNull("the right secret is refused while the limit holds",
+				taken(vm.getPasswordChanged()));
+		assertNotNull(taken(vm.getError()));
+		assertNotNull(record(id));
+		assertFalse(record(id).hasPassword);
+	}
+
+	@Test
+	public void theSectionSecretSetsAFirstWalletPasswordAndThePhraseThenNeedsIt()
+			throws Exception {
+		String id = withoutPassword();
+		char[] typed = SECTION.toCharArray();
+		char[] next = "new-wallet-pass".toCharArray();
+		vm.changePassword(id, typed, next);
+		idle();
+		assertNull(taken(vm.getError()));
+		String moved = taken(vm.getPasswordChanged());
+		assertNotNull(moved);
+		assertNotEquals(id, moved);
+		assertNull(record(id));
+		assertTrue(record(moved).hasPassword);
+		assertArrayEquals(new char[typed.length], typed);
+		assertArrayEquals(new char[next.length], next);
+		vm.revealPhrase(moved, false, SECTION.toCharArray());
+		idle();
+		assertNull(taken(vm.getPhrase()));
+		assertEquals(Integer.valueOf(R.string.eth_error_wrong_password),
+				taken(vm.getError()));
+		vm.revealPhrase(moved, true, "anything".toCharArray());
+		idle();
+		assertNull(taken(vm.getPhrase()));
+		assertNotNull(taken(vm.getError()));
+		vm.revealPhrase(moved, true, "new-wallet-pass".toCharArray());
+		idle();
+		EthViewModel.Phrase p = taken(vm.getPhrase());
+		assertNotNull(p);
+		assertEquals(vector.get("mnemonic"), new String(p.words));
+		vm.release(p.words);
+	}
+
+	@Test
+	public void aWalletWithItsOwnPasswordChangesItWithThatPasswordOnly()
+			throws Exception {
+		String id = restored();
+		vm.changePassword(id, SECTION.toCharArray(),
+				"new-wallet-pass".toCharArray());
+		idle();
+		assertNull("the wallets password does not stand in for the "
+				+ "wallet's own", taken(vm.getPasswordChanged()));
+		assertEquals(Integer.valueOf(R.string.eth_error_wrong_password),
+				taken(vm.getError()));
+		assertNotNull(record(id));
+		vm.changePassword(id, WALLET.toCharArray(),
+				"new-wallet-pass".toCharArray());
+		idle();
+		assertNull(taken(vm.getError()));
+		String moved = taken(vm.getPasswordChanged());
+		assertNotNull(moved);
+		assertTrue(record(moved).hasPassword);
+	}
+
+	@Test
+	public void thePasswordDialogAsksAWalletWithoutPasswordForTheSectionSecret()
+			throws Exception {
+		String s = new String(Files.readAllBytes(Paths.get(
+				"src/main/java/com/professor/zerion/android/vault/ui/"
+						+ "EthWalletDetailFragment.java")),
+				StandardCharsets.UTF_8).replaceAll("\\s+", " ");
+		assertTrue(s.contains("boolean pin = !hasPassword "
+				+ "&& viewModel.credentialIsPin(); "
+				+ "EditText old = field(box, new TextInputLayout(ctx), "
+				+ "hasPassword "
+				+ "? WalletSecretText.walletCurrent(ctx, walletName) "
+				+ ": WalletSecretText.sectionCurrent(ctx, WalletCoin.ETH, "
+				+ "WalletSecretText.kind(pin)), true);"));
+		assertTrue(s.contains("char[] o = EthSendReviewDialog.chars(old); "
+				+ "char[] n1 = EthSendReviewDialog.chars(next); "
+				+ "char[] n2 = EthSendReviewDialog.chars(again); "
+				+ "boolean ok = o.length > 0 && n1.length > 0 "
+				+ "&& Arrays.equals(n1, n2);"));
+		assertTrue(s.contains("if (hasPassword) { "
+				+ "secretAsk.wallet(walletName); } else { "
+				+ "secretAsk.section(); } "
+				+ "viewModel.changePassword(walletId, o, n1);"));
+		String manager = new String(Files.readAllBytes(Paths.get(
+				"src/main/java/com/professor/zerion/android/vault/wallet/"
+						+ "eth/EthWalletManager.java")),
+				StandardCharsets.UTF_8).replaceAll("\\s+", " ");
+		assertTrue("the kind of secret is read from the stored record",
+				manager.contains("WalletRecord record = record(walletId); "
+						+ "if (!record.hasPassword) { "
+						+ "if (oldPassword.length == 0) {"));
 	}
 
 	@Test

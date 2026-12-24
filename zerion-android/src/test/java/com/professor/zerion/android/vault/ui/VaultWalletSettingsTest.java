@@ -321,6 +321,162 @@ public class VaultWalletSettingsTest {
 				+ "entry.extra, entry.password); } backToList();"));
 	}
 
+	private static String shownPhrase(VaultViewModel vm) {
+		Event<VaultViewModel.SeedReveal> e =
+				vm.getWalletSeedReveal().getValue();
+		VaultViewModel.SeedReveal r = e == null ? null : e.getIfNotHandled();
+		if (r == null) return null;
+		String words = new String(r.words);
+		vm.releaseSeed(r.words);
+		return words;
+	}
+
+	@Test
+	public void aFirstWalletPasswordNeedsTheSectionSecret() throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "section-pass");
+		String id = rig.createWallet(vm, "first");
+		assertNotNull(shownPhrase(vm));
+		walletError(vm);
+		char[] typed = "anything".toCharArray();
+		char[] next = "new-password".toCharArray();
+		vm.changeBtcWalletPassword(id, "first", typed, next);
+		settle();
+		List<WalletRecord> wallets = rig.store.listWallets();
+		assertEquals(1, wallets.size());
+		assertEquals("nothing changes without the wallets password", id,
+				wallets.get(0).id);
+		assertFalse(wallets.get(0).hasPassword);
+		assertEquals("Wrong Bitcoin wallets password.", walletError(vm));
+		assertEquals(Boolean.FALSE, vm.getWalletBusy().getValue());
+		assertArrayEquals(new char[typed.length], typed);
+		assertArrayEquals(new char[next.length], next);
+		vm.revealSeed(id, "new-password".toCharArray());
+		settle();
+		assertNull(shownPhrase(vm));
+		String tooMany = rig.app.getString(
+				com.professor.zerion.R.string.wallet_auth_too_many);
+		String last = walletError(vm);
+		for (int i = 0; i < 10 && !tooMany.equals(last); i++) {
+			vm.changeBtcWalletPassword(id, "first", "not-it".toCharArray(),
+					"new-password".toCharArray());
+			settle();
+			last = walletError(vm);
+			assertNotNull(last);
+		}
+		assertEquals("wrong entries here are counted like every other "
+				+ "entry of the wallets password", tooMany, last);
+		vm.changeBtcWalletPassword(id, "first", "section-pass".toCharArray(),
+				"new-password".toCharArray());
+		settle();
+		assertEquals("the right secret is refused while the limit holds",
+				tooMany, walletError(vm));
+		wallets = rig.store.listWallets();
+		assertEquals(1, wallets.size());
+		assertEquals(id, wallets.get(0).id);
+		assertFalse(wallets.get(0).hasPassword);
+	}
+
+	@Test
+	public void theSectionSecretSetsAFirstWalletPasswordAndThePhraseThenNeedsIt()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "section-pass");
+		String id = rig.createWallet(vm, "first");
+		String words = shownPhrase(vm);
+		assertNotNull(words);
+		walletError(vm);
+		char[] typed = "section-pass".toCharArray();
+		char[] next = "new-password".toCharArray();
+		vm.changeBtcWalletPassword(id, "first", typed, next);
+		settle();
+		assertNull(walletError(vm));
+		assertArrayEquals(new char[typed.length], typed);
+		assertArrayEquals(new char[next.length], next);
+		List<WalletRecord> wallets = rig.store.listWallets();
+		assertEquals(1, wallets.size());
+		String moved = wallets.get(0).id;
+		assertFalse(moved.equals(id));
+		assertTrue(wallets.get(0).hasPassword);
+		String wrong = rig.app.getString(
+				com.professor.zerion.R.string.wallet_wrong_password);
+		vm.revealSeedBySection(moved, "section-pass".toCharArray());
+		settle();
+		assertNull(shownPhrase(vm));
+		assertEquals(wrong, walletError(vm));
+		vm.revealSeed(moved, "anything".toCharArray());
+		settle();
+		assertNull(shownPhrase(vm));
+		assertEquals(wrong, walletError(vm));
+		vm.revealSeed(moved, "new-password".toCharArray());
+		settle();
+		assertEquals(words, shownPhrase(vm));
+		assertNull(walletError(vm));
+	}
+
+	@Test
+	public void aWalletWithItsOwnPasswordChangesItWithThatPasswordOnly()
+			throws Exception {
+		VaultViewModelRig rig = new VaultViewModelRig();
+		VaultViewModel vm = rig.newModel();
+		rig.unlockWalletSection(vm, "section-pass");
+		vm.createBtcWallet("first", "wallet-pass".toCharArray());
+		settle();
+		String id = rig.store.listWallets().get(0).id;
+		assertNotNull(shownPhrase(vm));
+		walletError(vm);
+		String wrong = rig.app.getString(
+				com.professor.zerion.R.string.wallet_wrong_password);
+		vm.changeBtcWalletPassword(id, "first", "section-pass".toCharArray(),
+				"new-password".toCharArray());
+		settle();
+		assertEquals("the wallets password does not stand in for the "
+				+ "wallet's own", wrong, walletError(vm));
+		assertEquals(id, rig.store.listWallets().get(0).id);
+		vm.changeBtcWalletPassword(id, "first", "wallet-pass".toCharArray(),
+				"new-password".toCharArray());
+		settle();
+		assertNull(walletError(vm));
+		List<WalletRecord> wallets = rig.store.listWallets();
+		assertEquals(1, wallets.size());
+		assertFalse(wallets.get(0).id.equals(id));
+		assertTrue(wallets.get(0).hasPassword);
+	}
+
+	@Test
+	public void theChangePasswordPromptAsksForTheSecretTheWalletRecordNames()
+			throws Exception {
+		String s = new String(java.nio.file.Files.readAllBytes(
+				java.nio.file.Paths.get("src/main/java/com/professor/zerion/"
+						+ "android/vault/ui/VaultWalletFragment.java")),
+				java.nio.charset.StandardCharsets.UTF_8)
+				.replaceAll("\\s+", " ");
+		assertTrue(s.contains("boolean guarded = openWalletHasPassword(id); "
+				+ "boolean pin = !guarded "
+				+ "&& viewModel.sectionUsesPin(WalletCoin.BTC); "
+				+ "WalletSecretText.Kind kind = WalletSecretText.kind(pin);"));
+		assertTrue(s.contains(".askCurrent(guarded "
+				+ "? WalletSecretText.walletCurrent(requireContext(), name) "
+				+ ": WalletSecretText.sectionCurrent(requireContext(), "
+				+ "WalletCoin.BTC, kind), guarded "
+				+ "? WalletSecretText.walletEmpty(requireContext(), name) "
+				+ ": WalletSecretText.sectionEmpty(requireContext(), "
+				+ "WalletCoin.BTC, kind), pin)"));
+		String model = new String(java.nio.file.Files.readAllBytes(
+				java.nio.file.Paths.get("src/main/java/com/professor/zerion/"
+						+ "android/vault/ui/VaultViewModel.java")),
+				java.nio.charset.StandardCharsets.UTF_8)
+				.replaceAll("\\s+", " ");
+		assertTrue("the kind of secret is read from the stored record",
+				model.contains("if (guarded) { changePasswordChecked(id, "
+						+ "name, oldPw, newPw, true); return; } "
+						+ "checkWalletCredentialThen(oldPw, "
+						+ "(authed, unreadable) -> { "
+						+ "if (unreadable || !authed) {"));
+	}
+
 	@Test
 	public void passwordChangeMovesTheWalletRecordsToTheNewWallet()
 			throws Exception {
@@ -338,7 +494,7 @@ public class VaultWalletSettingsTest {
 		o.put("pending", new JSONObject().put(id, new JSONArray()));
 		rig.writeSettings(o);
 
-		vm.changeBtcWalletPassword(id, "first", new char[0],
+		vm.changeBtcWalletPassword(id, "first", "section-pass".toCharArray(),
 				"new-password".toCharArray());
 		settle();
 		List<WalletRecord> wallets = rig.store.listWallets();

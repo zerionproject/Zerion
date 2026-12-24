@@ -837,26 +837,66 @@ public class VaultViewModel extends AndroidViewModel {
 			char[] newPw) {
 		walletBusy.postValue(true);
 		WALLET_EXECUTOR.execute(() -> {
-			char[] mnemonic = null;
+			Boolean guarded = null;
 			try {
-				mnemonic = walletStore.loadMnemonicChars(id, oldPw);
-				String newId = walletStore.createWallet(WalletCoin.BTC, name,
-						mnemonic, newPw);
-				replaceWalletItem(id, newId);
-				postBtcWallets();
-			} catch (Throwable e) {
-				walletError.postValue(new Event<>(getApplication().getString(
-						walletFailureText(e,
-								R.string.wallet_create_failed))));
-			} finally {
-				if (mnemonic != null) {
-					SecureMemory.shred(mnemonic);
+				for (WalletRecord r : walletStore.listWallets()) {
+					if (r.id.equals(id) && r.coin == WalletCoin.BTC) {
+						guarded = r.hasPassword;
+					}
 				}
-				SecureMemory.shred(newPw);
-				SecureMemory.shred(oldPw);
-				walletBusy.postValue(false);
+			} catch (Throwable e) {
+				guarded = null;
 			}
+			if (guarded == null) {
+				SecureMemory.shred(oldPw);
+				SecureMemory.shred(newPw);
+				walletError.postValue(new Event<>(getApplication().getString(
+						R.string.wallet_create_failed)));
+				walletBusy.postValue(false);
+				return;
+			}
+			if (guarded) {
+				changePasswordChecked(id, name, oldPw, newPw, true);
+				return;
+			}
+			checkWalletCredentialThen(oldPw, (authed, unreadable) -> {
+				if (unreadable || !authed) {
+					SecureMemory.shred(newPw);
+					walletError.postValue(new Event<>(unreadable
+							? getApplication().getString(
+									R.string.uw3_section_read_failed)
+							: bitcoinSecretRefused()));
+					walletBusy.postValue(false);
+					return;
+				}
+				changePasswordChecked(id, name, null, newPw, false);
+			});
 		});
+	}
+
+	private void changePasswordChecked(String id, String name,
+			@Nullable char[] oldPw, char[] newPw, boolean ownPassword) {
+		char[] mnemonic = null;
+		try {
+			requireSecretKind(id, ownPassword);
+			mnemonic = walletStore.loadMnemonicChars(id, oldPw);
+			String newId = walletStore.createWallet(WalletCoin.BTC, name,
+					mnemonic, newPw);
+			replaceWalletItem(id, newId);
+			postBtcWallets();
+		} catch (Throwable e) {
+			walletError.postValue(new Event<>(getApplication().getString(
+					walletFailureText(e, R.string.wallet_create_failed))));
+		} finally {
+			if (mnemonic != null) {
+				SecureMemory.shred(mnemonic);
+			}
+			SecureMemory.shred(newPw);
+			if (oldPw != null) {
+				SecureMemory.shred(oldPw);
+			}
+			walletBusy.postValue(false);
+		}
 	}
 
 	private static final int MAX_SP_BLOCKS_PER_SCAN = 1000;
