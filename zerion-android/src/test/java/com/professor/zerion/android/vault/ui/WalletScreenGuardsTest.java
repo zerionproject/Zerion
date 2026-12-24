@@ -153,16 +153,17 @@ public class WalletScreenGuardsTest {
 		String dialog = "VaultSecureScreen.guardedPrompt(";
 		String bitcoin = source("VaultWalletFragment.java");
 		assertEquals(1, count(bitcoin, button));
-		assertEquals(2, count(bitcoin, prompt));
+		assertEquals(3, count(bitcoin, prompt));
 		String monero = source("XmrWalletDetailFragment.java");
 		assertEquals(2, count(monero, button));
-		assertEquals(2, count(monero, prompt));
+		assertEquals(3, count(monero, prompt));
 		assertEquals(1, count(source("XmrWalletFragment.java"), prompt));
 		assertEquals(1, count(source("EthSendReviewDialog.java"), button));
 		assertEquals(1, count(source("EthSwapScreens.java"), button));
 		String ethereum = source("EthWalletDetailFragment.java");
 		assertEquals(1, count(ethereum, button));
-		assertEquals(2, count(ethereum, dialog));
+		assertEquals(4, count(ethereum, dialog));
+		assertEquals(2, count(source("WalletKeyScreen.java"), button));
 		assertEquals(1, count(source("EthWalletFragment.java"), dialog));
 		assertEquals(2, count(source("VaultSettingsFragment.java"), button));
 		for (String whole : new String[] {"VaultSecureScreen.java",

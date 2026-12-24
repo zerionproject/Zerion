@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	style="@style/Zerion.Vault.Card"
+	android:layout_marginTop="12dp"
+	android:saveEnabled="false">
+
+	<TextView
+		android:id="@+id/key13_value_label"
+		style="@style/Zerion.Vault.Kicker" />
+
+	<TextView
+		android:id="@+id/key13_value_text"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		android:breakStrategy="simple"
+		android:hyphenationFrequency="none"
+		android:saveEnabled="false"
+		android:textAlignment="viewStart"
+		android:textAppearance="@style/TextAppearance.Zerion.Mono"
+		android:textColor="?attr/zerionColorOnSurface"
+		android:textDirection="ltr"
+		android:textIsSelectable="false" />
+
+	<TextView
+		android:id="@+id/key13_value_caption"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+		android:textColor="?attr/zerionColorOnSurfaceMuted"
+		android:visibility="gone" />
+
+	<LinearLayout
+		android:id="@+id/key13_value_actions"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		android:orientation="horizontal"
+		android:visibility="gone">
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/key13_value_show"
+			style="@style/Zerion.Button.Outlined.Themed"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="4dp"
+			android:layout_weight="1"
+			android:minHeight="48dp"
+			android:text="@string/key13_show" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/key13_value_copy"
+			style="@style/Zerion.Button.Outlined.Themed"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="4dp"
+			android:layout_weight="1"
+			android:minHeight="48dp"
+			android:text="@string/key13_copy" />
+
+	</LinearLayout>
+
+</LinearLayout>

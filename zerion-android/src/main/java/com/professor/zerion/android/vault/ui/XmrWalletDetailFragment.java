@@ -71,6 +71,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 	private boolean leaving;
 	private boolean phraseShown;
 	private boolean revealAsked;
+	private boolean keysAsked;
 	@Nullable
 	private WalletPasswordScreen revealScreen;
 	private boolean synced = false;
@@ -309,6 +310,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		leaving = false;
 		phraseShown = false;
 		revealAsked = false;
+		keysAsked = false;
 		revealScreen = null;
 		requireActivity().getOnBackPressedDispatcher().addCallback(
 				getViewLifecycleOwner(),
@@ -345,6 +347,11 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			String id = ev == null ? null : ev.getIfNotHandled();
 			if (id != null) onSeedReveal(id);
 		});
+		viewModel.getKeyReveal().observe(getViewLifecycleOwner(), ev -> {
+			com.professor.zerion.android.vault.wallet.xmr.XmrWalletManager
+					.KeyReveal r = ev == null ? null : ev.getIfNotHandled();
+			if (r != null) onKeyReveal(r);
+		});
 		viewModel.getBackupVerified().observe(getViewLifecycleOwner(), v -> {
 			boolean verified = v != null && v;
 			backupNotice.setVisibility(verified ? View.GONE : View.VISIBLE);
@@ -364,6 +371,7 @@ public class XmrWalletDetailFragment extends BaseFragment {
 			WalletPasswordScreen asking = revealScreen;
 			if (revealAsked && asking != null && asking.isShowing()) {
 				revealAsked = false;
+				keysAsked = false;
 				asking.error(messageFor(e, true));
 			} else {
 				toast(messageFor(e, false));
@@ -1478,6 +1486,9 @@ public class XmrWalletDetailFragment extends BaseFragment {
 						.action(R.drawable.ic_key,
 								R.string.wallet_show_recovery,
 								this::showRecovery)
+						.action(R.drawable.ic_key,
+								R.string.key13_row_keys,
+								this::showPrivateKeys)
 						.action(R.drawable.ic_edit, R.string.wallet_rename,
 								this::showRename)
 						.action(R.drawable.ic_refresh,
@@ -1615,11 +1626,80 @@ public class XmrWalletDetailFragment extends BaseFragment {
 		screen.show();
 	}
 
+	private void showPrivateKeys() {
+		if (!isAdded()) return;
+		if (!viewModel.walletOpen(walletId)) {
+			returnToList();
+			return;
+		}
+		dismissRevealScreen();
+		WalletPasswordScreen screen = WalletPasswordScreen.forWallet(
+				requireContext(), WalletCoin.XMR, walletName,
+				getString(R.string.key13_title_keys), walletName,
+				R.string.key13_row_keys)
+				.icon(R.drawable.ic_key)
+				.guardConfirm();
+		screen.onClose(() -> {
+			if (revealScreen == screen) {
+				revealScreen = null;
+				revealAsked = false;
+				keysAsked = false;
+			}
+		}).onSubmit(entry -> {
+			if (!viewModel.walletOpen(walletId)) {
+				entry.wipe();
+				dismissRevealScreen();
+				returnToList();
+				return;
+			}
+			revealAsked = true;
+			keysAsked = true;
+			viewModel.revealKeys(walletId, entry.password);
+		});
+		revealScreen = screen;
+		track(screen.dialog);
+		screen.show();
+	}
+
+	private void onKeyReveal(
+			com.professor.zerion.android.vault.wallet.xmr.XmrWalletManager
+					.KeyReveal r) {
+		WalletPasswordScreen asking = revealScreen;
+		boolean shows = r.walletId.equals(walletId) && revealAsked
+				&& keysAsked && asking != null && asking.isShowing()
+				&& viewModel.walletOpen(walletId);
+		revealAsked = false;
+		keysAsked = false;
+		dismissRevealScreen();
+		com.professor.zerion.android.vault.wallet.WalletKeys keys = r.keys;
+		if (!shows) {
+			viewModel.releaseKeys(keys);
+			return;
+		}
+		if (keys == null) {
+			track(WalletKeyScreen.unavailable(requireContext(),
+					WalletCoin.XMR)).show();
+			return;
+		}
+		if (!viewModel.claimKeys(walletId, keys)) return;
+		WalletKeyScreen[] opened = new WalletKeyScreen[1];
+		opened[0] = WalletKeyScreen.openOver(this, walletName, keys,
+				() -> viewModel.walletOpen(walletId), () -> {
+					viewModel.releaseKeys(keys);
+					if (opened[0] != null) {
+						trackedDialogs.remove(opened[0].dialog);
+					}
+				});
+		trackedDialogs.add(opened[0].dialog);
+		opened[0].dialog.show();
+	}
+
 	private void onSeedReveal(String id) {
 		WalletPasswordScreen asking = revealScreen;
 		boolean shows = id.equals(walletId) && revealAsked && asking != null
 				&& asking.isShowing() && viewModel.walletOpen(walletId);
 		revealAsked = false;
+		keysAsked = false;
 		dismissRevealScreen();
 		if (!shows) {
 			viewModel.discardRecoverySeed(id);

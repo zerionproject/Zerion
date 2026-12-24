@@ -15,6 +15,7 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.vault.VaultManager;
 import com.professor.zerion.android.vault.wallet.WalletBalanceCache;
 import com.professor.zerion.android.vault.wallet.WalletCoin;
+import com.professor.zerion.android.vault.wallet.WalletKeys;
 import com.professor.zerion.android.vault.wallet.WalletRecord;
 import com.professor.zerion.android.vault.wallet.WalletStore;
 import com.professor.zerion.android.vault.wallet.btc.BtcWalletSettings;
@@ -22,6 +23,7 @@ import com.professor.zerion.android.vault.wallet.eth.EthAddress;
 import com.professor.zerion.android.vault.wallet.eth.EthBalances;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpoint;
 import com.professor.zerion.android.vault.wallet.eth.EthEndpointConfig;
+import com.professor.zerion.android.vault.wallet.eth.EthKeyExport;
 import com.professor.zerion.android.vault.wallet.eth.EthPrice;
 import com.professor.zerion.android.vault.wallet.eth.EthSendGate;
 import com.professor.zerion.android.vault.wallet.eth.EthSendPlan;
@@ -179,6 +181,18 @@ public class EthViewModel extends AndroidViewModel {
 		Phrase(String walletId, char[] words) {
 			this.walletId = walletId;
 			this.words = words;
+		}
+	}
+
+	static final class PrivateKey {
+
+		final String walletId;
+		@Nullable
+		final WalletKeys keys;
+
+		PrivateKey(String walletId, @Nullable WalletKeys keys) {
+			this.walletId = walletId;
+			this.keys = keys;
 		}
 	}
 
@@ -374,6 +388,10 @@ public class EthViewModel extends AndroidViewModel {
 	private final AtomicLong maxRequests = new AtomicLong();
 	private final MutableLiveData<Event<Sent>> sent = new MutableLiveData<>();
 	private final MutableLiveData<Event<Phrase>> phrase = new MutableLiveData<>();
+	private final MutableLiveData<Event<PrivateKey>> privateKey =
+			new MutableLiveData<>();
+	private final Set<WalletKeys> heldKeys =
+			Collections.newSetFromMap(new IdentityHashMap<>());
 	private final MutableLiveData<Event<String>> deleted = new MutableLiveData<>();
 	private final MutableLiveData<Event<String>> passwordChanged =
 			new MutableLiveData<>();
@@ -610,6 +628,38 @@ public class EthViewModel extends AndroidViewModel {
 		return phrase;
 	}
 
+	LiveData<Event<PrivateKey>> getPrivateKey() {
+		return privateKey;
+	}
+
+	boolean claimKeys(@Nullable WalletKeys keys) {
+		if (keys == null) return false;
+		synchronized (secrets) {
+			if (known == Section.OPEN && heldKeys.contains(keys)
+					&& !keys.wiped()) {
+				return true;
+			}
+			heldKeys.remove(keys);
+		}
+		keys.wipe();
+		return false;
+	}
+
+	void releaseKeys(@Nullable WalletKeys keys) {
+		if (keys == null) return;
+		keys.wipe();
+		synchronized (secrets) {
+			heldKeys.remove(keys);
+		}
+	}
+
+	private void wipeKeys() {
+		synchronized (secrets) {
+			for (WalletKeys k : heldKeys) k.wipe();
+			heldKeys.clear();
+		}
+	}
+
 	LiveData<Event<String>> getDeleted() {
 		return deleted;
 	}
@@ -807,6 +857,7 @@ public class EthViewModel extends AndroidViewModel {
 			secrets.clear();
 			unclaimed.clear();
 		}
+		wipeKeys();
 	}
 
 	void refreshSection() {
@@ -869,6 +920,7 @@ public class EthViewModel extends AndroidViewModel {
 		max.postValue(null);
 		sent.postValue(null);
 		phrase.postValue(null);
+		privateKey.postValue(null);
 		deleted.postValue(null);
 		passwordChanged.postValue(null);
 		renamed.postValue(null);
@@ -1191,11 +1243,13 @@ public class EthViewModel extends AndroidViewModel {
 			max.postValue(null);
 			sent.postValue(null);
 			phrase.postValue(null);
+			privateKey.postValue(null);
 			tokens.postValue(null);
 			deleteCheck.postValue(null);
 			forgetWork();
 		}
 		dropUnclaimed();
+		wipeKeys();
 		forgetDates();
 	}
 
@@ -1800,6 +1854,83 @@ public class EthViewModel extends AndroidViewModel {
 				phrase.postValue(new Event<>(new Phrase(walletId, words)));
 				words = null;
 			} finally {
+				if (words != null) Arrays.fill(words, '\0');
+				Arrays.fill(secret, '\0');
+				publishQuietly();
+			}
+		}, secret);
+	}
+
+	void revealPrivateKey(String walletId, boolean walletHasPassword,
+			char[] secret) {
+		long epoch = lockEpoch.get();
+		blocking(() -> {
+			char[] words = null;
+			WalletKeys keys = null;
+			try {
+				boolean guarded = false;
+				boolean found = false;
+				for (WalletRecord r : manager.wallets()) {
+					if (r.id.equals(walletId)) {
+						found = true;
+						guarded = r.hasPassword;
+					}
+				}
+				if (!found) throw new IllegalArgumentException("wallet");
+				if (guarded != walletHasPassword) {
+					throw new EthWalletException(
+							EthWalletException.Reason.WRONG_PASSWORD);
+				}
+				if (walletHasPassword) {
+					if (!manager.sectionUnlocked()) {
+						throw new EthWalletException(
+								EthWalletException.Reason.SESSION_INVALIDATED);
+					}
+					try {
+						words = loadPhrase(walletId, secret);
+					} catch (EthWalletException e) {
+						if (e.reason()
+								!= EthWalletException.Reason.WRONG_PASSWORD) {
+							throw e;
+						}
+						error.postValue(new Event<>(
+								store.passwordThrottled(walletId)
+										? R.string.wallet_auth_too_many
+										: R.string.eth_error_wrong_password));
+						return;
+					}
+				} else {
+					if (!manager.unlockSection(secret)) {
+						error.postValue(new Event<>(
+								manager.credentialThrottled()
+										? R.string.wallet_auth_too_many
+										: R.string.eth_error_wrong_password));
+						return;
+					}
+					words = loadPhrase(walletId, null);
+				}
+				try {
+					keys = EthKeyExport.reveal(words,
+							manager.storedAddress(walletId));
+				} catch (WalletKeys.UnavailableException e) {
+					keys = null;
+				}
+				synchronized (state) {
+					if (epoch != lockEpoch.get() || known != Section.OPEN) {
+						throw new EthWalletException(
+								EthWalletException.Reason.SESSION_INVALIDATED);
+					}
+					if (keys != null) {
+						synchronized (secrets) {
+							heldKeys.add(keys);
+						}
+					}
+					privateKey.postValue(new Event<>(
+							new PrivateKey(walletId, keys)));
+					keys = null;
+				}
+			} finally {
+				if (keys != null) keys.wipe();
 				if (words != null) Arrays.fill(words, '\0');
 				Arrays.fill(secret, '\0');
 				publishQuietly();

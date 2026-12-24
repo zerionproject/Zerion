@@ -523,6 +523,10 @@ public class BtcWallet {
 		}
 	}
 
+	public int account() {
+		return account;
+	}
+
 	public String firstReceiveAddress() {
 		return keys.address(0);
 	}

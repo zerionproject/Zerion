@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@drawable/bg_zerion_gradient"
+	android:orientation="vertical"
+	android:saveEnabled="false">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingHorizontal="16dp"
+		android:paddingVertical="8dp">
+
+		<ImageButton
+			android:id="@+id/key13_back"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="@drawable/bg_circle_button"
+			android:contentDescription="@string/abc_action_bar_up_description"
+			android:padding="13dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/ic_arrow_back"
+			app:tint="?attr/zerionColorOnSurface" />
+
+		<View
+			android:layout_width="0dp"
+			android:layout_height="1dp"
+			android:layout_weight="1" />
+
+		<TextView
+			android:id="@+id/key13_pill"
+			style="@style/Zerion.Vault.Pill"
+			android:layout_marginStart="12dp" />
+
+	</LinearLayout>
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:saveEnabled="false">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingHorizontal="20dp"
+			android:paddingTop="8dp"
+			android:paddingBottom="20dp">
+
+			<TextView
+				android:id="@+id/key13_title"
+				style="@style/Zerion.Vault.ScreenTitle" />
+
+			<TextView
+				android:id="@+id/key13_wallet_name"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:textAppearance="@style/TextAppearance.Zerion.Body"
+				android:textColor="?attr/zerionColorOnSurfaceMuted" />
+
+			<LinearLayout
+				style="@style/Zerion.Vault.Card"
+				android:layout_marginTop="16dp">
+
+				<TextView
+					android:id="@+id/key13_warning"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:textAppearance="@style/TextAppearance.Zerion.Body"
+					android:textColor="?attr/zerionColorDangerText" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/key13_values"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical" />
+
+			<TextView
+				android:id="@+id/key13_note"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:textAppearance="@style/TextAppearance.Zerion.BodySmall"
+				android:textColor="?attr/zerionColorOnSurfaceMuted"
+				android:visibility="gone" />
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/key13_done"
+				style="@style/Zerion.Button.Primary.Themed"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="20dp"
+				android:minHeight="48dp"
+				android:text="@string/wallet_xmr_phrase_done" />
+
+		</LinearLayout>
+
+	</ScrollView>
+
+</LinearLayout>

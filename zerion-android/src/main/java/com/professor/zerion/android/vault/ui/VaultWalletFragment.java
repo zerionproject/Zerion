@@ -271,6 +271,7 @@ public class VaultWalletFragment extends BaseFragment {
 	private static final String ARG_START = "vt_start";
 	private static final String STATE_SEED_ASKED = "vt_seed_asked";
 	private long seedAsked;
+	private long keyAsked;
 	private static final int START_CREATE = 1;
 	private static final int START_RESTORE = 2;
 
@@ -729,6 +730,22 @@ public class VaultWalletFragment extends BaseFragment {
 			}
 			seedAsked = 0;
 			if (viewModel.claimSeed(reveal)) showSeedDialog(reveal.words);
+		});
+		viewModel.getWalletKeyReveal().observe(getViewLifecycleOwner(), ev -> {
+			VaultViewModel.KeyReveal reveal =
+					ev == null ? null : ev.getIfNotHandled();
+			if (reveal == null) return;
+			if (keyAsked == 0 || reveal.request != keyAsked) {
+				viewModel.releaseKeys(reveal.keys);
+				return;
+			}
+			keyAsked = 0;
+			if (reveal.keys == null) {
+				track(WalletKeyScreen.unavailable(requireContext(),
+						WalletCoin.BTC)).show();
+				return;
+			}
+			if (viewModel.claimKeys(reveal)) showKeyScreen(reveal.keys);
 		});
 	}
 
@@ -2014,6 +2031,49 @@ public class VaultWalletFragment extends BaseFragment {
 		dialog.show();
 	}
 
+	private boolean openWalletHasPassword(String id) {
+		List<WalletRecord> known = viewModel.getWallets().getValue();
+		if (known != null) {
+			for (WalletRecord r : known) {
+				if (r.id.equals(id)) return r.hasPassword;
+			}
+		}
+		return true;
+	}
+
+	private void showPrivateKey() {
+		String id = openWalletId;
+		if (id == null) {
+			return;
+		}
+		boolean guarded = openWalletHasPassword(id);
+		WalletPasswordScreen screen = guarded
+				? WalletPasswordScreen.forWallet(requireContext(),
+						WalletCoin.BTC, openWalletTitle(),
+						getString(R.string.key13_title_key), openWalletTitle(),
+						R.string.key13_row_key)
+				: WalletPasswordScreen.forSection(requireContext(),
+						WalletCoin.BTC,
+						viewModel.sectionUsesPin(WalletCoin.BTC),
+						getString(R.string.key13_title_key), openWalletTitle(),
+						R.string.key13_row_key);
+		track(screen.icon(R.drawable.ic_key)
+				.guardConfirm()
+				.closeOnSubmit()
+				.onSubmit(entry -> keyAsked =
+						viewModel.revealAccountKey(id, guarded, entry.password))
+				.show().dialog);
+	}
+
+	private void showKeyScreen(
+			com.professor.zerion.android.vault.wallet.WalletKeys keys) {
+		WalletKeyScreen screen = WalletKeyScreen.openOver(this,
+				openWalletTitle(), keys, viewModel::walletSessionValid,
+				() -> viewModel.releaseKeys(keys));
+		track(screen.dialog);
+		screen.dialog.show();
+	}
+
 	private void showWalletSettings() {
 		ActionSheet sheet = new ActionSheet(requireContext())
 				.title(getString(R.string.wallet_settings_title))
@@ -2057,6 +2117,8 @@ public class VaultWalletFragment extends BaseFragment {
 					this::showRoutingDialog);
 			sheet.action(R.drawable.ic_backup,
 					R.string.wallet_settings_backup, this::showBackup);
+			sheet.action(R.drawable.ic_key,
+					R.string.key13_row_key, this::showPrivateKey);
 			sheet.danger(R.drawable.ic_delete,
 					R.string.wallet_settings_delete,
 					this::showDeleteWalletFlow);
@@ -3154,6 +3216,7 @@ public class VaultWalletFragment extends BaseFragment {
 	@Override
 	public void onDestroyView() {
 		super.onDestroyView();
+		keyAsked = 0;
 		if (!requireActivity().isChangingConfigurations()) {
 			seedAsked = 0;
 			viewModel.forgetSeedReveals();

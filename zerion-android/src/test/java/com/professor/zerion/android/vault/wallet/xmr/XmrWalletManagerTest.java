@@ -2895,6 +2895,252 @@ public class XmrWalletManagerTest {
 		assertTrue(mgr.isSessionValid());
 	}
 
+	private static byte[] keySpend(long seed) {
+		byte[] raw = new byte[32];
+		new java.util.Random(seed).nextBytes(raw);
+		return MoneroReference.littleEndian(
+				MoneroReference.number(raw).mod(MoneroReference.L));
+	}
+
+	private void openForKeys(byte[] spend) {
+		store.secret = MoneroReference.phrase(spend).toCharArray();
+		engine.primaryAddress = MoneroReference.addressOfSpendKey(spend);
+		mgr.openWallet("id", "pw".toCharArray());
+		assertTrue(mgr.walletOpen("id"));
+		store.handedOut.clear();
+		lastError();
+	}
+
+	@Nullable
+	private XmrWalletManager.KeyReveal shownKeys() {
+		Event<XmrWalletManager.KeyReveal> e = mgr.getKeyReveal().getValue();
+		return e == null ? null : e.getIfNotHandled();
+	}
+
+	private static String keyText(
+			com.professor.zerion.android.vault.wallet.WalletKeys keys,
+			com.professor.zerion.android.vault.wallet.WalletKeys.Kind kind) {
+		for (com.professor.zerion.android.vault.wallet.WalletKeys.Value v
+				: keys.values()) {
+			if (v.kind == kind) return new String(v.text);
+		}
+		throw new AssertionError(kind.name());
+	}
+
+	private static void assertKeysWiped(
+			com.professor.zerion.android.vault.wallet.WalletKeys keys) {
+		assertTrue(keys.wiped());
+		for (com.professor.zerion.android.vault.wallet.WalletKeys.Value v
+				: keys.values()) {
+			assertArrayEquals(new char[v.text.length], v.text);
+		}
+	}
+
+	private void assertEverythingHandedOutIsWiped() {
+		assertFalse(store.handedOut.isEmpty());
+		for (char[] words : store.handedOut) {
+			assertArrayEquals(new char[words.length], words);
+		}
+	}
+
+	@Test(timeout = 90_000)
+	public void theKeysOfTheOpenWalletAreShownWhenItsOwnAddressMatches() {
+		byte[] spend = keySpend(11);
+		openForKeys(spend);
+		char[] pw = "pw".toCharArray();
+		mgr.revealKeys("id", pw);
+		assertArrayEquals(new char[2], pw);
+		assertNull(lastError());
+		XmrWalletManager.KeyReveal r = shownKeys();
+		assertNotNull(r);
+		assertEquals("id", r.walletId);
+		assertNotNull(r.keys);
+		assertEquals(WalletCoin.XMR, r.keys.coin);
+		assertEquals(MoneroReference.hex(spend), keyText(r.keys,
+				com.professor.zerion.android.vault.wallet.WalletKeys.Kind
+						.XMR_SPEND_KEY));
+		assertEquals(MoneroReference.hex(MoneroReference.viewKey(spend)),
+				keyText(r.keys, com.professor.zerion.android.vault.wallet
+						.WalletKeys.Kind.XMR_VIEW_KEY));
+		assertEquals(engine.primaryAddress, keyText(r.keys,
+				com.professor.zerion.android.vault.wallet.WalletKeys.Kind
+						.XMR_ADDRESS));
+		assertEverythingHandedOutIsWiped();
+		assertNull("the keys are handed over once", shownKeys());
+		assertTrue(mgr.claimKeys("id", r.keys));
+		assertFalse("another wallet cannot take them",
+				mgr.claimKeys("A", r.keys));
+		assertKeysWiped(r.keys);
+		assertFalse(mgr.claimKeys("id", r.keys));
+	}
+
+	@Test(timeout = 90_000)
+	public void nothingIsShownWhenTheWalletReportsAnotherAddress() {
+		byte[] spend = keySpend(12);
+		openForKeys(spend);
+		engine.primaryAddress =
+				MoneroReference.addressOfSpendKey(keySpend(13));
+		mgr.revealKeys("id", "pw".toCharArray());
+		XmrWalletManager.KeyReveal r = shownKeys();
+		assertNotNull(r);
+		assertNull("keys that do not give the wallet's address are not "
+				+ "shown", r.keys);
+		assertEverythingHandedOutIsWiped();
+		assertFalse(mgr.claimKeys("id", r.keys));
+	}
+
+	@Test(timeout = 90_000)
+	public void nothingIsShownForAPhraseThatIsNotAMoneroEnglishPhrase() {
+		store.secret = FakeMoneroEngine.FAKE_SEED.toCharArray();
+		engine.primaryAddress =
+				MoneroReference.addressOfSpendKey(keySpend(14));
+		mgr.openWallet("id", "pw".toCharArray());
+		assertTrue(mgr.walletOpen("id"));
+		store.handedOut.clear();
+		mgr.revealKeys("id", "pw".toCharArray());
+		XmrWalletManager.KeyReveal r = shownKeys();
+		assertNotNull(r);
+		assertNull(r.keys);
+		assertEverythingHandedOutIsWiped();
+	}
+
+	@Test(timeout = 90_000)
+	public void aWrongWalletPasswordShowsNoKeys() {
+		openForKeys(keySpend(15));
+		store.throwOnLoad = new SecurityException("wrong");
+		char[] pw = "no".toCharArray();
+		mgr.revealKeys("id", pw);
+		assertEquals(XmrError.WRONG_PASSWORD, lastError());
+		assertNull(mgr.getKeyReveal().getValue());
+		assertArrayEquals(new char[2], pw);
+		store.throwOnLoad = null;
+		char[] empty = new char[0];
+		mgr.revealKeys("id", empty);
+		assertEquals(XmrError.EMPTY_PASSWORD, lastError());
+		assertNull(mgr.getKeyReveal().getValue());
+		assertTrue("the phrase was not read", store.handedOut.isEmpty());
+	}
+
+	@Test(timeout = 90_000)
+	public void aWalletWithoutItsOwnPasswordGetsThePlainNotAvailableAnswer() {
+		byte[] spend = keySpend(16);
+		store.records.clear();
+		store.records.add(new WalletRecord("id", WalletCoin.XMR, "id", 0,
+				false));
+		openForKeys(spend);
+		mgr.revealKeys("id", "anything".toCharArray());
+		XmrWalletManager.KeyReveal r = shownKeys();
+		assertNotNull(r);
+		assertNull(r.keys);
+		assertTrue("the phrase is not read without the counted password",
+				store.handedOut.isEmpty());
+	}
+
+	@Test(timeout = 90_000)
+	public void aWalletThatIsNotOpenShowsNoKeysAndReadsNothing() {
+		byte[] spend = keySpend(17);
+		store.secret = MoneroReference.phrase(spend).toCharArray();
+		engine.primaryAddress = MoneroReference.addressOfSpendKey(spend);
+		char[] pw = "pw".toCharArray();
+		mgr.revealKeys("id", pw);
+		assertNull(mgr.getKeyReveal().getValue());
+		assertTrue(store.handedOut.isEmpty());
+		assertArrayEquals(new char[2], pw);
+		mgr.openWallet("id", "pw".toCharArray());
+		store.handedOut.clear();
+		mgr.revealKeys("A", "pw".toCharArray());
+		assertNull(mgr.getKeyReveal().getValue());
+		assertTrue(store.handedOut.isEmpty());
+	}
+
+	@Test(timeout = 90_000)
+	public void closingTheWalletWipesShownKeysAndTheirEvent() {
+		openForKeys(keySpend(18));
+		mgr.revealKeys("id", "pw".toCharArray());
+		XmrWalletManager.KeyReveal r = shownKeys();
+		assertNotNull(r);
+		assertNotNull(r.keys);
+		assertTrue(mgr.claimKeys("id", r.keys));
+		mgr.closeSession();
+		assertKeysWiped(r.keys);
+		assertNull(mgr.getKeyReveal().getValue());
+		assertFalse(mgr.claimKeys("id", r.keys));
+	}
+
+	@Test(timeout = 90_000)
+	public void aVaultLockWipesKeysNoScreenHasTaken() {
+		openForKeys(keySpend(19));
+		mgr.revealKeys("id", "pw".toCharArray());
+		Event<XmrWalletManager.KeyReveal> e = mgr.getKeyReveal().getValue();
+		assertNotNull(e);
+		XmrWalletManager.KeyReveal r = e.getIfNotHandled();
+		assertNotNull(r);
+		assertNotNull(r.keys);
+		vault.fireLock();
+		assertKeysWiped(r.keys);
+		assertNull(mgr.getKeyReveal().getValue());
+		assertFalse(mgr.claimKeys("id", r.keys));
+	}
+
+	@Test(timeout = 90_000)
+	public void closingTheMoneroSectionWipesShownKeys() {
+		mgr.bindToSection();
+		try {
+			openSectionGuard();
+			openForKeys(keySpend(20));
+			mgr.revealKeys("id", "pw".toCharArray());
+			XmrWalletManager.KeyReveal r = shownKeys();
+			assertNotNull(r);
+			assertNotNull(r.keys);
+			assertTrue(mgr.claimKeys("id", r.keys));
+			MoneroSectionGuard.close();
+			assertKeysWiped(r.keys);
+			assertNull(mgr.getKeyReveal().getValue());
+			char[] pw = "pw".toCharArray();
+			mgr.revealKeys("id", pw);
+			assertNull(mgr.getKeyReveal().getValue());
+			assertArrayEquals(new char[2], pw);
+		} finally {
+			MoneroSectionGuard.onClose(null);
+			MoneroSectionGuard.close();
+		}
+	}
+
+	@Test(timeout = 90_000)
+	public void keysReadAcrossACloseOrALockAreNeverPublished()
+			throws Exception {
+		openForKeys(keySpend(21));
+		java.util.concurrent.CountDownLatch hold =
+				new java.util.concurrent.CountDownLatch(1);
+		store.holdLoad = hold;
+		Thread t = new Thread(() -> mgr.revealKeys("id", "pw".toCharArray()));
+		t.start();
+		long deadline = System.currentTimeMillis() + 30_000;
+		while (t.getState() != Thread.State.WAITING
+				&& System.currentTimeMillis() < deadline) {
+			Thread.sleep(5);
+		}
+		vault.generation++;
+		hold.countDown();
+		t.join(30_000);
+		store.holdLoad = null;
+		assertNull(mgr.getKeyReveal().getValue());
+		assertEquals(XmrError.SESSION_INVALIDATED, lastError());
+		assertEverythingHandedOutIsWiped();
+	}
+
+	@Test(timeout = 90_000)
+	public void releasingTheKeysWipesThem() {
+		openForKeys(keySpend(22));
+		mgr.revealKeys("id", "pw".toCharArray());
+		XmrWalletManager.KeyReveal r = shownKeys();
+		assertNotNull(r);
+		assertNotNull(r.keys);
+		mgr.releaseKeys(r.keys);
+		assertKeysWiped(r.keys);
+		assertFalse(mgr.claimKeys("id", r.keys));
+	}
+
 	private static final class FakeVaultGate implements VaultGate {
 		boolean unlocked = true;
 		long generation = 5;

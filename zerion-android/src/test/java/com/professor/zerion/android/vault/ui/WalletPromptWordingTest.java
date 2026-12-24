@@ -513,7 +513,7 @@ public class WalletPromptWordingTest {
 				-1).length - 1);
 		String model = source("VaultViewModel.java");
 		assertFalse(model.contains("R.string.uw_section_wrong"));
-		assertEquals(2, model.split("new Event<>\\(bitcoinSecretRefused\\("
+		assertEquals(3, model.split("new Event<>\\(bitcoinSecretRefused\\("
 				+ "\\)\\)", -1).length - 1);
 	}
 

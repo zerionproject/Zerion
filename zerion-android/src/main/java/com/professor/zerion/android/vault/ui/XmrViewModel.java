@@ -384,6 +384,26 @@ public class XmrViewModel extends AndroidViewModel {
 		manager.revealSeed(walletId, password);
 	}
 
+	public LiveData<Event<com.professor.zerion.android.vault.wallet.xmr
+			.XmrWalletManager.KeyReveal>> getKeyReveal() {
+		return manager.getKeyReveal();
+	}
+
+	public void revealKeys(String walletId, char[] password) {
+		if (!sectionOpen(password)) return;
+		manager.revealKeys(walletId, password);
+	}
+
+	public boolean claimKeys(String walletId, @androidx.annotation.Nullable
+			com.professor.zerion.android.vault.wallet.WalletKeys keys) {
+		return manager.claimKeys(walletId, keys);
+	}
+
+	public void releaseKeys(@androidx.annotation.Nullable
+			com.professor.zerion.android.vault.wallet.WalletKeys keys) {
+		manager.releaseKeys(keys);
+	}
+
 	public void renameWallet(String walletId, String newName, char[] password) {
 		if (!sectionOpen(password)) return;
 		manager.renameWallet(walletId, newName, password);

@@ -12,6 +12,8 @@ public final class FakeMoneroEngine implements MoneroEngine {
 	boolean available = true;
 	boolean createFails = false;
 	@Nullable
+	volatile String primaryAddress;
+	@Nullable
 	volatile java.util.concurrent.CountDownLatch restoreGate;
 	@Nullable
 	volatile String lastRestoreSeed;
@@ -296,6 +298,10 @@ public final class FakeMoneroEngine implements MoneroEngine {
 
 		@Override
 		public String address(long account, long subaddress) {
+			String fixed = primaryAddress;
+			if (fixed != null && account == 0 && subaddress == 0) {
+				return fixed;
+			}
 			String h = Integer.toHexString(walletBase().hashCode());
 			StringBuilder sb = new StringBuilder();
 			sb.append(subaddress == 0 ? "4" : "8").append(account)

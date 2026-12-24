@@ -1101,6 +1101,7 @@ public final class XmrWalletManager
 
 	private void dropRevealedSeed() {
 		synchronized (pendingSeedLock) {
+			wipeRevealedKeysLocked();
 			if (pendingSeed != null && !pendingSeedRevealed) return;
 			wipePendingSeedLocked();
 			seedReveal.postValue(null);
@@ -1109,6 +1110,7 @@ public final class XmrWalletManager
 
 	private void wipePendingSeed() {
 		synchronized (pendingSeedLock) {
+			wipeRevealedKeysLocked();
 			wipePendingSeedLocked();
 			seedReveal.postValue(null);
 		}
@@ -2472,6 +2474,159 @@ public final class XmrWalletManager
 					error.postValue(new Event<>(XmrError.SESSION_INVALIDATED));
 				}
 			} finally {
+				if (seed != null) java.util.Arrays.fill(seed, '\0');
+				java.util.Arrays.fill(walletPassword, '\0');
+			}
+		});
+	}
+
+	public static final class KeyReveal {
+
+		public final String walletId;
+		@Nullable
+		public final com.professor.zerion.android.vault.wallet.WalletKeys keys;
+
+		KeyReveal(String walletId, @Nullable
+				com.professor.zerion.android.vault.wallet.WalletKeys keys) {
+			this.walletId = walletId;
+			this.keys = keys;
+		}
+	}
+
+	private final MutableLiveData<Event<KeyReveal>> keyReveal =
+			new MutableLiveData<>();
+	private final java.util.Set<
+			com.professor.zerion.android.vault.wallet.WalletKeys> heldKeys =
+			java.util.Collections.newSetFromMap(
+					new java.util.IdentityHashMap<>());
+
+	public LiveData<Event<KeyReveal>> getKeyReveal() {
+		return keyReveal;
+	}
+
+	private void wipeRevealedKeysLocked() {
+		for (com.professor.zerion.android.vault.wallet.WalletKeys k
+				: heldKeys) {
+			k.wipe();
+		}
+		heldKeys.clear();
+		keyReveal.postValue(null);
+	}
+
+	private boolean publishKeys(String walletId, @Nullable
+			com.professor.zerion.android.vault.wallet.WalletKeys keys,
+			long generation, long serial) {
+		synchronized (pendingSeedLock) {
+			if (!sectionGateNow.getAsBoolean() || vaultManager.isLockedNow()
+					|| vaultManager.getLockGeneration() != generation
+					|| !walletOpenChecked(walletId)
+					|| sessionSerial.get() != serial) {
+				return false;
+			}
+			if (keys != null) heldKeys.add(keys);
+			keyReveal.postValue(new Event<>(new KeyReveal(walletId, keys)));
+			return true;
+		}
+	}
+
+	public boolean claimKeys(String walletId, @Nullable
+			com.professor.zerion.android.vault.wallet.WalletKeys keys) {
+		if (keys == null) return false;
+		synchronized (pendingSeedLock) {
+			if (heldKeys.contains(keys) && !keys.wiped()
+					&& sectionGateNow.getAsBoolean()
+					&& walletOpen(walletId)) {
+				return true;
+			}
+			heldKeys.remove(keys);
+			keys.wipe();
+			return false;
+		}
+	}
+
+	public void releaseKeys(@Nullable
+			com.professor.zerion.android.vault.wallet.WalletKeys keys) {
+		if (keys == null) return;
+		synchronized (pendingSeedLock) {
+			heldKeys.remove(keys);
+			keys.wipe();
+		}
+	}
+
+	@Nullable
+	private String primaryAddressOf(String walletId) {
+		java.util.concurrent.FutureTask<String> task =
+				new java.util.concurrent.FutureTask<>(() -> {
+					MoneroEngine.Session s = openSession;
+					if (s == null || !walletId.equals(openWalletId)) {
+						return null;
+					}
+					return s.address(0, 0);
+				});
+		syncManager.submit(task);
+		try {
+			return task.get(30, java.util.concurrent.TimeUnit.SECONDS);
+		} catch (Throwable e) {
+			task.cancel(false);
+			return null;
+		}
+	}
+
+	public void revealKeys(String walletId, char[] walletPassword) {
+		long serial = sessionSerial.get();
+		boolean openNow = walletOpen(walletId);
+		cryptoExecutor.execute(() -> {
+			long generation = vaultManager.getLockGeneration();
+			if (sectionRefused(walletPassword)) return;
+			if (!openNow) {
+				java.util.Arrays.fill(walletPassword, '\0');
+				return;
+			}
+			if (walletPassword.length == 0) {
+				fail(XmrError.EMPTY_PASSWORD, walletPassword, null);
+				return;
+			}
+			char[] seed = null;
+			com.professor.zerion.android.vault.wallet.WalletKeys keys = null;
+			try {
+				boolean guarded = false;
+				try {
+					for (WalletRecord w : walletStore.listWallets()) {
+						if (w.id.equals(walletId)
+								&& w.coin == WalletCoin.XMR) {
+							guarded = w.hasPassword;
+						}
+					}
+					if (guarded) {
+						seed = walletStore.loadMnemonicChars(walletId,
+								walletPassword);
+					}
+				} catch (Throwable t) {
+					fail(isWrongPassword(t) ? XmrError.WRONG_PASSWORD
+							: XmrError.CORRUPTED_ITEM, walletPassword, null);
+					return;
+				}
+				if (seed != null) {
+					String address = primaryAddressOf(walletId);
+					if (address == null || address.isEmpty()) {
+						fail(XmrError.BUSY, walletPassword, null);
+						return;
+					}
+					try {
+						keys = com.professor.zerion.android.vault.wallet.xmr
+								.XmrKeyExport.reveal(seed, address);
+					} catch (com.professor.zerion.android.vault.wallet
+							.WalletKeys.UnavailableException e) {
+						keys = null;
+					}
+				}
+				if (publishKeys(walletId, keys, generation, serial)) {
+					keys = null;
+				} else {
+					error.postValue(new Event<>(XmrError.SESSION_INVALIDATED));
+				}
+			} finally {
+				if (keys != null) keys.wipe();
 				if (seed != null) java.util.Arrays.fill(seed, '\0');
 				java.util.Arrays.fill(walletPassword, '\0');
 			}

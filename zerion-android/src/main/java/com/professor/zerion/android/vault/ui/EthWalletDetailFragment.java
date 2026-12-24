@@ -598,6 +598,24 @@ public class EthWalletDetailFragment extends BaseFragment {
 						}
 					})).show();
 		});
+		viewModel.getPrivateKey().observe(getViewLifecycleOwner(), ev -> {
+			EthViewModel.PrivateKey k = ev == null ? null
+					: ev.getIfNotHandled();
+			if (k == null) return;
+			if (!k.walletId.equals(walletId) || !walletOpen()) {
+				viewModel.releaseKeys(k.keys);
+				return;
+			}
+			if (k.keys == null) {
+				track(WalletKeyScreen.unavailable(requireContext(),
+						WalletCoin.ETH)).show();
+				return;
+			}
+			if (!viewModel.claimKeys(k.keys)) return;
+			track(WalletKeyScreen.openOver(this, walletName, k.keys,
+					this::walletOpen,
+					() -> viewModel.releaseKeys(k.keys)).dialog).show();
+		});
 		viewModel.getRenamed().observe(getViewLifecycleOwner(), ev -> {
 			String name = ev == null ? null : ev.getIfNotHandled();
 			if (name != null) {
@@ -2026,6 +2044,8 @@ public class EthWalletDetailFragment extends BaseFragment {
 						this::requestSwapHistory)
 				.action(R.drawable.ic_key, R.string.eth_show_phrase,
 						this::askPhrase)
+				.action(R.drawable.ic_key, R.string.key13_row_key,
+						this::askPrivateKey)
 				.action(R.drawable.ic_edit, R.string.eth_rename,
 						this::askRename)
 				.action(R.drawable.ic_lock, R.string.eth_change_password,
@@ -2171,6 +2191,28 @@ public class EthWalletDetailFragment extends BaseFragment {
 					c -> {
 						secretAsk.section();
 						viewModel.revealPhrase(walletId, false, c);
+					}))).show();
+		}
+	}
+
+	private void askPrivateKey() {
+		if (hasPassword) {
+			track(VaultSecureScreen.guardedPrompt(
+					EthPasswordPrompt.forWallet(requireContext(), walletName,
+					R.string.key13_title_key, R.string.key13_prompt_body,
+					R.string.key13_row_key,
+					pw -> {
+						secretAsk.wallet(walletName);
+						viewModel.revealPrivateKey(walletId, true, pw);
+					}))).show();
+		} else {
+			track(VaultSecureScreen.guardedPrompt(EthPasswordPrompt.forSection(
+					requireContext(),
+					viewModel.credentialIsPin(), R.string.key13_title_key,
+					R.string.key13_prompt_body, R.string.key13_row_key,
+					c -> {
+						secretAsk.section();
+						viewModel.revealPrivateKey(walletId, false, c);
 					}))).show();
 		}
 	}
