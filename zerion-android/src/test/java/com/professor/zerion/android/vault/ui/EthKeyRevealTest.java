@@ -17,6 +17,8 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -257,6 +259,35 @@ public class EthKeyRevealTest {
 		assertWiped(k.keys);
 		assertNull(vm.getPrivateKey().getValue());
 		assertFalse(vm.claimKeys(k.keys));
+	}
+
+	@Test
+	public void aKeyAskedBeforeALockIsNotShownAfterTheNextUnlock() {
+		String id = restored();
+		List<Runnable> queued = new ArrayList<>();
+		EthViewModel slow = new EthViewModel(rig.app, manager, rig.store,
+				rig.vault.manager, queued::add);
+		slow.refreshSection();
+		while (!queued.isEmpty()) queued.remove(0).run();
+		idle();
+		assertEquals(EthViewModel.Section.OPEN, slow.getSection().getValue());
+		slow.revealPrivateKey(id, true, WALLET.toCharArray());
+		assertEquals(1, queued.size());
+		Runnable asked = queued.remove(0);
+		slow.lockSection();
+		slow.unlockSection(SECTION.toCharArray());
+		while (!queued.isEmpty()) queued.remove(0).run();
+		idle();
+		assertEquals(EthViewModel.Section.OPEN, slow.getSection().getValue());
+		taken(slow.getError());
+		asked.run();
+		while (!queued.isEmpty()) queued.remove(0).run();
+		idle();
+		assertNull("the request belongs to the unlock before the lock",
+				slow.getPrivateKey().getValue());
+		assertEquals(Integer.valueOf(R.string.eth_error_session),
+				taken(slow.getError()));
+		slow.onCleared();
 	}
 
 	@Test

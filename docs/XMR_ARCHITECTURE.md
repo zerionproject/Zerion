@@ -104,7 +104,8 @@ secret view key and the primary address of the open wallet
 for a key and are unchanged. The keys are derived in Java from the stored
 25-word English phrase, read with the wallet password through the counted path:
 `MoneroSeedWords` turns the words into the 32-byte spend key (words matched by
-their first three letters as the wallet library does, three words per four
+their first three letters as the wallet library does, capital letters read as
+lower case, three words per four
 bytes, the 25th word checked with CRC32 over the prefixes, and the result
 encoded again and compared with the words), `MoneroKeyMath` reduces it modulo
 the group order, takes the view key as Keccak-256 of the spend key modulo the

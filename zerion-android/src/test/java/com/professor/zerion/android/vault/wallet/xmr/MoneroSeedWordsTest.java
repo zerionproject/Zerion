@@ -129,7 +129,7 @@ public class MoneroSeedWordsTest {
 	}
 
 	@Test
-	public void onlyTwentyFiveLowercaseWordsFromTheListAreRead() {
+	public void onlyTwentyFiveWordsFromTheListAreRead() {
 		String good = phraseOf(MoneroSeedWords.encode(key(7)));
 		String[] words = good.split(" ");
 		assertNotNull(MoneroSeedWords.decode(good.toCharArray()));
@@ -138,8 +138,10 @@ public class MoneroSeedWordsTest {
 				Arrays.copyOf(words, 24)).toCharArray()));
 		assertNull(MoneroSeedWords.decode((good + " " + words[0])
 				.toCharArray()));
-		assertNull(MoneroSeedWords.decode(good.toUpperCase(
-				java.util.Locale.ROOT).toCharArray()));
+		assertNull(MoneroSeedWords.decode(good.replaceFirst(words[3],
+				"\u00e4bc").toCharArray()));
+		assertNull(MoneroSeedWords.decode(good.replaceFirst(words[3],
+				words[3] + "1").toCharArray()));
 		assertNull(MoneroSeedWords.decode(good.replaceFirst(words[3],
 				"qqqq").toCharArray()));
 		assertNull(MoneroSeedWords.decode(good.replaceFirst(words[3],
@@ -161,6 +163,11 @@ public class MoneroSeedWordsTest {
 				MoneroSeedWords.decode(cut.toString().toCharArray()));
 		String spaced = "\n  " + good.replace(" ", " \t\r\n ") + "  \n";
 		assertArrayEquals(k, MoneroSeedWords.decode(spaced.toCharArray()));
+		assertArrayEquals(k, MoneroSeedWords.decode(good.toUpperCase(
+				java.util.Locale.ROOT).toCharArray()));
+		String first = good.substring(0, 1).toUpperCase(java.util.Locale.ROOT)
+				+ good.substring(1);
+		assertArrayEquals(k, MoneroSeedWords.decode(first.toCharArray()));
 	}
 
 	@Test

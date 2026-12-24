@@ -88,12 +88,18 @@ final class MoneroSeedWords {
 	}
 
 	@Nullable
-	private static int[] indices(char[] phrase) {
+	private static int[] indices(char[] typed) {
 		int[] index = new int[PHRASE_WORDS];
+		char[] phrase = typed.clone();
 		int count = 0;
 		int i = 0;
 		boolean ok = false;
 		try {
+			for (int c = 0; c < phrase.length; c++) {
+				if (phrase[c] >= 'A' && phrase[c] <= 'Z') {
+					phrase[c] = (char) (phrase[c] - 'A' + 'a');
+				}
+			}
 			while (i < phrase.length) {
 				while (i < phrase.length && space(phrase[i])) i++;
 				int start = i;
@@ -111,6 +117,7 @@ final class MoneroSeedWords {
 			ok = true;
 			return index;
 		} finally {
+			Arrays.fill(phrase, '\0');
 			if (!ok) Arrays.fill(index, 0);
 		}
 	}

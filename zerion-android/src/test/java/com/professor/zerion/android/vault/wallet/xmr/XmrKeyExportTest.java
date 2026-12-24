@@ -102,7 +102,7 @@ public class XmrKeyExportTest {
 				address);
 		refused("abandon abandon abandon abandon abandon abandon abandon "
 				+ "abandon abandon abandon abandon about", address);
-		refused(phrase.toUpperCase(java.util.Locale.ROOT), address);
+		refused(phrase.replace(' ', ','), address);
 		refused("", address);
 		int position = -1;
 		for (int i = 0; i < 24; i++) {
