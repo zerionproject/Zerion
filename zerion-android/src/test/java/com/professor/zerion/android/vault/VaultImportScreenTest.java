@@ -7,6 +7,7 @@ import com.professor.zerion.R;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
 import com.professor.zerion.android.util.ClearableClipboardShadow;
 import com.professor.zerion.android.vault.crypto.VaultCrypto;
+import com.professor.zerion.android.vault.model.PasswordEntryCodec;
 import com.professor.zerion.android.vault.model.VaultItem;
 import com.professor.zerion.android.vault.net.TorSocksGate;
 import com.professor.zerion.android.vault.storage.VaultLocation;
@@ -35,6 +36,7 @@ import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 
 import javax.crypto.Mac;
@@ -73,6 +75,7 @@ public class VaultImportScreenTest {
 
 	private final Application app = RuntimeEnvironment.getApplication();
 	private final Queue<Runnable> queued = new ArrayDeque<>();
+	private final Queue<Runnable> imports = new ArrayDeque<>();
 	private File dir;
 	private int files;
 
@@ -141,13 +144,23 @@ public class VaultImportScreenTest {
 	private VaultViewModel screens(VaultManager m) {
 		TorSocksGate gate = mock(TorSocksGate.class);
 		when(gate.port()).thenReturn(1);
-		return new VaultViewModel(app, m, queued::add, new WalletStore(m),
-				gate, () -> () -> true);
+		VaultViewModel vm = new VaultViewModel(app, m, queued::add,
+				new WalletStore(m), gate, () -> () -> true);
+		vm.runImportsOn(imports::add);
+		return vm;
 	}
 
 	private void runQueued() {
+		while (!queued.isEmpty() || !imports.isEmpty()) {
+			Runnable next = queued.poll();
+			if (next == null) next = imports.poll();
+			next.run();
+		}
+	}
+
+	private void runImports() {
 		Runnable next;
-		while ((next = queued.poll()) != null) next.run();
+		while ((next = imports.poll()) != null) next.run();
 	}
 
 	private byte[] exportOf(VaultManager source) throws Exception {
@@ -259,8 +272,6 @@ public class VaultImportScreenTest {
 		char[] second = EXPORT.clone();
 		assertFalse(vm.importVault(confirmation, second));
 		assertArrayEquals(new char[second.length], second);
-		vm.cancelImport();
-		assertEquals(Phase.IMPORTING, phase(vm));
 		assertEquals(0, target.listItems().size());
 		runQueued();
 
@@ -382,5 +393,174 @@ public class VaultImportScreenTest {
 		assertTrue(vm.readImportFile(picked(file)));
 		assertEquals(R.string.imp13_fail_locked, failure(vm));
 		assertNull(queued.peek());
+		assertNull(imports.peek());
+	}
+
+	@Test
+	public void readingAndImportingStayOffTheDatabaseThread()
+			throws Exception {
+		byte[] file = exportOf(filledSource());
+		VaultManager target = vault("target");
+		VaultViewModel vm = screens(target);
+		VaultManager.MasterConfirmation confirmation = confirmed(vm);
+		runQueued();
+
+		assertTrue(vm.readImportFile(picked(file)));
+		assertNull(queued.peek());
+		assertEquals(1, imports.size());
+		runImports();
+		assertEquals(Phase.FILE_READY, phase(vm));
+
+		assertTrue(vm.importVault(confirmation, EXPORT.clone()));
+		assertNull(queued.peek());
+		assertEquals(1, imports.size());
+		assertEquals(0, target.listItems().size());
+		runImports();
+		ImportState done = vm.getImportState().getValue();
+		assertEquals(Phase.DONE, done.phase);
+		assertEquals(2, done.added);
+		assertEquals(2, target.listItems().size());
+	}
+
+	@Test
+	public void cancelStopsARunningImportAndLeavesNothing() throws Exception {
+		byte[] file = exportOf(filledSource());
+		VaultManager target = vault("target");
+		File vaultDir = new File(new File(dir, "target"), "vault");
+		VaultViewModel vm = screens(target);
+
+		assertTrue(vm.readImportFile(picked(file)));
+		runQueued();
+		char[] typed = EXPORT.clone();
+		assertTrue(vm.importVault(confirmed(vm), typed));
+		assertEquals(Phase.IMPORTING, phase(vm));
+		vm.cancelImport();
+		assertEquals(Phase.IMPORTING, phase(vm));
+		runQueued();
+
+		assertEquals(Phase.IDLE, phase(vm));
+		assertArrayEquals(new char[typed.length], typed);
+		assertFalse(target.isLockedNow());
+		target.invalidateCache();
+		assertEquals(0, target.listItems().size());
+		assertFalse(new File(vaultDir, "items_import_temp").exists());
+		String[] items = new File(vaultDir, "items").list();
+		assertTrue(items == null || items.length == 0);
+
+		assertTrue(vm.readImportFile(picked(file)));
+		assertEquals(Phase.READING, phase(vm));
+		vm.cancelImport();
+		assertEquals(Phase.IDLE, phase(vm));
+		runQueued();
+		assertEquals(Phase.IDLE, phase(vm));
+		assertFalse(vm.importVault(confirmed(vm), EXPORT.clone()));
+
+		VaultManager other = vault("other");
+		other.addItem(VaultItem.ItemType.NOTE, "three",
+				"third".getBytes(StandardCharsets.UTF_8));
+		assertTrue(vm.readImportFile(picked(file)));
+		vm.cancelImport();
+		assertTrue(vm.readImportFile(picked(exportOf(other))));
+		assertEquals(2, imports.size());
+		imports.poll().run();
+		assertEquals(Phase.READING, phase(vm));
+		runQueued();
+		assertEquals(Phase.FILE_READY, phase(vm));
+		assertTrue(vm.importVault(confirmed(vm), EXPORT.clone()));
+		runQueued();
+		ImportState done = vm.getImportState().getValue();
+		assertEquals(Phase.DONE, done.phase);
+		assertEquals(1, done.added);
+		assertEquals(1, target.listItems().size());
+		assertEquals("three", target.listItems().get(0).name);
+	}
+
+	@Test
+	public void listsDoNotReadANoteOrPasswordEntryOverTheLimit()
+			throws Exception {
+		int limit = VaultManager.MAX_TEXT_ITEM_BYTES;
+		VaultManager m = vault("only");
+		byte[] letters = new byte[limit + 1];
+		Arrays.fill(letters, (byte) 'a');
+		char[] longNote = new char[limit];
+		Arrays.fill(longNote, 'n');
+		VaultItem small = m.addItem(VaultItem.ItemType.NOTE, "small",
+				"short text".getBytes(StandardCharsets.UTF_8));
+		VaultItem edge = m.addItem(VaultItem.ItemType.NOTE, "edge",
+				Arrays.copyOf(letters, limit));
+		VaultItem big = m.addItem(VaultItem.ItemType.NOTE, "big", letters);
+		VaultItem bookmark = m.addItem(VaultItem.ItemType.PASSWORD, "Forum",
+				PasswordEntryCodec.encodeBookmark("Forum",
+						"http://forumexampleforumexample.onion/", "weekly"));
+		VaultItem bigBookmark = m.addItem(VaultItem.ItemType.PASSWORD, "Wide",
+				PasswordEntryCodec.encodeBookmark("Wide",
+						"http://wideexamplewideexamplewide.onion/",
+						new String(longNote)));
+		assertTrue(bigBookmark.size > limit);
+		assertTrue(PasswordEntryCodec.isBookmark(
+				m.getItemContent(bigBookmark.id)));
+		VaultViewModel vm = screens(m);
+
+		vm.loadNotePreviews(m.listItems());
+		runQueued();
+		Map<String, String> previews = vm.getNotePreviews().getValue();
+		assertNotNull(previews);
+		assertEquals("short text", previews.get(small.id));
+		assertNotNull(previews.get(edge.id));
+		assertFalse(previews.containsKey(big.id));
+
+		vm.loadVaultItems();
+		runQueued();
+		Map<String, String> bookmarks = vm.getBookmarks().getValue();
+		assertNotNull(bookmarks);
+		assertEquals("http://forumexampleforumexample.onion/",
+				bookmarks.get(bookmark.id));
+		assertFalse(bookmarks.containsKey(bigBookmark.id));
+		assertEquals(5, vm.getVaultItems().getValue().size());
+	}
+
+	private List<String> thumbnailOf(VaultViewModel vm, String id) {
+		List<String> seen = Collections.synchronizedList(
+				new java.util.ArrayList<>());
+		vm.getThumbnail(id, new VaultViewModel.ThumbnailCallback() {
+			@Override
+			public void onThumbnailRetrieved(byte[] thumbnail) {
+				seen.add("read " + thumbnail.length);
+			}
+
+			@Override
+			public void onError(String error) {
+				seen.add("skipped");
+			}
+		});
+		runQueued();
+		long end = System.currentTimeMillis() + 20_000;
+		while (seen.isEmpty() && System.currentTimeMillis() < end) {
+			shadowOf(android.os.Looper.getMainLooper()).idle();
+			Thread.yield();
+		}
+		return new java.util.ArrayList<>(seen);
+	}
+
+	@Test
+	public void aGalleryRowDoesNotReadAnImageOverTheLimit() throws Exception {
+		VaultManager m = vault("only");
+		VaultItem fits = m.addItem(VaultItem.ItemType.IMAGE, "fits.jpg",
+				new byte[5000]);
+		VaultItem over = m.addItem(VaultItem.ItemType.IMAGE, "over.jpg",
+				new byte[5001]);
+		VaultViewModel vm = screens(m);
+		java.lang.reflect.Field limit = VaultViewModel.class
+				.getDeclaredField("thumbnailSourceLimit");
+		limit.setAccessible(true);
+		assertEquals(64L * 1024 * 1024, limit.getLong(vm));
+		limit.setLong(vm, 5000);
+
+		assertEquals(Collections.singletonList("read 5000"),
+				thumbnailOf(vm, fits.id));
+		assertEquals(Collections.singletonList("skipped"),
+				thumbnailOf(vm, over.id));
+		assertEquals(Collections.singletonList("skipped"),
+				thumbnailOf(vm, "0f8fad5b-d9cb-469f-a165-70867728950e"));
 	}
 }

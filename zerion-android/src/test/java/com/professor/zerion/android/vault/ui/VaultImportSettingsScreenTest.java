@@ -217,6 +217,39 @@ public class VaultImportSettingsScreenTest {
 	}
 
 	@Test
+	public void readingAndImportingCanBeStoppedFromTheirScreen()
+			throws Exception {
+		for (ImportState.Phase phase : new ImportState.Phase[] {
+				ImportState.Phase.READING, ImportState.Phase.IMPORTING}) {
+			AlertDialog progress = (AlertDialog) shown(ImportState.in(phase));
+			View stop = progress.getButton(AlertDialog.BUTTON_NEGATIVE);
+			assertEquals(View.VISIBLE, stop.getVisibility());
+			assertEquals(vault.getString(R.string.cancel),
+					((TextView) stop).getText().toString());
+			assertTrue(stop.isEnabled());
+			float density = vault.getResources().getDisplayMetrics().density;
+			assertTrue(stop.getMinimumHeight() >= Math.round(48 * density));
+
+			stop.performClick();
+			idle();
+
+			assertFalse(stop.isEnabled());
+			assertTrue(progress.isShowing());
+			assertFalse(shadowOf(progress).isCancelable());
+		}
+
+		Method show = VaultSettingsFragment.class.getDeclaredMethod(
+				"showImportProgress", int.class, boolean.class);
+		show.setAccessible(true);
+		show.invoke(settings, R.string.set11_password_checking, false);
+		idle();
+		AlertDialog checking = (AlertDialog) ShadowDialog.getLatestDialog();
+		assertTrue(checking.isShowing());
+		assertEquals(View.GONE, checking.getButton(
+				AlertDialog.BUTTON_NEGATIVE).getVisibility());
+	}
+
+	@Test
 	public void aPartlyCoveredImportButtonIsRefused() throws Exception {
 		Method ask = VaultSettingsFragment.class.getDeclaredMethod(
 				"askBackupPassword", VaultManager.MasterConfirmation.class);

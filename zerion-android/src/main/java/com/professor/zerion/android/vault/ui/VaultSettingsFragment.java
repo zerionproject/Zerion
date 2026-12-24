@@ -571,7 +571,7 @@ public class VaultSettingsFragment extends BaseFragment {
 		switch (state.phase) {
 			case READING:
 				closeImportPrompt();
-				showImportProgress(R.string.imp13_reading);
+				showImportProgress(R.string.imp13_reading, true);
 				break;
 			case FILE_READY:
 				closeImportProgress();
@@ -581,7 +581,7 @@ public class VaultSettingsFragment extends BaseFragment {
 				break;
 			case IMPORTING:
 				closeImportPrompt();
-				showImportProgress(R.string.imp13_importing);
+				showImportProgress(R.string.imp13_importing, true);
 				break;
 			case DONE:
 				closeImportProgress();
@@ -627,21 +627,30 @@ public class VaultSettingsFragment extends BaseFragment {
 				+ getString(R.string.imp13_result_wallet_data);
 	}
 
-	private void showImportProgress(@StringRes int text) {
+	private void showImportProgress(@StringRes int text, boolean canStop) {
 		closeImportProgress();
 		View content = LayoutInflater.from(requireContext())
 				.inflate(R.layout.dialog_vault_import_progress, null);
 		((TextView) content.findViewById(R.id.import_progress_text))
 				.setText(text);
-		androidx.appcompat.app.AlertDialog progress =
+		androidx.appcompat.app.AlertDialog.Builder builder =
 				new SecureAlertDialogBuilder(requireContext())
 						.setTitle(R.string.imp13_import_title)
 						.setView(content)
-						.setCancelable(false)
-						.create();
+						.setCancelable(false);
+		if (canStop) builder.setNegativeButton(R.string.cancel, null);
+		androidx.appcompat.app.AlertDialog progress = builder.create();
 		progress.setCanceledOnTouchOutside(false);
 		importProgress = progress;
 		progress.show();
+		if (canStop) {
+			progress.getButton(
+					androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
+					.setOnClickListener(stop -> {
+						stop.setEnabled(false);
+						viewModel.cancelImport();
+					});
+		}
 	}
 
 	private void closeImportProgress() {
@@ -674,7 +683,7 @@ public class VaultSettingsFragment extends BaseFragment {
 	}
 
 	private void confirmForImport(char[] masterPassword) {
-		showImportProgress(R.string.set11_password_checking);
+		showImportProgress(R.string.set11_password_checking, false);
 		viewModel.confirmMasterPassword(masterPassword,
 				new VaultViewModel.MasterPasswordCallback() {
 					@Override

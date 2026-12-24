@@ -949,7 +949,6 @@ public class VaultManager
 		}
 
 		reconcileRekeyIfNeeded();
-		discardImportStagingQuietly();
 
 		long unlockStartRealtime = android.os.SystemClock.elapsedRealtime();
 		try {
@@ -1027,6 +1026,7 @@ public class VaultManager
 			sealForBiometrics();
 
 			invalidateCache();
+			finishInterruptedImportQuietly();
 
 			try {
 				location.onUnlocked();
@@ -1155,6 +1155,7 @@ public class VaultManager
 		isUnlocked = true;
 		autoLockTimer.arm();
 		invalidateCache();
+		finishInterruptedImportQuietly();
 		try {
 			location.onUnlocked();
 		} catch (RuntimeException ignored) {
@@ -2083,12 +2084,17 @@ public class VaultManager
 	}
 
 	public static final long MAX_EXPORT_FILE_BYTES = 256L * 1024 * 1024;
-	public static final int MAX_EXPORT_ITEMS = 100_000;
+	public static final int MAX_EXPORT_ITEMS = 10_000;
+	public static final int MAX_TEXT_ITEM_BYTES = 1024 * 1024;
 	private static final int MAX_EXPORT_METADATA_BYTES = 64 * 1024;
+	private static final int MAX_ITEM_NAME_BYTES = 4096;
 	private static final int EXPORT_HEADER_BYTES = 56;
 	private static final int SEALED_NONCE_BYTES = 12;
 	private static final int SEALED_OVERHEAD_BYTES = 32;
+	private static final int WRAPPED_KEY_BYTES = SEALED_OVERHEAD_BYTES + 32;
 	private static final String IMPORT_STAGING_DIR = "items_import_temp";
+	private static final String IMPORT_RECORD_FILE = "moving.bin";
+	private static final int IMPORT_RECORD_MARK = 0x5A494D31;
 
 	private volatile long maxExportBytes = MAX_EXPORT_FILE_BYTES;
 	private volatile int maxExportItems = MAX_EXPORT_ITEMS;
@@ -2098,6 +2104,27 @@ public class VaultManager
 	void setExportLimits(long bytes, int items) {
 		maxExportBytes = bytes;
 		maxExportItems = items;
+	}
+
+	static class ImportSteps {
+
+		void afterStagedItem(int staged) {
+		}
+
+		void beforeMove(int moved) throws IOException {
+		}
+	}
+
+	private volatile ImportSteps importSteps = new ImportSteps();
+
+	void setImportSteps(ImportSteps steps) {
+		importSteps = steps;
+	}
+
+	public static long maxContentBytes(VaultItem.ItemType type) {
+		return type == VaultItem.ItemType.NOTE
+				|| type == VaultItem.ItemType.PASSWORD
+				? MAX_TEXT_ITEM_BYTES : MAX_EXPORT_FILE_BYTES;
 	}
 
 	public static final class ExportTooLargeException extends IOException {
@@ -2118,7 +2145,8 @@ public class VaultManager
 			LOCKED,
 			BUSY,
 			STORAGE,
-			PARTLY_ADDED
+			PARTLY_ADDED,
+			CANCELLED
 		}
 
 		public final Reason reason;
@@ -2190,6 +2218,10 @@ public class VaultManager
 
 			for (VaultItem item : items) {
 				byte[] content = getItemContent(item.id);
+				if (content.length > maxContentBytes(item.type)) {
+					SecureMemory.shred(content);
+					throw new ExportTooLargeException();
+				}
 
 				byte[] metadata = item.serializeMetadata();
 				byte[] encryptedMetadata = crypto.encrypt(
@@ -2357,8 +2389,89 @@ public class VaultManager
 		}
 	}
 
+	private static final class Incoming {
+
+		final VaultItem source;
+		final String name;
+
+		Incoming(VaultItem source, String name) {
+			this.source = source;
+			this.name = name;
+		}
+	}
+
+	private static String strictName(byte[] metadata)
+			throws java.nio.charset.CharacterCodingException {
+		int length = java.nio.ByteBuffer.wrap(metadata, 40, 4).getInt();
+		if (length < 0 || length > MAX_ITEM_NAME_BYTES
+				|| length > metadata.length - 44) {
+			throw new java.nio.charset.MalformedInputException(4);
+		}
+		return StandardCharsets.UTF_8.newDecoder()
+				.onMalformedInput(
+						java.nio.charset.CodingErrorAction.REPORT)
+				.onUnmappableCharacter(
+						java.nio.charset.CodingErrorAction.REPORT)
+				.decode(java.nio.ByteBuffer.wrap(metadata, 44, length))
+				.toString();
+	}
+
+	static String storedName(VaultItem source, String name) {
+		if (source.hasExtraPassword) return name;
+		return com.professor.zerion.android.util.DisplayNames.clean(name);
+	}
+
+	private static VaultItem storedItem(VaultItem source, String name,
+			long contentLength, byte[] wrappedKey, byte[] nonce) {
+		boolean guarded = source.hasExtraPassword;
+		long size = guarded
+				? Math.max(0, contentLength - SEALED_OVERHEAD_BYTES)
+				: contentLength;
+		return new VaultItem(source.id, source.type, name,
+				source.createdTimestamp, source.modifiedTimestamp, size,
+				new byte[0], guarded,
+				guarded ? source.extraPasswordSalt : new byte[0],
+				source.extraPasswordMemoryKb,
+				source.extraPasswordIterations,
+				source.extraPasswordParallelism, wrappedKey, nonce,
+				guarded ? 2 : 1);
+	}
+
+	private static void requireReadsBack(VaultItem item, byte[] written)
+			throws ImportRefusedException {
+		boolean same;
+		try {
+			VaultItem read = VaultItem.deserializeMetadata(written);
+			same = read.id.equals(item.id) && read.type == item.type
+					&& read.name.equals(item.name)
+					&& read.createdTimestamp == item.createdTimestamp
+					&& read.modifiedTimestamp == item.modifiedTimestamp
+					&& read.size == item.size
+					&& Arrays.equals(read.thumbnailKey, item.thumbnailKey)
+					&& read.hasExtraPassword == item.hasExtraPassword
+					&& Arrays.equals(read.extraPasswordSalt,
+							item.extraPasswordSalt)
+					&& Arrays.equals(read.encryptedKey, item.encryptedKey)
+					&& Arrays.equals(read.nonce, item.nonce)
+					&& read.version == item.version
+					&& (item.version < 2
+					|| (read.extraPasswordMemoryKb
+					== item.extraPasswordMemoryKb
+					&& read.extraPasswordIterations
+					== item.extraPasswordIterations
+					&& read.extraPasswordParallelism
+					== item.extraPasswordParallelism));
+		} catch (RuntimeException e) {
+			same = false;
+		}
+		if (!same) {
+			throw new ImportRefusedException(
+					ImportRefusedException.Reason.DAMAGED);
+		}
+	}
+
 	@Nullable
-	private VaultItem importedItem(ExportReader in, byte[] exportKey)
+	private Incoming incoming(ExportReader in, byte[] exportKey)
 			throws ImportRefusedException {
 		byte[] metadata;
 		if (in.sealedMetadata) {
@@ -2369,18 +2482,34 @@ public class VaultManager
 			metadata = Arrays.copyOfRange(in.data, in.metadataOffset,
 					in.metadataOffset + in.metadataLength);
 		}
+		byte[] written = null;
 		try {
 			VaultItem item = VaultItem.deserializeMetadata(metadata);
 			if (!isItemId(item.id)) {
 				throw new ImportRefusedException(
 						ImportRefusedException.Reason.DAMAGED);
 			}
-			return item;
-		} catch (RuntimeException e) {
+			if (isWalletData(item)) return new Incoming(item, item.name);
+			String name = storedName(item, strictName(metadata));
+			long contentLength = Math.max(0,
+					(long) in.contentLength - SEALED_OVERHEAD_BYTES);
+			if (contentLength > maxContentBytes(item.type)) {
+				throw new ImportRefusedException(
+						ImportRefusedException.Reason.TOO_LARGE);
+			}
+			VaultItem stored = storedItem(item, name, contentLength,
+					new byte[WRAPPED_KEY_BYTES],
+					new byte[SEALED_NONCE_BYTES]);
+			written = stored.serializeMetadata();
+			requireReadsBack(stored, written);
+			return new Incoming(item, name);
+		} catch (RuntimeException
+				| java.nio.charset.CharacterCodingException e) {
 			throw new ImportRefusedException(
 					ImportRefusedException.Reason.DAMAGED);
 		} finally {
 			SecureMemory.shred(metadata);
+			if (written != null) SecureMemory.shred(written);
 		}
 	}
 
@@ -2406,14 +2535,15 @@ public class VaultManager
 		return false;
 	}
 
-	private boolean exportOpens(ExportReader in, byte[] exportKey)
-			throws ImportRefusedException {
+	private boolean exportOpens(ExportReader in, byte[] exportKey,
+			ImportRun run) throws ImportRefusedException {
 		in.rewind();
 		boolean opened = false;
 		java.util.Set<String> ids = new java.util.HashSet<>();
 		for (int i = 0; i < in.itemCount; i++) {
+			run.check();
 			in.next();
-			VaultItem item = importedItem(in, exportKey);
+			Incoming item = incoming(in, exportKey);
 			if (item == null) {
 				if (opened || anyMetadataOpens(in, exportKey)) {
 					throw new ImportRefusedException(
@@ -2422,13 +2552,14 @@ public class VaultManager
 				return false;
 			}
 			opened = opened || in.sealedMetadata;
-			if (!ids.add(item.id)) {
+			if (!ids.add(item.source.id)) {
 				throw new ImportRefusedException(
 						ImportRefusedException.Reason.DAMAGED);
 			}
-			if (isWalletData(item)) continue;
+			if (isWalletData(item.source)) continue;
 			byte[] content = openSealed(in.data, in.contentOffset,
-					in.contentLength, exportKey, item.id.getBytes());
+					in.contentLength, exportKey,
+					item.source.id.getBytes());
 			if (content == null) {
 				if (opened) {
 					throw new ImportRefusedException(
@@ -2442,14 +2573,14 @@ public class VaultManager
 		return true;
 	}
 
-	private byte[] exportKeyFor(ExportReader in, char[] exportPassword)
-			throws ImportRefusedException {
+	private byte[] exportKeyFor(ExportReader in, char[] exportPassword,
+			ImportRun run) throws ImportRefusedException {
 		char[] normal = PasswordNormalizer.normalize(exportPassword);
 		char[] legacy = PasswordNormalizer.legacyForm(exportPassword, normal);
 		try {
-			byte[] opening = openingKey(in, normal);
+			byte[] opening = openingKey(in, normal, run);
 			if (opening == null && legacy != null) {
-				opening = openingKey(in, legacy);
+				opening = openingKey(in, legacy, run);
 			}
 			if (opening == null) {
 				throw new ImportRefusedException(
@@ -2463,12 +2594,13 @@ public class VaultManager
 	}
 
 	@Nullable
-	private byte[] openingKey(ExportReader in, char[] password)
-			throws ImportRefusedException {
+	private byte[] openingKey(ExportReader in, char[] password,
+			ImportRun run) throws ImportRefusedException {
+		run.check();
 		byte[] exportKey = kdf.derive(password, in.salt, in.params);
 		boolean opens = false;
 		try {
-			opens = exportOpens(in, exportKey);
+			opens = exportOpens(in, exportKey, run);
 		} finally {
 			if (!opens) SecureMemory.shred(exportKey);
 		}
@@ -2477,28 +2609,43 @@ public class VaultManager
 
 	public ImportResult importVault(@Nullable MasterConfirmation confirmed,
 			byte[] exportData, char[] exportPassword) throws Exception {
+		return importVault(confirmed, exportData, exportPassword,
+				() -> false);
+	}
+
+	public ImportResult importVault(@Nullable MasterConfirmation confirmed,
+			byte[] exportData, char[] exportPassword,
+			java.util.function.BooleanSupplier cancelled) throws Exception {
 		requireUnlocked();
 		boolean redeemed = redeem(confirmed);
 		if (!redeemed || confirmed == null) {
 			throw new SecurityException(NOT_CONFIRMED);
 		}
 		return importChecked(exportData, exportPassword,
-				confirmed.generation);
+				confirmed.generation, cancelled);
 	}
 
 	ImportResult importChecked(byte[] exportData, char[] exportPassword,
 			long generation) throws Exception {
+		return importChecked(exportData, exportPassword, generation,
+				() -> false);
+	}
+
+	ImportResult importChecked(byte[] exportData, char[] exportPassword,
+			long generation, java.util.function.BooleanSupplier cancelled)
+			throws Exception {
 		if (!importRunning.compareAndSet(false, true)) {
 			throw new ImportRefusedException(
 					ImportRefusedException.Reason.BUSY);
 		}
 		byte[] exportKey = null;
 		try {
+			ImportRun run = new ImportRun(generation, cancelled);
 			ExportReader in = new ExportReader(exportData, maxExportBytes,
 					maxExportItems);
 			in.walk();
-			exportKey = exportKeyFor(in, exportPassword);
-			return writeImport(in, exportKey, generation);
+			exportKey = exportKeyFor(in, exportPassword, run);
+			return writeImport(in, exportKey, run);
 		} catch (OutOfMemoryError e) {
 			throw new ImportRefusedException(
 					ImportRefusedException.Reason.NO_MEMORY);
@@ -2508,107 +2655,130 @@ public class VaultManager
 		}
 	}
 
-	private void requireOpenFor(long generation)
-			throws ImportRefusedException {
-		if (!isUnlocked || vaultMasterKey == null
-				|| lockGeneration.get() != generation) {
-			throw new ImportRefusedException(
-					ImportRefusedException.Reason.LOCKED);
+	private final class ImportRun {
+
+		final long generation;
+		final java.util.function.BooleanSupplier cancelled;
+		@Nullable
+		byte[] masterKey;
+
+		ImportRun(long generation,
+				java.util.function.BooleanSupplier cancelled) {
+			this.generation = generation;
+			this.cancelled = cancelled;
+		}
+
+		void check() throws ImportRefusedException {
+			if (cancelled.getAsBoolean()) {
+				throw new ImportRefusedException(
+						ImportRefusedException.Reason.CANCELLED);
+			}
+			if (!isUnlocked || lockGeneration.get() != generation) {
+				throw new ImportRefusedException(
+						ImportRefusedException.Reason.LOCKED);
+			}
+		}
+
+		void enter() throws ImportRefusedException {
+			check();
+			byte[] key = vaultMasterKey;
+			if (key == null) {
+				throw new ImportRefusedException(
+						ImportRefusedException.Reason.LOCKED);
+			}
+			if (masterKey == null) {
+				masterKey = key;
+			} else if (masterKey != key) {
+				throw new ImportRefusedException(
+						ImportRefusedException.Reason.STORAGE);
+			}
+		}
+
+		boolean mayClean() {
+			return isUnlocked && vaultMasterKey != null
+					&& lockGeneration.get() == generation;
 		}
 	}
 
 	private ImportResult writeImport(ExportReader in, byte[] exportKey,
-			long generation) throws Exception {
-		synchronized (this) {
-			requireOpenFor(generation);
-			java.util.Set<String> staged = new java.util.LinkedHashSet<>();
-			List<String> committed = new ArrayList<>();
-			int present = 0;
-			int walletItems = 0;
-			try {
-				discardImportStaging();
+			ImportRun run) throws ImportRefusedException {
+		List<String> staged = new ArrayList<>();
+		int present = 0;
+		int walletItems = 0;
+		try {
+			synchronized (this) {
+				run.enter();
+				finishOrDiscardStaging();
 				fileIO.createDirectory(IMPORT_STAGING_DIR);
 				if (!fileIO.exists(ITEMS_DIR)) {
 					fileIO.createDirectory(ITEMS_DIR);
 				}
-				in.rewind();
-				for (int i = 0; i < in.itemCount; i++) {
-					in.next();
-					VaultItem item = importedItem(in, exportKey);
-					if (item == null || staged.contains(item.id)) {
-						throw new ImportRefusedException(
-								ImportRefusedException.Reason.DAMAGED);
-					}
-					if (isWalletData(item)) {
-						walletItems++;
-						continue;
-					}
-					if (fileIO.exists(ITEMS_DIR + "/" + item.id)) {
-						present++;
-						continue;
-					}
-					requireOpenFor(generation);
-					byte[] content = openSealed(in.data, in.contentOffset,
-							in.contentLength, exportKey, item.id.getBytes());
-					if (content == null) {
-						throw new ImportRefusedException(
-								ImportRefusedException.Reason.DAMAGED);
-					}
-					try {
-						stageImportedItem(item, content);
-					} finally {
-						SecureMemory.shred(content);
-					}
-					staged.add(item.id);
-					updateActivity();
-				}
-				requireOpenFor(generation);
-				commitStaged(staged, committed);
-				return new ImportResult(staged.size(), present, walletItems);
-			} catch (Throwable failure) {
-				if (!removeCommitted(committed)) {
+			}
+			in.rewind();
+			for (int i = 0; i < in.itemCount; i++) {
+				run.check();
+				in.next();
+				Incoming item = incoming(in, exportKey);
+				if (item == null || staged.contains(item.source.id)) {
 					throw new ImportRefusedException(
-							ImportRefusedException.Reason.PARTLY_ADDED);
+							ImportRefusedException.Reason.DAMAGED);
 				}
-				if (failure instanceof ImportRefusedException) {
-					throw (ImportRefusedException) failure;
+				if (isWalletData(item.source)) {
+					walletItems++;
+					continue;
 				}
-				if (failure instanceof OutOfMemoryError) {
-					throw (OutOfMemoryError) failure;
+				if (fileIO.exists(ITEMS_DIR + "/" + item.source.id)) {
+					present++;
+					continue;
 				}
-				throw new ImportRefusedException(
-						ImportRefusedException.Reason.STORAGE);
-			} finally {
-				discardImportStagingQuietly();
+				byte[] content = openSealed(in.data, in.contentOffset,
+						in.contentLength, exportKey,
+						item.source.id.getBytes());
+				if (content == null) {
+					throw new ImportRefusedException(
+							ImportRefusedException.Reason.DAMAGED);
+				}
+				boolean added;
+				try {
+					added = stageImportedItem(item, content, run);
+				} finally {
+					SecureMemory.shred(content);
+				}
+				if (added) {
+					staged.add(item.source.id);
+					importSteps.afterStagedItem(staged.size());
+				} else {
+					present++;
+				}
+			}
+			int moved;
+			synchronized (this) {
+				run.enter();
+				moved = staged.isEmpty() ? 0 : commitStaged(staged);
 				invalidateCache();
 			}
+			return new ImportResult(moved,
+					present + staged.size() - moved, walletItems);
+		} catch (ImportRefusedException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new ImportRefusedException(
+					ImportRefusedException.Reason.STORAGE);
+		} finally {
+			cleanImportStaging(run);
 		}
 	}
 
-	private void stageImportedItem(VaultItem source, byte[] content)
-			throws Exception {
+	private boolean stageImportedItem(Incoming incoming, byte[] content,
+			ImportRun run) throws Exception {
+		VaultItem source = incoming.source;
 		byte[] itemKey = crypto.generateKey();
 		byte[] padded = null;
 		byte[] metadataPlain = null;
 		try {
 			byte[] sealedContent = crypto.encrypt(content, itemKey,
-					source.name.getBytes(StandardCharsets.UTF_8)).toBytes();
-			byte[] wrappedKey = crypto.encrypt(itemKey, vaultMasterKey,
-					new byte[0]).toBytes();
-			boolean guarded = source.hasExtraPassword;
-			VaultItem item = new VaultItem(source.id, source.type,
-					source.name, source.createdTimestamp,
-					source.modifiedTimestamp,
-					guarded ? source.size : content.length, new byte[0],
-					guarded, guarded ? source.extraPasswordSalt : new byte[0],
-					source.extraPasswordMemoryKb,
-					source.extraPasswordIterations,
-					source.extraPasswordParallelism, wrappedKey,
-					crypto.generateNonce(), guarded ? 2 : 1);
-
-			String stagedDir = IMPORT_STAGING_DIR + "/" + item.id;
-			fileIO.createDirectory(stagedDir);
-
+					incoming.name.getBytes(StandardCharsets.UTF_8))
+					.toBytes();
 			int padSize = 4096;
 			while (padSize < sealedContent.length + 4) padSize *= 2;
 			padded = new byte[padSize];
@@ -2619,13 +2789,27 @@ public class VaultManager
 			padded[3] = (byte) sealedContent.length;
 			System.arraycopy(sealedContent, 0, padded, 4,
 					sealedContent.length);
-			fileIO.writeSecure(stagedDir + "/content.bin", padded);
 
-			metadataPlain = item.serializeMetadata();
-			VaultCrypto.EncryptedData sealedMetadata = crypto.encrypt(
-					metadataPlain, vaultMasterKey, item.id.getBytes());
-			fileIO.writeSecure(stagedDir + "/header.bin",
-					sealedMetadata.toBytes());
+			synchronized (this) {
+				run.enter();
+				if (fileIO.exists(ITEMS_DIR + "/" + source.id)) return false;
+				byte[] wrappedKey = crypto.encrypt(itemKey, vaultMasterKey,
+						new byte[0]).toBytes();
+				VaultItem item = storedItem(source, incoming.name,
+						content.length, wrappedKey, crypto.generateNonce());
+				metadataPlain = item.serializeMetadata();
+				requireReadsBack(item, metadataPlain);
+
+				String stagedDir = IMPORT_STAGING_DIR + "/" + item.id;
+				fileIO.createDirectory(stagedDir);
+				fileIO.writeSecure(stagedDir + "/content.bin", padded);
+				VaultCrypto.EncryptedData sealedMetadata = crypto.encrypt(
+						metadataPlain, vaultMasterKey, item.id.getBytes());
+				fileIO.writeSecure(stagedDir + "/header.bin",
+						sealedMetadata.toBytes());
+				updateActivity();
+				return true;
+			}
 		} finally {
 			SecureMemory.shred(itemKey);
 			if (padded != null) Arrays.fill(padded, (byte) 0);
@@ -2633,46 +2817,204 @@ public class VaultManager
 		}
 	}
 
-	private void commitStaged(java.util.Collection<String> staged,
-			List<String> committed) throws IOException {
+	private static byte[] importRecord(List<String> ids) {
+		java.nio.ByteBuffer out = java.nio.ByteBuffer.allocate(
+				8 + 36 * ids.size() + 32);
+		out.putInt(IMPORT_RECORD_MARK);
+		out.putInt(ids.size());
+		for (String id : ids) {
+			out.put(id.getBytes(StandardCharsets.US_ASCII));
+		}
+		try {
+			java.security.MessageDigest digest =
+					java.security.MessageDigest.getInstance("SHA-256");
+			digest.update(out.array(), 0, out.position());
+			out.put(digest.digest());
+		} catch (java.security.NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
+		return out.array();
+	}
+
+	@Nullable
+	private static List<String> readImportRecord(java.io.File staging) {
+		java.io.File record = new java.io.File(staging, IMPORT_RECORD_FILE);
+		long length = record.length();
+		if (!record.isFile() || length < 8 + 36 + 32
+				|| length > 8 + 36L * MAX_EXPORT_ITEMS + 32
+				|| (length - 40) % 36 != 0) {
+			return null;
+		}
+		try {
+			byte[] data = java.nio.file.Files.readAllBytes(record.toPath());
+			if (data.length != length) return null;
+			java.nio.ByteBuffer in = java.nio.ByteBuffer.wrap(data);
+			int count = (data.length - 40) / 36;
+			if (in.getInt() != IMPORT_RECORD_MARK || in.getInt() != count) {
+				return null;
+			}
+			java.security.MessageDigest digest =
+					java.security.MessageDigest.getInstance("SHA-256");
+			digest.update(data, 0, data.length - 32);
+			if (!java.security.MessageDigest.isEqual(digest.digest(),
+					Arrays.copyOfRange(data, data.length - 32,
+							data.length))) {
+				return null;
+			}
+			List<String> ids = new ArrayList<>(count);
+			byte[] one = new byte[36];
+			for (int i = 0; i < count; i++) {
+				in.get(one);
+				String id = new String(one, StandardCharsets.US_ASCII);
+				if (!isItemId(id)) return null;
+				ids.add(id);
+			}
+			return ids;
+		} catch (IOException | RuntimeException
+				| java.security.NoSuchAlgorithmException e) {
+			return null;
+		}
+	}
+
+	private int commitStaged(List<String> staged) throws IOException {
 		java.io.File vaultDir = fileIO.getVaultDir();
 		java.io.File items = new java.io.File(vaultDir, ITEMS_DIR);
 		java.io.File staging = new java.io.File(vaultDir, IMPORT_STAGING_DIR);
 		for (String id : staged) {
-			java.io.File target = new java.io.File(items, id);
-			if (target.exists()
-					|| !new java.io.File(staging, id).renameTo(target)) {
-				throw new IOException(
-						"Imported item could not be moved into the vault");
-			}
-			committed.add(id);
-		}
-		syncDirectory(items);
-	}
-
-	private boolean removeCommitted(List<String> committed) {
-		boolean removed = true;
-		for (String id : committed) {
-			try {
-				fileIO.deleteDirectory(ITEMS_DIR + "/" + id);
-			} catch (IOException | RuntimeException e) {
-				removed = false;
+			java.io.File dir = new java.io.File(staging, id);
+			if (!new java.io.File(dir, "header.bin").isFile()
+					|| !new java.io.File(dir, "content.bin").isFile()) {
+				throw new IOException("Staged item is missing");
 			}
 		}
-		return removed;
-	}
-
-	private void discardImportStaging() throws IOException {
-		if (fileIO.exists(IMPORT_STAGING_DIR)) {
-			fileIO.deleteDirectory(IMPORT_STAGING_DIR);
-		}
-	}
-
-	private void discardImportStagingQuietly() {
+		fileIO.writeSecure(IMPORT_STAGING_DIR + "/" + IMPORT_RECORD_FILE,
+				importRecord(staged));
+		int moved = 0;
 		try {
-			discardImportStaging();
+			for (String id : staged) {
+				importSteps.beforeMove(moved);
+				java.io.File target = new java.io.File(items, id);
+				if (target.exists()) continue;
+				if (!new java.io.File(staging, id).renameTo(target)) {
+					throw new IOException(
+							"Imported item could not be moved into the vault");
+				}
+				moved++;
+			}
+		} catch (IOException | RuntimeException e) {
+			if (moved == 0 && new java.io.File(staging, IMPORT_RECORD_FILE)
+					.delete()) {
+				throw e;
+			}
+			invalidateCache();
+			throw new ImportRefusedException(
+					ImportRefusedException.Reason.PARTLY_ADDED);
+		}
+		if (itemsSynced(items)) {
+			new java.io.File(staging, IMPORT_RECORD_FILE).delete();
+		}
+		return moved;
+	}
+
+	private static boolean itemsSynced(java.io.File items) {
+		for (int attempt = 0; attempt < 2; attempt++) {
+			try {
+				syncDirectory(items);
+				return true;
+			} catch (IOException | RuntimeException ignored) {
+			}
+		}
+		return false;
+	}
+
+	private boolean stagedItemOpens(String id) {
+		byte[] metadataPlain = null;
+		byte[] itemKey = null;
+		try {
+			String dir = IMPORT_STAGING_DIR + "/" + id;
+			if (!fileIO.exists(dir + "/content.bin")) return false;
+			metadataPlain = crypto.decrypt(VaultCrypto.EncryptedData
+					.fromBytes(fileIO.readSecure(dir + "/header.bin")),
+					vaultMasterKey, id.getBytes());
+			VaultItem item = VaultItem.deserializeMetadata(metadataPlain);
+			itemKey = crypto.decrypt(VaultCrypto.EncryptedData.fromBytes(
+					item.encryptedKey), vaultMasterKey, new byte[0]);
+			return item.id.equals(id) && !isWalletData(item);
+		} catch (Exception e) {
+			return false;
+		} finally {
+			if (metadataPlain != null) SecureMemory.shred(metadataPlain);
+			if (itemKey != null) SecureMemory.shred(itemKey);
+		}
+	}
+
+	private void finishOrDiscardStaging() throws IOException {
+		java.io.File vaultDir = fileIO.getVaultDir();
+		java.io.File staging = new java.io.File(vaultDir, IMPORT_STAGING_DIR);
+		if (!staging.exists()) return;
+		List<String> ids = readImportRecord(staging);
+		if (ids != null) {
+			java.io.File items = new java.io.File(vaultDir, ITEMS_DIR);
+			if (!items.isDirectory()) fileIO.createDirectory(ITEMS_DIR);
+			for (String id : ids) {
+				java.io.File from = new java.io.File(staging, id);
+				java.io.File to = new java.io.File(items, id);
+				if (!from.isDirectory() || to.exists()) continue;
+				if (!stagedItemOpens(id)) continue;
+				if (!from.renameTo(to)) {
+					throw new IOException(
+							"Imported item could not be moved into the vault");
+				}
+			}
+			invalidateCache();
+			syncDirectory(items);
+			if (!new java.io.File(staging, IMPORT_RECORD_FILE).delete()) {
+				throw new IOException("Import record could not be removed");
+			}
+		}
+		if (!deletePlainly(staging)) {
+			throw new IOException("Import staging could not be removed");
+		}
+		try {
+			fileIO.fsyncVaultDir();
 		} catch (IOException | RuntimeException ignored) {
 		}
+	}
+
+	private void finishInterruptedImportQuietly() {
+		try {
+			if (vaultMasterKey != null) finishOrDiscardStaging();
+		} catch (IOException | RuntimeException ignored) {
+		}
+	}
+
+	private void cleanImportStaging(ImportRun run) {
+		java.io.File staging = new java.io.File(fileIO.getVaultDir(),
+				IMPORT_STAGING_DIR);
+		java.io.File record = new java.io.File(staging, IMPORT_RECORD_FILE);
+		java.io.File[] left = staging.listFiles();
+		if (left != null) {
+			for (java.io.File one : left) {
+				synchronized (this) {
+					if (!run.mayClean() || record.exists()) return;
+					deletePlainly(one);
+				}
+			}
+		}
+		synchronized (this) {
+			if (!run.mayClean() || record.exists()) return;
+			staging.delete();
+		}
+	}
+
+	private static boolean deletePlainly(java.io.File file) {
+		java.io.File[] inside = file.listFiles();
+		if (inside != null) {
+			for (java.io.File one : inside) {
+				if (!deletePlainly(one)) return false;
+			}
+		}
+		return file.delete() || !file.exists();
 	}
 
 	private static void syncDirectory(java.io.File dir) throws IOException {

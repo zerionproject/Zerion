@@ -24,6 +24,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowSystemClock;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -33,6 +34,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.KeyStore;
 import java.security.MessageDigest;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -41,6 +43,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -79,8 +87,10 @@ public class VaultImportTest {
 	private final VaultCrypto crypto = new VaultCrypto();
 	private File dir;
 	private volatile Runnable duringDerivation;
+	private final AtomicInteger derived = new AtomicInteger();
 
 	private final VaultManager.PasswordKdf kdf = (password, salt, params) -> {
+		derived.incrementAndGet();
 		Runnable during = duringDerivation;
 		if (during != null) {
 			duringDerivation = null;
@@ -128,8 +138,14 @@ public class VaultImportTest {
 	}
 
 	private VaultManager vault(String name) throws Exception {
+		VaultManager m = reopen(name);
+		m.createVault(PASSWORD.clone());
+		return m;
+	}
+
+	private VaultManager reopen(String name) {
 		File vaultDir = vaultDir(name);
-		VaultManager m = new VaultManager(app, new VaultLocation() {
+		return new VaultManager(app, new VaultLocation() {
 			@Override
 			public boolean isAvailable() {
 				return true;
@@ -154,8 +170,6 @@ public class VaultImportTest {
 			public void onUnlocked() {
 			}
 		}, kdf);
-		m.createVault(PASSWORD.clone());
-		return m;
 	}
 
 	private static byte[] bytes(String text) {
@@ -236,8 +250,16 @@ public class VaultImportTest {
 	}
 
 	private String stored(String name) throws Exception {
+		assertFalse(staging(name).exists());
+		return items(name);
+	}
+
+	private File staging(String name) {
+		return new File(vaultDir(name), "items_import_temp");
+	}
+
+	private String items(String name) throws Exception {
 		File vaultDir = vaultDir(name);
-		assertFalse(new File(vaultDir, "items_import_temp").exists());
 		StringBuilder out = new StringBuilder();
 		File[] items = new File(vaultDir, "items").listFiles();
 		if (items == null) return "";
@@ -324,10 +346,16 @@ public class VaultImportTest {
 
 		final VaultItem item;
 		final byte[] content;
+		final byte[] metadata;
 
 		Entry(VaultItem item, byte[] content) {
+			this(item, content, item.serializeMetadata());
+		}
+
+		Entry(VaultItem item, byte[] content, byte[] metadata) {
 			this.item = item;
 			this.content = content;
+			this.metadata = metadata;
 		}
 	}
 
@@ -358,7 +386,7 @@ public class VaultImportTest {
 		out.write(params.array());
 		out.writeInt(declaredCount);
 		for (Entry e : entries) {
-			byte[] metadata = e.item.serializeMetadata();
+			byte[] metadata = e.metadata;
 			if (format >= 3) {
 				metadata = crypto.encrypt(metadata, key, META_AAD).toBytes();
 			}
@@ -1053,5 +1081,580 @@ public class VaultImportTest {
 		assertEquals(0, result.added + result.alreadyPresent
 				+ result.walletItemsSkipped);
 		assertEquals("", stored("target"));
+	}
+
+	private static Entry withRawName(String id, ItemType type, byte[] name,
+			byte[] content) {
+		char[] filler = new char[name.length];
+		Arrays.fill(filler, 'x');
+		Entry plain = entry(id, type, new String(filler), content);
+		byte[] metadata = plain.item.serializeMetadata();
+		System.arraycopy(name, 0, metadata, 44, name.length);
+		return new Entry(plain.item, content, metadata);
+	}
+
+	private static byte[] repeated(int length, int value) {
+		byte[] out = new byte[length];
+		Arrays.fill(out, (byte) value);
+		return out;
+	}
+
+	private static Entry guarded(String id, ItemType type, String name,
+			long size, byte[] content) {
+		return new Entry(new VaultItem(id, type, name, 1_700_000_000_000L,
+				1_700_000_500_000L, size, new byte[0], true, pattern(32, 3),
+				VaultItem.DEFAULT_EXTRA_MEMORY_KB,
+				VaultItem.DEFAULT_EXTRA_ITERATIONS,
+				VaultItem.DEFAULT_EXTRA_PARALLELISM, new byte[40],
+				new byte[12], 2), content);
+	}
+
+	private static void await(CountDownLatch latch) {
+		try {
+			assertTrue(latch.await(60, TimeUnit.SECONDS));
+		} catch (InterruptedException e) {
+			throw new AssertionError(e);
+		}
+	}
+
+	private static final class Running {
+
+		final Thread thread;
+		final AtomicReference<Object> end = new AtomicReference<>();
+
+		Running(VaultManager m, byte[] file, long generation,
+				BooleanSupplier cancelled) {
+			thread = new Thread(() -> {
+				try {
+					end.set(m.importChecked(file, EXPORT.clone(), generation,
+							cancelled));
+				} catch (Throwable t) {
+					end.set(t);
+				}
+			});
+			thread.start();
+		}
+
+		Reason refusal() throws InterruptedException {
+			thread.join(60_000);
+			assertFalse(thread.isAlive());
+			Object ended = end.get();
+			assertTrue(String.valueOf(ended),
+					ended instanceof ImportRefusedException);
+			return ((ImportRefusedException) ended).reason;
+		}
+	}
+
+	private static void finishes(Thread thread) throws InterruptedException {
+		thread.start();
+		thread.join(20_000);
+		assertFalse(thread.isAlive());
+	}
+
+	@Test
+	public void aNameThatIsNotTextIsRefused() throws Exception {
+		VaultManager target = vault("target");
+		String before = stored("target");
+		String good = "0f8fad5b-d9cb-469f-a165-70867728950e";
+		String bad = "1f8fad5b-d9cb-469f-a165-70867728950e";
+
+		for (int format : new int[] {3, 2}) {
+			for (byte[] name : new byte[][] {repeated(1366, 0xFF),
+					repeated(4096, 0xFF), repeated(100, 0xFF),
+					new byte[] {'a', (byte) 0xC3}, new byte[] {(byte) 0xED,
+					(byte) 0xA0, (byte) 0x80}, new byte[] {'a', (byte) 0x80,
+					'b'}}) {
+				byte[] file = crafted(format, EXPORT, 2, Arrays.asList(
+						entry(good, ItemType.NOTE, "fine", bytes("fine")),
+						withRawName(bad, ItemType.NOTE, name,
+								bytes("hidden"))));
+				assertEquals("format " + format + " name of " + name.length,
+						Reason.DAMAGED, refusal(target, file, EXPORT));
+				assertEquals(before, stored("target"));
+			}
+		}
+		byte[] tooLong = crafted(withRawName(bad, ItemType.NOTE,
+				repeated(4097, 'n'), bytes("long")));
+		assertEquals(Reason.DAMAGED, refusal(target, tooLong, EXPORT));
+		assertEquals(before, stored("target"));
+		assertEquals(0, target.listItems().size());
+	}
+
+	@Test
+	public void aNameAtTheLimitComesBackAndThePasswordCanStillBeChanged()
+			throws Exception {
+		VaultManager source = vault("source");
+		Filled f = fill(source);
+		byte[] file = export(source);
+		String longest = "2f8fad5b-d9cb-469f-a165-70867728950e";
+		String wide = "3f8fad5b-d9cb-469f-a165-70867728950e";
+		char[] letters = new char[4096];
+		Arrays.fill(letters, 'n');
+		char[] threeBytes = new char[1365];
+		Arrays.fill(threeBytes, '\u20AC');
+		byte[] limits = crafted(entry(longest, ItemType.DOCUMENT,
+				new String(letters), bytes("longest name")), entry(wide,
+				ItemType.NOTE, new String(threeBytes) + "n",
+				bytes("wide name")));
+		VaultManager target = vault("target");
+
+		assertEquals(f.plain.size(), unconfirmed(target, file, EXPORT).added);
+		assertEquals(2, unconfirmed(target, limits, EXPORT).added);
+
+		Map<String, VaultItem> listed = byId(target);
+		assertEquals(f.plain.size() + 2, listed.size());
+		assertEquals(new String(letters), listed.get(longest).name);
+		assertEquals(4096, listed.get(wide).name.getBytes(
+				StandardCharsets.UTF_8).length);
+		assertEquals(f.plain.size() + 2,
+				new File(vaultDir("target"), "items").list().length);
+
+		char[] changed = "another vault password 6!Zq".toCharArray();
+		target.changePassword(PASSWORD.clone(), changed.clone());
+		target.lockVault();
+		assertFalse(target.unlockVault(PASSWORD.clone()));
+		ShadowSystemClock.advanceBy(Duration.ofMinutes(1));
+		assertTrue(target.unlockVault(changed.clone()));
+		Map<String, VaultItem> after = byId(target);
+		assertEquals(listed.keySet(), after.keySet());
+		assertArrayEquals(bytes("longest name"),
+				target.getItemContent(longest));
+		assertArrayEquals(bytes("wide name"), target.getItemContent(wide));
+		assertArrayEquals(bytes("for my eyes"),
+				target.getItemContentWithPassword(f.protectedDocumentId,
+						DOCUMENT_PASSWORD.clone()));
+	}
+
+	@Test
+	public void hiddenCharactersLeaveANameUnlessTheItemHasItsOwnPassword()
+			throws Exception {
+		String note = "0f8fad5b-d9cb-469f-a165-70867728950e";
+		String document = "1f8fad5b-d9cb-469f-a165-70867728950e";
+		String plain = "2f8fad5b-d9cb-469f-a165-70867728950e";
+		String turned = "invoice\u202Efdp.exe";
+		VaultManager source = vault("source");
+		VaultItem own = source.addItemWithPassword(ItemType.DOCUMENT, turned,
+				bytes("under its own password"), DOCUMENT_PASSWORD.clone());
+		byte[] file = crafted(entry(note, ItemType.NOTE,
+				"\n\n\u2028 first\tline\u202E\u2066\u200F\u0000", bytes("n")),
+				entry(document, ItemType.DOCUMENT, turned, bytes("d")),
+				entry(plain, ItemType.PASSWORD, "Caf\u00E9 \u05E9\u05DC\u05D5\u05DD",
+						bytes("p")));
+		VaultManager target = vault("target");
+
+		assertEquals(3, unconfirmed(target, file, EXPORT).added);
+		assertEquals(1, unconfirmed(target, olderExport(source), EXPORT)
+				.added);
+
+		Map<String, VaultItem> after = byId(target);
+		assertEquals(" firstline", after.get(note).name);
+		assertEquals("invoicefdp.exe", after.get(document).name);
+		assertEquals("Caf\u00E9 \u05E9\u05DC\u05D5\u05DD",
+				after.get(plain).name);
+		assertArrayEquals(bytes("n"), target.getItemContent(note));
+		assertArrayEquals(bytes("d"), target.getItemContent(document));
+		assertEquals(turned, after.get(own.id).name);
+		assertArrayEquals(bytes("under its own password"),
+				target.getItemContentWithPassword(own.id,
+						DOCUMENT_PASSWORD.clone()));
+	}
+
+	@Test
+	public void theSizeOfAProtectedItemCannotBeMadeUp() throws Exception {
+		String honest = "0f8fad5b-d9cb-469f-a165-70867728950e";
+		String huge = "1f8fad5b-d9cb-469f-a165-70867728950e";
+		String negative = "2f8fad5b-d9cb-469f-a165-70867728950e";
+		String small = "3f8fad5b-d9cb-469f-a165-70867728950e";
+		String open = "4f8fad5b-d9cb-469f-a165-70867728950e";
+		byte[] sealed = pattern(132, 6);
+		Entry plain = entry(open, ItemType.IMAGE, "e", sealed);
+		byte[] file = crafted(guarded(honest, ItemType.DOCUMENT, "a", 100,
+				sealed), guarded(huge, ItemType.DOCUMENT, "b",
+				Long.MAX_VALUE, sealed), guarded(negative, ItemType.DOCUMENT,
+				"c", -5, sealed), guarded(small, ItemType.IMAGE, "d", 1,
+				sealed), new Entry(new VaultItem(open, ItemType.IMAGE, "e",
+				1L, 2L, 7L, new byte[0], false, new byte[0],
+				VaultItem.DEFAULT_EXTRA_MEMORY_KB,
+				VaultItem.DEFAULT_EXTRA_ITERATIONS,
+				VaultItem.DEFAULT_EXTRA_PARALLELISM, new byte[40],
+				new byte[12], 1), plain.content));
+		VaultManager target = vault("target");
+
+		assertEquals(5, unconfirmed(target, file, EXPORT).added);
+
+		Map<String, VaultItem> after = byId(target);
+		assertEquals(100, after.get(honest).size);
+		assertEquals(100, after.get(huge).size);
+		assertEquals(100, after.get(negative).size);
+		assertEquals(100, after.get(small).size);
+		assertEquals(132, after.get(open).size);
+		assertTrue(after.get(huge).hasExtraPassword);
+	}
+
+	@Test
+	public void aNoteOrPasswordEntryOverTheLimitIsNeitherImportedNorExported()
+			throws Exception {
+		int limit = VaultManager.MAX_TEXT_ITEM_BYTES;
+		assertEquals(1024 * 1024, limit);
+		String id = "0f8fad5b-d9cb-469f-a165-70867728950e";
+		String other = "1f8fad5b-d9cb-469f-a165-70867728950e";
+		VaultManager target = vault("target");
+		String before = stored("target");
+
+		for (ItemType type : new ItemType[] {ItemType.NOTE,
+				ItemType.PASSWORD}) {
+			for (int format : new int[] {3, 2}) {
+				byte[] file = crafted(format, EXPORT, 2, Arrays.asList(
+						entry(other, ItemType.NOTE, "small", bytes("s")),
+						entry(id, type, "big", new byte[limit + 1])));
+				assertEquals(type + " in format " + format, Reason.TOO_LARGE,
+						refusal(target, file, EXPORT));
+				assertEquals(before, stored("target"));
+			}
+		}
+		assertEquals(1, unconfirmed(target, crafted(entry(id, ItemType.NOTE,
+				"fits", new byte[limit])), EXPORT).added);
+		assertEquals(1, unconfirmed(target, crafted(entry(other,
+				ItemType.DOCUMENT, "file", new byte[limit + 1])), EXPORT)
+				.added);
+
+		VaultManager note = vault("note");
+		note.addItem(ItemType.NOTE, "fits", new byte[limit]);
+		assertEquals(1, written(export(note)).size());
+		note.addItem(ItemType.NOTE, "big", new byte[limit + 1]);
+		assertThrows(VaultManager.ExportTooLargeException.class,
+				() -> export(note));
+		VaultManager entry = vault("entry");
+		entry.addItem(ItemType.PASSWORD, "big", new byte[limit + 1]);
+		assertThrows(VaultManager.ExportTooLargeException.class,
+				() -> export(entry));
+		VaultManager document = vault("document");
+		document.addItem(ItemType.DOCUMENT, "big", new byte[limit + 1]);
+		assertEquals(1, written(export(document)).size());
+		assertEquals(10_000, VaultManager.MAX_EXPORT_ITEMS);
+	}
+
+	@Test
+	public void aLockBetweenTwoItemsStopsTheImportWithoutWaitingForIt()
+			throws Exception {
+		VaultManager source = vault("source");
+		Filled f = fill(source);
+		byte[] file = export(source);
+		VaultManager target = vault("target");
+		target.addItem(ItemType.NOTE, "own", bytes("own"));
+		String before = stored("target");
+		CountDownLatch two = new CountDownLatch(1);
+		CountDownLatch go = new CountDownLatch(1);
+		target.setImportSteps(new VaultManager.ImportSteps() {
+			@Override
+			void afterStagedItem(int staged) {
+				if (staged == 2) {
+					two.countDown();
+					await(go);
+				}
+			}
+		});
+
+		Running importing = new Running(target, file,
+				target.getLockGeneration(), () -> false);
+		try {
+			await(two);
+			assertEquals(2, staging("target").list().length);
+			finishes(new Thread(target::lockVault));
+			assertTrue(target.isLockedNow());
+			assertEquals(before, items("target"));
+			assertEquals(2, staging("target").list().length);
+
+			assertTrue(target.unlockVault(PASSWORD.clone()));
+			assertEquals(before, stored("target"));
+			assertEquals(Reason.BUSY, refusal(target, file, EXPORT));
+		} finally {
+			go.countDown();
+		}
+
+		assertEquals(Reason.LOCKED, importing.refusal());
+		assertEquals(before, stored("target"));
+		assertEquals(1, target.listItems().size());
+
+		target.setImportSteps(new VaultManager.ImportSteps());
+		assertEquals(f.plain.size(), unconfirmed(target, file, EXPORT).added);
+		assertEquals(f.plain.size() + 1, byId(target).size());
+	}
+
+	@Test
+	public void aWipeBetweenTwoItemsLeavesNothingBehind() throws Exception {
+		VaultManager source = vault("source");
+		fill(source);
+		byte[] file = export(source);
+		VaultManager target = vault("target");
+		CountDownLatch two = new CountDownLatch(1);
+		CountDownLatch go = new CountDownLatch(1);
+		target.setImportSteps(new VaultManager.ImportSteps() {
+			@Override
+			void afterStagedItem(int staged) {
+				if (staged == 2) {
+					two.countDown();
+					await(go);
+				}
+			}
+		});
+
+		Running importing = new Running(target, file,
+				target.getLockGeneration(), () -> false);
+		try {
+			await(two);
+			finishes(new Thread(() -> {
+				try {
+					target.wipeVault();
+				} catch (Exception e) {
+					throw new AssertionError(e);
+				}
+			}));
+		} finally {
+			go.countDown();
+		}
+
+		assertEquals(Reason.LOCKED, importing.refusal());
+		assertFalse(target.vaultExists());
+		String[] left = vaultDir("target").list();
+		assertTrue(left == null || left.length == 0);
+	}
+
+	@Test
+	public void aCancelledImportStopsAtTheNextItemAndLeavesNothing()
+			throws Exception {
+		VaultManager source = vault("source");
+		Filled f = fill(source);
+		byte[] file = export(source);
+		VaultManager target = vault("target");
+		target.addItem(ItemType.NOTE, "own", bytes("own"));
+		String before = stored("target");
+		AtomicBoolean cancelled = new AtomicBoolean();
+		List<Integer> stagedAtCancel = new ArrayList<>();
+		target.setImportSteps(new VaultManager.ImportSteps() {
+			@Override
+			void afterStagedItem(int staged) {
+				if (staged == 3) {
+					stagedAtCancel.add(staging("target").list().length);
+					cancelled.set(true);
+				}
+				assertTrue(staged <= 3);
+			}
+		});
+
+		ImportRefusedException stopped = assertThrows(
+				ImportRefusedException.class, () -> target.importChecked(file,
+						EXPORT.clone(), target.getLockGeneration(),
+						cancelled::get));
+
+		assertEquals(Reason.CANCELLED, stopped.reason);
+		assertEquals(Collections.singletonList(3), stagedAtCancel);
+		assertEquals(before, stored("target"));
+		assertFalse(target.isLockedNow());
+		assertEquals(1, target.listItems().size());
+
+		AtomicBoolean early = new AtomicBoolean(true);
+		List<String> derivations = new ArrayList<>();
+		duringDerivation = () -> derivations.add("derived");
+		assertEquals(Reason.CANCELLED, assertThrows(
+				ImportRefusedException.class, () -> target.importChecked(file,
+						EXPORT.clone(), target.getLockGeneration(),
+						early::get)).reason);
+		duringDerivation = null;
+		assertEquals(Collections.emptyList(), derivations);
+
+		target.setImportSteps(new VaultManager.ImportSteps());
+		assertEquals(f.plain.size(), unconfirmed(target, file, EXPORT).added);
+	}
+
+	@Test
+	public void aLockStopsTheCheckOfTheFileBeforeMoreIsDerivedOrOpened()
+			throws Exception {
+		char[] typed = "export\u200Bpassword 9(Kk".toCharArray();
+		List<Entry> entries = new ArrayList<>();
+		for (int i = 0; i < 6; i++) {
+			entries.add(entry(i + "f8fad5b-d9cb-469f-a165-70867728950e",
+					ItemType.NOTE, "note " + i, bytes("text " + i)));
+		}
+		byte[] asTyped = crafted(3, typed, entries.size(), entries);
+		byte[] file = crafted(3, EXPORT, entries.size(), entries);
+		VaultManager target = vault("target");
+		String before = stored("target");
+
+		long stale = target.getLockGeneration();
+		target.lockVault();
+		assertTrue(target.unlockVault(PASSWORD.clone()));
+		derived.set(0);
+		assertEquals(Reason.LOCKED, assertThrows(ImportRefusedException.class,
+				() -> target.importChecked(file, EXPORT.clone(), stale))
+				.reason);
+		assertEquals(0, derived.get());
+
+		long open = target.getLockGeneration();
+		duringDerivation = target::lockVault;
+		assertEquals(Reason.LOCKED, assertThrows(ImportRefusedException.class,
+				() -> target.importChecked(asTyped, typed.clone(), open))
+				.reason);
+		assertEquals(1, derived.get());
+		assertTrue(target.unlockVault(PASSWORD.clone()));
+
+		long again = target.getLockGeneration();
+		AtomicInteger asked = new AtomicInteger();
+		assertEquals(Reason.LOCKED, assertThrows(ImportRefusedException.class,
+				() -> target.importChecked(file, EXPORT.clone(), again,
+						() -> {
+							if (asked.incrementAndGet() == 4) {
+								target.lockVault();
+							}
+							return false;
+						})).reason);
+		assertEquals(4, asked.get());
+		assertFalse(staging("target").exists());
+		assertTrue(target.unlockVault(PASSWORD.clone()));
+		assertEquals(before, stored("target"));
+		assertEquals(6, unconfirmed(target, file, EXPORT).added);
+	}
+
+	@Test
+	public void anImportStoppedWhileItemsAreMovedIsFinishedAtTheNextUnlock()
+			throws Exception {
+		VaultManager source = vault("source");
+		Filled f = fill(source);
+		byte[] file = export(source);
+		VaultManager target = vault("target");
+		VaultItem own = target.addItem(ItemType.NOTE, "own", bytes("own"));
+		target.setImportSteps(new VaultManager.ImportSteps() {
+			@Override
+			void beforeMove(int moved) throws java.io.IOException {
+				if (moved == 3) throw new java.io.IOException("stopped");
+			}
+		});
+
+		assertEquals(Reason.PARTLY_ADDED, refusal(target, file, EXPORT));
+
+		File record = new File(staging("target"), "moving.bin");
+		assertTrue(record.isFile());
+		assertEquals(8 + 36 * f.plain.size() + 32, record.length());
+		assertEquals(4, new File(vaultDir("target"), "items").list().length);
+		assertEquals(f.plain.size() - 3 + 1, staging("target").list().length);
+		assertEquals(4, byId(target).size());
+
+		VaultManager next = reopen("target");
+		assertFalse(next.unlockVault(WRONG.clone()));
+		assertTrue(record.isFile());
+		assertEquals(4, new File(vaultDir("target"), "items").list().length);
+		ShadowSystemClock.advanceBy(Duration.ofMinutes(1));
+		assertTrue(next.unlockVault(PASSWORD.clone()));
+
+		assertFalse(staging("target").exists());
+		Map<String, VaultItem> after = byId(next);
+		assertEquals(f.plain.size() + 1, after.size());
+		assertTrue(after.containsKey(own.id));
+		for (Map.Entry<String, byte[]> expected : f.plain.entrySet()) {
+			if (expected.getKey().equals(f.protectedDocumentId)) {
+				assertArrayEquals(expected.getValue(),
+						next.getItemContentWithPassword(expected.getKey(),
+								DOCUMENT_PASSWORD.clone()));
+			} else {
+				assertArrayEquals(expected.getValue(),
+						next.getItemContent(expected.getKey()));
+			}
+		}
+		ImportResult again = unconfirmed(next, file, EXPORT);
+		assertEquals(0, again.added);
+		assertEquals(f.plain.size(), again.alreadyPresent);
+		char[] changed = "another vault password 6!Zq".toCharArray();
+		next.changePassword(PASSWORD.clone(), changed.clone());
+		assertEquals(after.keySet(), byId(next).keySet());
+	}
+
+	@Test
+	public void theNextImportFinishesAnOlderOneAndABrokenRecordMovesNothing()
+			throws Exception {
+		VaultManager source = vault("source");
+		Filled f = fill(source);
+		byte[] file = export(source);
+		VaultManager.ImportSteps stopAfterOne = new VaultManager.ImportSteps() {
+			@Override
+			void beforeMove(int moved) throws java.io.IOException {
+				if (moved == 1) throw new java.io.IOException("stopped");
+			}
+		};
+
+		VaultManager first = vault("first");
+		first.setImportSteps(stopAfterOne);
+		assertEquals(Reason.PARTLY_ADDED, refusal(first, file, EXPORT));
+		first.setImportSteps(new VaultManager.ImportSteps());
+		ImportResult finished = unconfirmed(first, file, EXPORT);
+		assertEquals(0, finished.added);
+		assertEquals(f.plain.size(), finished.alreadyPresent);
+		assertEquals(f.plain.keySet(), byId(first).keySet());
+		assertFalse(staging("first").exists());
+
+		VaultManager nothingMoved = vault("none");
+		nothingMoved.setImportSteps(new VaultManager.ImportSteps() {
+			@Override
+			void beforeMove(int moved) throws java.io.IOException {
+				throw new java.io.IOException("stopped");
+			}
+		});
+		String empty = stored("none");
+		assertEquals(Reason.STORAGE, refusal(nothingMoved, file, EXPORT));
+		assertEquals(empty, stored("none"));
+
+		for (String damage : new String[] {"cut", "changed", "longer",
+				"other id", "gone"}) {
+			String name = "broken " + damage;
+			VaultManager broken = vault(name);
+			broken.setImportSteps(stopAfterOne);
+			assertEquals(Reason.PARTLY_ADDED, refusal(broken, file, EXPORT));
+			String moved = items(name);
+			File record = new File(staging(name), "moving.bin");
+			byte[] bytes = Files.readAllBytes(record.toPath());
+			if (damage.equals("cut")) {
+				Files.write(record.toPath(),
+						Arrays.copyOf(bytes, bytes.length - 1));
+			} else if (damage.equals("changed")) {
+				bytes[bytes.length - 1] ^= 0x01;
+				Files.write(record.toPath(), bytes);
+			} else if (damage.equals("longer")) {
+				Files.write(record.toPath(),
+						Arrays.copyOf(bytes, bytes.length + 36));
+			} else if (damage.equals("other id")) {
+				bytes[8] = '/';
+				byte[] sum = MessageDigest.getInstance("SHA-256").digest(
+						Arrays.copyOf(bytes, bytes.length - 32));
+				System.arraycopy(sum, 0, bytes, bytes.length - 32, 32);
+				Files.write(record.toPath(), bytes);
+			} else {
+				assertTrue(record.delete());
+			}
+			VaultManager next = reopen(name);
+			assertTrue(next.unlockVault(PASSWORD.clone()));
+			assertFalse(damage, staging(name).exists());
+			assertEquals(damage, moved, items(name));
+			assertEquals(damage, 1, byId(next).size());
+		}
+
+		VaultManager unreadable = vault("unreadable");
+		unreadable.setImportSteps(stopAfterOne);
+		assertEquals(Reason.PARTLY_ADDED, refusal(unreadable, file, EXPORT));
+		File[] waiting = staging("unreadable").listFiles(File::isDirectory);
+		assertEquals(f.plain.size() - 1, waiting.length);
+		File header = new File(waiting[0], "header.bin");
+		byte[] sealed = Files.readAllBytes(header.toPath());
+		sealed[sealed.length - 1] ^= 0x01;
+		Files.write(header.toPath(), sealed);
+		VaultManager next = reopen("unreadable");
+		assertTrue(next.unlockVault(PASSWORD.clone()));
+		assertFalse(staging("unreadable").exists());
+		Map<String, VaultItem> after = byId(next);
+		assertEquals(f.plain.size() - 1, after.size());
+		assertFalse(after.containsKey(waiting[0].getName()));
+		assertEquals(f.plain.size() - 1,
+				new File(vaultDir("unreadable"), "items").list().length);
+		char[] changed = "another vault password 6!Zq".toCharArray();
+		next.changePassword(PASSWORD.clone(), changed.clone());
+		assertEquals(after.keySet(), byId(next).keySet());
 	}
 }

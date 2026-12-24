@@ -1660,6 +1660,7 @@ public class VaultViewModel extends AndroidViewModel {
 						.isProtected(note.name)) {
 					continue;
 				}
+				if (tooLargeToReadInLists(note)) continue;
 				synchronized (notePreviewById) {
 					Long stamp = notePreviewStamp.get(note.id);
 					if (stamp != null && stamp == note.modifiedTimestamp) {
@@ -4059,7 +4060,8 @@ public class VaultViewModel extends AndroidViewModel {
 				found.put(item.id, known);
 				continue;
 			}
-			String url = item.hasExtraPassword ? null : bookmarkUrl(item.id);
+			String url = item.hasExtraPassword || tooLargeToReadInLists(item)
+					? null : bookmarkUrl(item.id);
 			synchronized (bookmarkLock) {
 				if (url == null) plainPasswordIds.add(item.id);
 				else bookmarkUrls.put(item.id, url);
@@ -4071,6 +4073,10 @@ public class VaultViewModel extends AndroidViewModel {
 			plainPasswordIds.retainAll(present);
 		}
 		return found;
+	}
+
+	static boolean tooLargeToReadInLists(VaultItem item) {
+		return item.size < 0 || item.size > VaultManager.MAX_TEXT_ITEM_BYTES;
 	}
 
 	@Nullable
@@ -5146,7 +5152,7 @@ public class VaultViewModel extends AndroidViewModel {
 			try {
 				byte[] thumbnail = vaultManager.getThumbnail(itemId);
 
-				if (thumbnail == null) {
+				if (thumbnail == null && smallEnoughForAThumbnail(itemId)) {
 					thumbnail = vaultManager.getItemContent(itemId);
 				}
 
@@ -5174,12 +5180,24 @@ public class VaultViewModel extends AndroidViewModel {
 				new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
 					callback.onError(text(R.string.vault_locked));
 				});
-			} catch (Exception e) {
+			} catch (Exception | OutOfMemoryError e) {
 				new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
 					callback.onError(text(R.string.vault_msg_load_thumbnail_failed));
 				});
 			}
 		});
+	}
+
+	static final long MAX_THUMBNAIL_SOURCE_BYTES = 64L * 1024 * 1024;
+	private volatile long thumbnailSourceLimit = MAX_THUMBNAIL_SOURCE_BYTES;
+
+	private boolean smallEnoughForAThumbnail(String itemId) throws Exception {
+		for (VaultItem item : vaultManager.listItems()) {
+			if (item.id.equals(itemId)) {
+				return item.size >= 0 && item.size <= thumbnailSourceLimit;
+			}
+		}
+		return false;
 	}
 
 	boolean stillUnlocked(long generation) {
@@ -5538,6 +5556,17 @@ public class VaultViewModel extends AndroidViewModel {
 	private ImportState.Phase importPhase = ImportState.Phase.IDLE;
 	@Nullable
 	private byte[] importFile;
+	private int importReads;
+	@Nullable
+	private java.util.concurrent.atomic.AtomicBoolean importCancel;
+	private static final Executor IMPORT_EXECUTOR =
+			Executors.newSingleThreadExecutor();
+	private volatile Executor importExecutor = IMPORT_EXECUTOR;
+
+	public void runImportsOn(Executor executor) {
+		importExecutor = executor;
+	}
+
 	private final MutableLiveData<ImportState> importState =
 			new MutableLiveData<>(ImportState.in(ImportState.Phase.IDLE));
 
@@ -5553,6 +5582,7 @@ public class VaultViewModel extends AndroidViewModel {
 	public boolean readImportFile(android.net.Uri uri) {
 		boolean unlocked = !vaultManager.isLockedNow();
 		long locks = vaultLocks.get();
+		int read;
 		synchronized (importLock) {
 			if (importPhase == ImportState.Phase.READING
 					|| importPhase == ImportState.Phase.IMPORTING) {
@@ -5563,10 +5593,11 @@ public class VaultViewModel extends AndroidViewModel {
 				moveImportTo(ImportState.failed(R.string.imp13_fail_locked));
 				return true;
 			}
+			read = ++importReads;
 			moveImportTo(ImportState.in(ImportState.Phase.READING));
 		}
 		try {
-			dbExecutor.execute(() -> readImportFileNow(uri, locks));
+			importExecutor.execute(() -> readImportFileNow(uri, locks, read));
 		} catch (java.util.concurrent.RejectedExecutionException e) {
 			synchronized (importLock) {
 				moveImportTo(ImportState.failed(R.string.imp13_fail_read));
@@ -5575,7 +5606,8 @@ public class VaultViewModel extends AndroidViewModel {
 		return true;
 	}
 
-	private void readImportFileNow(android.net.Uri uri, long locks) {
+	private void readImportFileNow(android.net.Uri uri, long locks,
+			int read) {
 		byte[] content = null;
 		int failure = 0;
 		try {
@@ -5610,7 +5642,10 @@ public class VaultViewModel extends AndroidViewModel {
 		}
 		boolean unlocked = vaultManager.isUnlocked();
 		synchronized (importLock) {
-			if (importPhase != ImportState.Phase.READING) return;
+			if (importPhase != ImportState.Phase.READING
+					|| importReads != read) {
+				return;
+			}
 			if (failure == 0 && (!unlocked || vaultLocks.get() != locks)) {
 				failure = R.string.imp13_fail_locked;
 			}
@@ -5677,6 +5712,7 @@ public class VaultViewModel extends AndroidViewModel {
 				return R.string.imp13_fail_storage;
 			case PARTLY_ADDED:
 				return R.string.imp13_fail_partly;
+			case CANCELLED:
 			default:
 				return R.string.imp13_fail_other;
 		}
@@ -5687,12 +5723,15 @@ public class VaultViewModel extends AndroidViewModel {
 			char[] exportPassword) {
 		byte[] file;
 		boolean running;
+		java.util.concurrent.atomic.AtomicBoolean cancel =
+				new java.util.concurrent.atomic.AtomicBoolean();
 		synchronized (importLock) {
 			running = importPhase == ImportState.Phase.IMPORTING;
 			file = importPhase == ImportState.Phase.FILE_READY
 					? importFile : null;
 			if (file != null) {
 				importFile = null;
+				importCancel = cancel;
 				moveImportTo(ImportState.in(ImportState.Phase.IMPORTING));
 			}
 		}
@@ -5702,8 +5741,8 @@ public class VaultViewModel extends AndroidViewModel {
 			return false;
 		}
 		try {
-			dbExecutor.execute(() ->
-					importVaultNow(confirmation, file, exportPassword));
+			importExecutor.execute(() -> importVaultNow(confirmation, file,
+					exportPassword, cancel));
 		} catch (java.util.concurrent.RejectedExecutionException e) {
 			Arrays.fill(exportPassword, '\0');
 			vaultManager.discard(confirmation);
@@ -5716,15 +5755,18 @@ public class VaultViewModel extends AndroidViewModel {
 
 	private void importVaultNow(
 			@Nullable VaultManager.MasterConfirmation confirmation,
-			byte[] file, char[] exportPassword) {
+			byte[] file, char[] exportPassword,
+			java.util.concurrent.atomic.AtomicBoolean cancel) {
 		ImportState end;
 		try {
 			VaultManager.ImportResult result = vaultManager.importVault(
-					confirmation, file, exportPassword);
+					confirmation, file, exportPassword, cancel::get);
 			end = ImportState.done(result.added, result.alreadyPresent,
 					result.walletItemsSkipped);
 		} catch (VaultManager.ImportRefusedException e) {
-			end = ImportState.failed(importRefusalText(e.reason));
+			end = e.reason == VaultManager.ImportRefusedException.Reason
+					.CANCELLED ? ImportState.in(ImportState.Phase.IDLE)
+					: ImportState.failed(importRefusalText(e.reason));
 		} catch (SecurityException e) {
 			end = ImportState.failed(
 					VaultManager.NOT_CONFIRMED.equals(e.getMessage())
@@ -5738,19 +5780,22 @@ public class VaultViewModel extends AndroidViewModel {
 			Arrays.fill(exportPassword, '\0');
 		}
 		synchronized (importLock) {
+			importCancel = null;
 			moveImportTo(end);
 		}
-		if (end.phase == ImportState.Phase.DONE && end.added > 0) {
+		if ((end.phase == ImportState.Phase.DONE && end.added > 0)
+				|| end.failure == R.string.imp13_fail_partly) {
 			loadVaultItems();
 		}
 	}
 
 	public void cancelImport() {
 		synchronized (importLock) {
-			if (importPhase == ImportState.Phase.IMPORTING
-					|| importPhase == ImportState.Phase.IDLE) {
+			if (importPhase == ImportState.Phase.IMPORTING) {
+				if (importCancel != null) importCancel.set(true);
 				return;
 			}
+			if (importPhase == ImportState.Phase.IDLE) return;
 			importFile = null;
 			moveImportTo(ImportState.in(ImportState.Phase.IDLE));
 		}
