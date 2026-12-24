@@ -10,7 +10,9 @@ import android.widget.TextView;
 
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
+import com.professor.zerion.android.vault.VaultManager;
 import com.professor.zerion.android.vault.ui.VaultViewModel.ImportState;
+import com.professor.zerion.android.widget.TapSafeFrameLayoutTest;
 
 import org.junit.After;
 import org.junit.Before;
@@ -30,6 +32,7 @@ import androidx.fragment.app.Fragment;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import static android.view.MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -94,15 +97,23 @@ public class VaultImportSettingsScreenTest {
 				androidx.appcompat.R.id.alertTitle)).getText().toString();
 	}
 
-	private static boolean holdsPasswordField(View view) {
-		if (view instanceof SecurePasswordEditText) return true;
+	private static SecurePasswordEditText passwordField(View view) {
+		if (view instanceof SecurePasswordEditText) {
+			return (SecurePasswordEditText) view;
+		}
 		if (view instanceof ViewGroup) {
 			ViewGroup group = (ViewGroup) view;
 			for (int i = 0; i < group.getChildCount(); i++) {
-				if (holdsPasswordField(group.getChildAt(i))) return true;
+				SecurePasswordEditText found =
+						passwordField(group.getChildAt(i));
+				if (found != null) return found;
 			}
 		}
-		return false;
+		return null;
+	}
+
+	private static boolean holdsPasswordField(View view) {
+		return passwordField(view) != null;
 	}
 
 	@Test
@@ -196,5 +207,38 @@ public class VaultImportSettingsScreenTest {
 
 		shown(ImportState.in(ImportState.Phase.IDLE));
 		assertFalse(failed.isShowing());
+	}
+
+	@Test
+	public void aPartlyCoveredImportButtonIsRefused() throws Exception {
+		Method ask = VaultSettingsFragment.class.getDeclaredMethod(
+				"askBackupPassword", VaultManager.MasterConfirmation.class);
+		ask.setAccessible(true);
+		ask.invoke(settings, (Object) null);
+		idle();
+		AlertDialog asked = (AlertDialog) ShadowDialog.getLatestDialog();
+		assertTrue(asked.isShowing());
+		assertEquals(vault.getString(R.string.imp13_file_password_title),
+				title(asked));
+		assertEquals(vault.getString(R.string.imp13_import_action),
+				asked.getButton(AlertDialog.BUTTON_POSITIVE).getText()
+						.toString());
+		SecurePasswordEditText field =
+				passwordField(asked.getWindow().getDecorView());
+		assertNotNull(field);
+		View confirm = asked.getButton(AlertDialog.BUTTON_POSITIVE);
+
+		TapSafeFrameLayoutTest.tap(confirm, 0);
+		assertTrue(asked.isShowing());
+
+		field.setText("backup 1");
+		TapSafeFrameLayoutTest.tap(confirm,
+				FLAG_WINDOW_IS_PARTIALLY_OBSCURED);
+		assertTrue(asked.isShowing());
+		assertEquals(8, field.getPasswordChars().length);
+
+		TapSafeFrameLayoutTest.tap(confirm, 0);
+		assertFalse(asked.isShowing());
+		assertEquals(0, field.getPasswordChars().length);
 	}
 }

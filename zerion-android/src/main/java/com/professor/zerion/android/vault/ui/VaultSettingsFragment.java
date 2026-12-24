@@ -510,11 +510,15 @@ public class VaultSettingsFragment extends BaseFragment {
 			field.clearPassword();
 			if (!handedOver[0] && abandoned != null) abandoned.run();
 		});
-		asked.setOnShowListener(shown -> VaultSecureScreen.guarded(
-				asked.getButton(
-						androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)));
+		asked.setOnShowListener(shown -> guardedConfirm(asked));
 		asked.show();
 		return asked;
+	}
+
+	private static android.widget.Button guardedConfirm(
+			androidx.appcompat.app.AlertDialog asked) {
+		return VaultSecureScreen.guarded(asked.getButton(
+				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE));
 	}
 
 	private void showImportDialog() {
@@ -738,9 +742,7 @@ public class VaultSettingsFragment extends BaseFragment {
 						.setPositiveButton(R.string.imp13_import_action, null)
 						.setNegativeButton(R.string.cancel, null)
 						.create();
-		asked.setOnShowListener(shown -> VaultSecureScreen.guarded(
-				asked.getButton(
-						androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE))
+		asked.setOnShowListener(shown -> guardedConfirm(asked)
 				.setOnClickListener(v -> {
 					char[] password = field.getPasswordChars();
 					field.clearPassword();
