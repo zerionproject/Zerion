@@ -3714,7 +3714,7 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="imp13_importing">Importing. Keep Zerion open.</string>
 	<string name="imp13_result_title">Import finished</string>
 	<string name="imp13_result_counts">Added: %1$d\nAlready in the vault: %2$d</string>
-	<string name="imp13_result_wallets">Wallet entries left out: %1$d. Restore a wallet from its recovery phrase.</string>
+	<string name="imp13_result_wallet_data">Wallet data in this file was left out. Restore a wallet from its recovery phrase.</string>
 	<string name="imp13_result_empty">The backup file holds no items.</string>
 	<string name="imp13_fail_title">Import stopped</string>
 	<string name="imp13_fail_not_backup">This file is not a vault backup that this version of Zerion can read. Nothing was added.</string>
@@ -3729,6 +3729,6 @@ The link opens in your browser, which does not use Tor.</string>
 	<string name="imp13_fail_not_confirmed">The vault password was not confirmed. Nothing was added. Start the import again.</string>
 	<string name="imp13_fail_other">The import did not work. Nothing was added.</string>
 	<string name="imp13_fail_busy">An import is already running.</string>
-	<string name="imp13_export_message">Saves one encrypted file, protected by a password you set. The file holds the notes, media, documents, passwords and bookmarks of this vault, and Import can add them to a vault again.\n\nWallets are not restored from this file. Restore a wallet from its recovery phrase. The file still holds the wallet entries with their recovery phrases, so set a strong password and keep the file safe.\n\nVault settings are not in the file.</string>
+	<string name="imp13_export_explained">Saves one encrypted file, protected by a password you set. The file holds the notes, media, documents, passwords and bookmarks of this vault, and Import can add them to a vault again.\n\nWallets are not in the file. Restore a wallet from its recovery phrase.\n\nVault settings are not in the file.</string>
 	<string name="imp13_export_too_large">The vault is too large to export on this phone.</string>
 </resources>

@@ -462,7 +462,7 @@ public class VaultSettingsFragment extends BaseFragment {
 	private void showExportDialog() {
 		new SecureAlertDialogBuilder(requireContext())
 				.setTitle(R.string.vault_settings_export)
-				.setMessage(R.string.imp13_export_message)
+				.setMessage(R.string.imp13_export_explained)
 				.setPositiveButton(R.string.vault_export_action,
 						(dialog, which) -> askMasterPassword(
 								R.string.vault_settings_export,
@@ -623,8 +623,8 @@ public class VaultSettingsFragment extends BaseFragment {
 		String counts = getString(R.string.imp13_result_counts, state.added,
 				state.alreadyPresent);
 		if (state.walletItemsSkipped == 0) return counts;
-		return counts + "\n\n" + getString(R.string.imp13_result_wallets,
-				state.walletItemsSkipped);
+		return counts + "\n\n"
+				+ getString(R.string.imp13_result_wallet_data);
 	}
 
 	private void showImportProgress(@StringRes int text) {

@@ -147,7 +147,7 @@ public class VaultImportSettingsScreenTest {
 	public void theExportExplanationSaysWhatTheFileHolds() {
 		vault.findViewById(R.id.export_card).performClick();
 		idle();
-		assertEquals(vault.getString(R.string.imp13_export_message),
+		assertEquals(vault.getString(R.string.imp13_export_explained),
 				message(ShadowDialog.getLatestDialog()));
 	}
 
@@ -185,13 +185,20 @@ public class VaultImportSettingsScreenTest {
 				title(done));
 		assertEquals(vault.getString(R.string.imp13_result_counts, 3, 2)
 						+ "\n\n"
-						+ vault.getString(R.string.imp13_result_wallets, 4),
+						+ vault.getString(R.string.imp13_result_wallet_data),
 				message(done));
 
 		Dialog noWallets = shown(ImportState.done(1, 0, 0));
 		assertFalse(done.isShowing());
 		assertEquals(vault.getString(R.string.imp13_result_counts, 1, 0),
 				message(noWallets));
+
+		Dialog onlyWallets = shown(ImportState.done(0, 0, 2));
+		assertEquals(vault.getString(R.string.imp13_result_counts, 0, 0)
+						+ "\n\n"
+						+ vault.getString(R.string.imp13_result_wallet_data),
+				message(onlyWallets));
+		assertFalse(message(onlyWallets).contains("2"));
 
 		Dialog empty = shown(ImportState.done(0, 0, 0));
 		assertEquals(vault.getString(R.string.imp13_result_empty),

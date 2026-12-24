@@ -6,6 +6,7 @@ import android.net.Uri;
 import com.professor.zerion.R;
 import com.professor.zerion.android.security.TestAndroidKeyStore;
 import com.professor.zerion.android.util.ClearableClipboardShadow;
+import com.professor.zerion.android.vault.crypto.VaultCrypto;
 import com.professor.zerion.android.vault.model.VaultItem;
 import com.professor.zerion.android.vault.net.TorSocksGate;
 import com.professor.zerion.android.vault.storage.VaultLocation;
@@ -24,6 +25,8 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -153,6 +156,36 @@ public class VaultImportScreenTest {
 				EXPORT.clone());
 	}
 
+	private byte[] olderExportOf(VaultManager source) throws Exception {
+		byte[] salt = new byte[32];
+		Arrays.fill(salt, (byte) 5);
+		byte[] key = kdf.derive(EXPORT.clone(), salt,
+				VaultManager.STRONG_KDF);
+		VaultCrypto crypto = new VaultCrypto();
+		List<VaultItem> items = source.listItems();
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		DataOutputStream out = new DataOutputStream(bytes);
+		out.writeInt(3);
+		out.writeInt(2);
+		out.write(salt);
+		out.writeInt(VaultManager.STRONG_KDF.memoryKb);
+		out.writeInt(VaultManager.STRONG_KDF.iterations);
+		out.writeInt(VaultManager.STRONG_KDF.parallelism);
+		out.writeInt(items.size());
+		for (VaultItem item : items) {
+			byte[] metadata = crypto.encrypt(item.serializeMetadata(), key,
+					"zerion-vault-export-meta".getBytes(
+							StandardCharsets.UTF_8)).toBytes();
+			out.writeInt(metadata.length);
+			out.write(metadata);
+			byte[] content = crypto.encrypt(source.getItemContent(item.id),
+					key, item.id.getBytes()).toBytes();
+			out.writeInt(content.length);
+			out.write(content);
+		}
+		return bytes.toByteArray();
+	}
+
 	private Uri picked(byte[] content) {
 		Uri uri = Uri.parse("content://test/backup" + (files++) + ".vbk");
 		shadowOf(app.getContentResolver()).registerInputStream(uri,
@@ -206,7 +239,7 @@ public class VaultImportScreenTest {
 	@Test
 	public void theScreenImportsOnceAndReportsWhatWasAdded()
 			throws Exception {
-		byte[] file = exportOf(filledSource());
+		byte[] file = olderExportOf(filledSource());
 		VaultManager target = vault("target");
 		VaultViewModel vm = screens(target);
 		assertEquals(Phase.IDLE, phase(vm));
@@ -251,6 +284,23 @@ public class VaultImportScreenTest {
 		assertEquals(2, again.alreadyPresent);
 		assertEquals(1, again.walletItemsSkipped);
 		assertEquals(2, target.listItems().size());
+		vm.cancelImport();
+
+		VaultManager source = vault("second");
+		source.addItem(VaultItem.ItemType.NOTE, "three",
+				"third".getBytes(StandardCharsets.UTF_8));
+		new WalletStore(source).createWallet(WalletCoin.BTC, "Savings",
+				"abandon abandon abandon ability".toCharArray(), null);
+		assertTrue(vm.readImportFile(picked(exportOf(source))));
+		runQueued();
+		assertTrue(vm.importVault(confirmed(vm), EXPORT.clone()));
+		runQueued();
+		ImportState fresh = vm.getImportState().getValue();
+		assertEquals(Phase.DONE, fresh.phase);
+		assertEquals(1, fresh.added);
+		assertEquals(0, fresh.alreadyPresent);
+		assertEquals(0, fresh.walletItemsSkipped);
+		assertEquals(3, target.listItems().size());
 	}
 
 	@Test

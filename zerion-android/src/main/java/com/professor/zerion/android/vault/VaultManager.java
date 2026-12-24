@@ -2142,6 +2142,10 @@ public class VaultManager
 		}
 	}
 
+	static boolean isWalletData(VaultItem item) {
+		return item.type == VaultItem.ItemType.WALLET;
+	}
+
 	public byte[] exportVault(@Nullable MasterConfirmation confirmed,
 			char[] exportPassword) throws Exception {
 		requireUnlocked();
@@ -2175,7 +2179,10 @@ public class VaultManager
 			dos.writeInt(params.iterations);
 			dos.writeInt(params.parallelism);
 
-			List<VaultItem> items = listItems();
+			List<VaultItem> items = new ArrayList<>();
+			for (VaultItem item : listItems()) {
+				if (!isWalletData(item)) items.add(item);
+			}
 			if (items.size() > maxExportItems) {
 				throw new ExportTooLargeException();
 			}
@@ -2419,7 +2426,7 @@ public class VaultManager
 				throw new ImportRefusedException(
 						ImportRefusedException.Reason.DAMAGED);
 			}
-			if (item.type == VaultItem.ItemType.WALLET) continue;
+			if (isWalletData(item)) continue;
 			byte[] content = openSealed(in.data, in.contentOffset,
 					in.contentLength, exportKey, item.id.getBytes());
 			if (content == null) {
@@ -2532,7 +2539,7 @@ public class VaultManager
 						throw new ImportRefusedException(
 								ImportRefusedException.Reason.DAMAGED);
 					}
-					if (item.type == VaultItem.ItemType.WALLET) {
+					if (isWalletData(item)) {
 						walletItems++;
 						continue;
 					}

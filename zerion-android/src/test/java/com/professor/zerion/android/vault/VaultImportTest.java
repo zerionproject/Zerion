@@ -40,6 +40,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -375,6 +376,75 @@ public class VaultImportTest {
 		return crafted(3, EXPORT, entries.length, Arrays.asList(entries));
 	}
 
+	private byte[] olderExport(VaultManager m) throws Exception {
+		List<Entry> entries = new ArrayList<>();
+		for (VaultItem item : byId(m).values()) {
+			entries.add(new Entry(item, m.getItemContent(item.id)));
+		}
+		return crafted(3, EXPORT, entries.size(), entries);
+	}
+
+	private List<VaultItem> written(byte[] file) throws Exception {
+		byte[] key = derive(EXPORT, Arrays.copyOfRange(file, 8, 40),
+				paramsOf(file));
+		List<VaultItem> out = new ArrayList<>();
+		for (Part p : parts(file)) {
+			byte[] sealed = Arrays.copyOfRange(file, p.metadata,
+					p.contentLength);
+			out.add(VaultItem.deserializeMetadata(crypto.decrypt(
+					VaultCrypto.EncryptedData.fromBytes(sealed), key,
+					META_AAD)));
+		}
+		assertEquals(ByteBuffer.wrap(file).getInt(HEADER - 4), out.size());
+		return out;
+	}
+
+	@Test
+	public void anExportHoldsNoWalletData() throws Exception {
+		VaultManager source = vault("source");
+		Filled f = fill(source);
+		assertEquals(f.plain.size() + f.walletItems, byId(source).size());
+
+		byte[] file = export(source);
+
+		List<VaultItem> written = written(file);
+		assertEquals(f.plain.size(), written.size());
+		TreeSet<String> ids = new TreeSet<>();
+		for (VaultItem item : written) {
+			assertFalse(item.name, item.type == ItemType.WALLET);
+			ids.add(item.id);
+		}
+		assertEquals(new TreeSet<>(f.plain.keySet()), ids);
+		assertFalse(ids.contains(f.openWalletId));
+		assertFalse(ids.contains(f.guardedWalletId));
+		assertEquals(f.plain.size() + f.walletItems, byId(source).size());
+		assertEquals(2, new WalletStore(source).listWallets().size());
+
+		int walletEntries = 0;
+		for (VaultItem item : written(olderExport(source))) {
+			if (item.type == ItemType.WALLET) walletEntries++;
+		}
+		assertEquals(f.walletItems, walletEntries);
+
+		VaultManager only = vault("only");
+		WalletStore wallets = new WalletStore(only);
+		String wallet = wallets.createWallet(WalletCoin.BTC, "Savings",
+				"abandon abandon abandon ability".toCharArray(), null);
+		wallets.writeWalletSecret(wallet, "seen-balance", bytes("12345"));
+		wallets.writeSettings("{\"auth\":\"x\"}");
+		wallets.writeSpendJournal(wallet, "{\"pending\":1}");
+		assertEquals(4, byId(only).size());
+		byte[] empty = export(only);
+		assertEquals(HEADER, empty.length);
+		assertEquals(0, written(empty).size());
+		VaultManager target = vault("target");
+		ImportResult none = unconfirmed(target, empty, EXPORT);
+		assertEquals(0, none.added + none.alreadyPresent
+				+ none.walletItemsSkipped);
+		assertEquals("", stored("target"));
+		assertEquals(4, byId(only).size());
+	}
+
 	@Test
 	public void everyKindOfItemComesBackAsItWasExported() throws Exception {
 		VaultManager source = vault("source");
@@ -390,7 +460,7 @@ public class VaultImportTest {
 
 		assertEquals(f.plain.size(), result.added);
 		assertEquals(0, result.alreadyPresent);
-		assertEquals(f.walletItems, result.walletItemsSkipped);
+		assertEquals(0, result.walletItemsSkipped);
 		Map<String, VaultItem> after = byId(target);
 		assertEquals(f.plain.keySet(), after.keySet());
 		for (Map.Entry<String, byte[]> expected : f.plain.entrySet()) {
@@ -471,7 +541,13 @@ public class VaultImportTest {
 
 		assertEquals(0, again.added);
 		assertEquals(f.plain.size(), again.alreadyPresent);
-		assertEquals(f.walletItems, again.walletItemsSkipped);
+		assertEquals(0, again.walletItemsSkipped);
+		assertEquals(once, stored("target"));
+
+		ImportResult older = unconfirmed(target, olderExport(source), EXPORT);
+		assertEquals(0, older.added);
+		assertEquals(f.plain.size(), older.alreadyPresent);
+		assertEquals(f.walletItems, older.walletItemsSkipped);
 		assertEquals(once, stored("target"));
 
 		String own = stored("source");
@@ -689,24 +765,21 @@ public class VaultImportTest {
 	}
 
 	@Test
-	public void walletEntriesAreLeftOutAndNeverOpened() throws Exception {
+	public void walletEntriesOfAnOlderFileAreLeftOutAndNeverOpened()
+			throws Exception {
 		VaultManager source = vault("source");
 		Filled f = fill(source);
-		byte[] file = export(source);
+		byte[] file = olderExport(source);
 		Map<String, VaultItem> items = byId(source);
-		byte[] key = derive(EXPORT, Arrays.copyOfRange(file, 8, 40),
-				paramsOf(file));
 		byte[] changed = file.clone();
+		List<Part> parts = parts(file);
+		List<VaultItem> written = written(file);
 		int walletParts = 0;
-		for (Part p : parts(file)) {
-			byte[] sealed = Arrays.copyOfRange(file, p.metadata,
-					p.contentLength);
-			VaultItem item = VaultItem.deserializeMetadata(crypto.decrypt(
-					VaultCrypto.EncryptedData.fromBytes(sealed), key,
-					META_AAD));
+		for (int i = 0; i < written.size(); i++) {
+			VaultItem item = written.get(i);
 			assertTrue(items.containsKey(item.id));
 			if (item.type == ItemType.WALLET) {
-				changed[p.content + 20] ^= 0x01;
+				changed[parts.get(i).content + 20] ^= 0x01;
 				walletParts++;
 			}
 		}
