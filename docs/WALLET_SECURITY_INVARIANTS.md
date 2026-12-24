@@ -113,7 +113,9 @@ release blocker, not a refactor.
    `WalletStore` gives to everything it writes (wallets, wallet secrets with
    the try counters, wallet settings with the PIN or password hash,
    journals): export leaves these items out of the file, and import skips
-   them in a file that has them without decrypting their content. A file
+   them in a file that has them without decrypting their content. An import
+   that the end of the app interrupted in its last step is finished at the
+   next unlock, and that step moves no wallet entry either. A file
    made before 3.0.20 holds them and is to be kept as carefully as a
    recovery phrase. Every other item is added
    under its own identifier only when that identifier is free, so no item of
