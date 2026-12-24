@@ -629,11 +629,13 @@ public class VaultKdfTierUpgradeTest {
 
 		byte[] crafted = export.clone();
 		ByteBuffer.wrap(crafted).putInt(40, 512 * 1024).putInt(44, 2);
+		VaultManager.MasterConfirmation forCrafted =
+				m.confirmMasterPassword(PASSWORD.clone());
 		derivations.clear();
 		String craftedResult;
 		try {
-			m.importVault(crafted, "export password 9(Kk".toCharArray(),
-					false);
+			m.importVault(forCrafted, crafted,
+					"export password 9(Kk".toCharArray());
 			craftedResult = "imported";
 		} catch (IOException e) {
 			craftedResult = "refused";
@@ -643,8 +645,8 @@ public class VaultKdfTierUpgradeTest {
 		name = "other";
 		VaultManager other = phone(A);
 		other.createVault(PASSWORD.clone());
-		other.importVault(export, "export password 9(Kk".toCharArray(),
-				false);
+		other.importVault(other.confirmMasterPassword(PASSWORD.clone()),
+				export, "export password 9(Kk".toCharArray());
 		assertEquals("262144 3 1; 512 MiB export refused before deriving: []"
 						+ "; imported note kept",
 				params + "; 512 MiB export " + craftedResult

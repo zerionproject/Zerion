@@ -1774,7 +1774,6 @@
 	<string name="vault_settings_enter_current_password">შეიყვანეთ მიმდინარე პაროლი</string>
 	<string name="vault_settings_password_changed">პაროლი წარმატებით შეიცვალა</string>
 	<string name="vault_settings_clipboard_timeout_title">ბუფერის გასუფთავების დრო</string>
-	<string name="vault_export_message">ქმნის სეიფის დაშიფრულ სარეზერვო ასლს, დაცულს თქვენ მიერ დაყენებული პაროლით.</string>
 	<string name="vault_export_action">ექსპორტი</string>
 	<string name="vault_export_password_title">ექსპორტის პაროლის დაყენება</string>
 	<string name="vault_export_password_message">შეიყვანეთ პაროლი სეიფის სარეზერვო ასლის დასაშიფრად</string>

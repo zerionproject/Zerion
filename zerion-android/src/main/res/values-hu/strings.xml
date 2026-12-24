@@ -1874,7 +1874,6 @@ Kérjük frissítsen a legutolsó verzióra és próbálja újra.</string>
 	<string name="vault_settings_enter_current_password">Adja meg a jelenlegi jelszót</string>
 	<string name="vault_settings_password_changed">Jelszó sikeresen módosítva</string>
 	<string name="vault_settings_clipboard_timeout_title">Vágólap automatikus ürítése</string>
-	<string name="vault_export_message">Titkosított biztonsági mentést készít a széfről, amelyet az Ön által megadott jelszó véd.</string>
 	<string name="vault_export_action">Exportálás</string>
 	<string name="vault_export_password_title">Exportálási jelszó beállítása</string>
 	<string name="vault_export_password_message">Adjon meg egy jelszót a széf biztonsági mentésének titkosításához</string>

@@ -1874,7 +1874,6 @@
 	<string name="vault_settings_enter_current_password">Skriv inn nåværende passord</string>
 	<string name="vault_settings_password_changed">Passordet er endret</string>
 	<string name="vault_settings_clipboard_timeout_title">Tid før utklippstavlen tømmes</string>
-	<string name="vault_export_message">Lager en kryptert sikkerhetskopi av hvelvet, beskyttet av et passord du angir.</string>
 	<string name="vault_export_action">Eksporter</string>
 	<string name="vault_export_password_title">Angi eksportpassord</string>
 	<string name="vault_export_password_message">Skriv inn et passord for å kryptere sikkerhetskopien av hvelvet</string>

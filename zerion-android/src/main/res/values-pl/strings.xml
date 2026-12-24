@@ -1907,7 +1907,6 @@
 	<string name="vault_settings_enter_current_password">Wprowadź obecne hasło</string>
 	<string name="vault_settings_password_changed">Hasło zostało zmienione</string>
 	<string name="vault_settings_clipboard_timeout_title">Czas do wyczyszczenia schowka</string>
-	<string name="vault_export_message">Tworzy zaszyfrowaną kopię zapasową sejfu, chronioną ustawionym przez ciebie hasłem.</string>
 	<string name="vault_export_action">Eksportuj</string>
 	<string name="vault_export_password_title">Ustaw hasło eksportu</string>
 	<string name="vault_export_password_message">Wprowadź hasło, aby zaszyfrować kopię zapasową sejfu</string>

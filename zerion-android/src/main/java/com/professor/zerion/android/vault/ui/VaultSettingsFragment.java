@@ -49,6 +49,15 @@ public class VaultSettingsFragment extends BaseFragment {
 			pendingExportConfirmation;
 	private androidx.activity.result.ActivityResultLauncher<
 			android.content.Intent> exportLauncher;
+	private androidx.activity.result.ActivityResultLauncher<
+			android.content.Intent> importLauncher;
+	@Nullable
+	private com.professor.zerion.android.vault.VaultManager.MasterConfirmation
+			pendingImportConfirmation;
+	@Nullable
+	private androidx.appcompat.app.AlertDialog importProgress;
+	@Nullable
+	private androidx.appcompat.app.AlertDialog importPrompt;
 
 	private View changePasswordCard;
 	private View autolockCard;
@@ -61,6 +70,7 @@ public class VaultSettingsFragment extends BaseFragment {
 	private View clipboardCard;
 
 	private View exportCard;
+	private View importCard;
 	private View wipeVaultCard;
 
 	private TextView itemsCountInfo;
@@ -95,6 +105,7 @@ public class VaultSettingsFragment extends BaseFragment {
 		clipboardCard = view.findViewById(R.id.clipboard_card);
 
 		exportCard = view.findViewById(R.id.export_card);
+		importCard = view.findViewById(R.id.import_card);
 		wipeVaultCard = view.findViewById(R.id.wipe_vault_card);
 
 		itemsCountInfo = view.findViewById(R.id.items_count_info);
@@ -111,6 +122,10 @@ public class VaultSettingsFragment extends BaseFragment {
 				new androidx.activity.result.contract.ActivityResultContracts
 						.StartActivityForResult(),
 				this::onExportLocationPicked);
+		importLauncher = registerForActivityResult(
+				new androidx.activity.result.contract.ActivityResultContracts
+						.StartActivityForResult(),
+				this::onImportFilePicked);
 		java.io.File legacy = new java.io.File(
 				requireContext().getFilesDir(), "vault_backup.vbk");
 		SecureMemory.secureDeleteFile(legacy, 0L, false);
@@ -126,6 +141,8 @@ public class VaultSettingsFragment extends BaseFragment {
 		observeResults();
 		setupClickListeners();
 		observeViewModel();
+		viewModel.getImportState().observe(getViewLifecycleOwner(),
+				this::showImportState);
 		loadSettings();
 		showKeyDerivation(view.findViewById(R.id.keystore_info));
 	}
@@ -182,8 +199,9 @@ public class VaultSettingsFragment extends BaseFragment {
 
 					@Override
 					public void onExportError(String error) {
-						showOnUiThread(getString(
-								R.string.vault_settings_export_failed));
+						showOnUiThread(error.isEmpty() ? getString(
+								R.string.vault_settings_export_failed)
+								: error);
 					}
 				});
 	}
@@ -214,6 +232,8 @@ public class VaultSettingsFragment extends BaseFragment {
 				enabled -> bindBiometricSwitch(Boolean.TRUE.equals(enabled)));
 
 		exportCard.setOnClickListener(v -> showExportDialog());
+
+		importCard.setOnClickListener(v -> showImportDialog());
 
 		wipeVaultCard.setOnClickListener(v -> showWipeVaultDialog());
 
@@ -442,19 +462,20 @@ public class VaultSettingsFragment extends BaseFragment {
 	private void showExportDialog() {
 		new SecureAlertDialogBuilder(requireContext())
 				.setTitle(R.string.vault_settings_export)
-				.setMessage(R.string.vault_export_message)
+				.setMessage(R.string.imp13_export_explained)
 				.setPositiveButton(R.string.vault_export_action,
 						(dialog, which) -> askMasterPassword(
 								R.string.vault_settings_export,
 								R.string.vault_export_action,
-								this::confirmForExport))
+								this::confirmForExport, null))
 				.setNegativeButton(android.R.string.cancel, null)
 				.show();
 	}
 
-	private void askMasterPassword(@StringRes int title,
-			@StringRes int action,
-			java.util.function.Consumer<char[]> typed) {
+	private androidx.appcompat.app.AlertDialog askMasterPassword(
+			@StringRes int title, @StringRes int action,
+			java.util.function.Consumer<char[]> typed,
+			@Nullable Runnable abandoned) {
 		SecurePasswordEditText field =
 				new SecurePasswordEditText(requireContext());
 		field.setHint(R.string.vault_password_hint);
@@ -466,6 +487,7 @@ public class VaultSettingsFragment extends BaseFragment {
 				20 * getResources().getDisplayMetrics().density);
 		holder.setPadding(pad, 0, pad, 0);
 		holder.addView(field);
+		boolean[] handedOver = new boolean[1];
 		androidx.appcompat.app.AlertDialog asked =
 				new SecureAlertDialogBuilder(requireContext())
 						.setTitle(title)
@@ -479,14 +501,287 @@ public class VaultSettingsFragment extends BaseFragment {
 										R.string.vault_error_password_empty));
 								return;
 							}
+							handedOver[0] = true;
 							typed.accept(password);
 						})
 						.setNegativeButton(R.string.cancel, null)
 						.create();
-		asked.setOnDismissListener(dismissed -> field.clearPassword());
-		asked.setOnShowListener(shown -> VaultSecureScreen.guarded(
-				asked.getButton(
-						androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)));
+		asked.setOnDismissListener(dismissed -> {
+			field.clearPassword();
+			if (!handedOver[0] && abandoned != null) abandoned.run();
+		});
+		asked.setOnShowListener(shown -> guardedConfirm(asked));
+		asked.show();
+		return asked;
+	}
+
+	private static android.widget.Button guardedConfirm(
+			androidx.appcompat.app.AlertDialog asked) {
+		return VaultSecureScreen.guarded(asked.getButton(
+				androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE));
+	}
+
+	private void showImportDialog() {
+		VaultViewModel.ImportState state =
+				viewModel.getImportState().getValue();
+		if (state != null && (state.phase
+				== VaultViewModel.ImportState.Phase.READING || state.phase
+				== VaultViewModel.ImportState.Phase.IMPORTING)) {
+			showToast(getString(R.string.imp13_fail_busy));
+			return;
+		}
+		new SecureAlertDialogBuilder(requireContext())
+				.setTitle(R.string.imp13_import_title)
+				.setMessage(R.string.imp13_import_message)
+				.setPositiveButton(R.string.imp13_choose_file,
+						(dialog, which) -> launchImportPicker())
+				.setNegativeButton(android.R.string.cancel, null)
+				.show();
+	}
+
+	private void launchImportPicker() {
+		android.content.Intent intent = new android.content.Intent(
+				android.content.Intent.ACTION_OPEN_DOCUMENT);
+		intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+		intent.setType("*/*");
+		if (getActivity() instanceof VaultActivity) {
+			((VaultActivity) getActivity()).setExpectingChildResult();
+		}
+		try {
+			importLauncher.launch(intent);
+		} catch (Exception e) {
+			showToast(getString(R.string.vault_no_file_picker));
+		}
+	}
+
+	private void onImportFilePicked(
+			androidx.activity.result.ActivityResult result) {
+		if (result.getResultCode() != android.app.Activity.RESULT_OK
+				|| result.getData() == null
+				|| result.getData().getData() == null) {
+			return;
+		}
+		if (!viewModel.readImportFile(result.getData().getData())) {
+			showToast(getString(R.string.imp13_fail_busy));
+		}
+	}
+
+	private void showImportState(@Nullable VaultViewModel.ImportState state) {
+		if (state == null) return;
+		switch (state.phase) {
+			case READING:
+				closeImportPrompt();
+				showImportProgress(R.string.imp13_reading, true);
+				break;
+			case FILE_READY:
+				closeImportProgress();
+				closeImportPrompt();
+				forgetImportConfirmation();
+				askVaultPasswordForImport();
+				break;
+			case IMPORTING:
+				closeImportPrompt();
+				showImportProgress(R.string.imp13_importing, true);
+				break;
+			case DONE:
+				closeImportProgress();
+				closeImportPrompt();
+				showImportEnd(R.string.imp13_result_title,
+						importResultText(state));
+				break;
+			case FAILED:
+				closeImportProgress();
+				closeImportPrompt();
+				showImportEnd(R.string.imp13_fail_title,
+						getString(state.failure));
+				break;
+			default:
+				closeImportProgress();
+				closeImportPrompt();
+				break;
+		}
+	}
+
+	private void askVaultPasswordForImport() {
+		androidx.appcompat.app.AlertDialog[] asked =
+				new androidx.appcompat.app.AlertDialog[1];
+		asked[0] = askMasterPassword(R.string.imp13_import_title,
+				R.string.continue_button, this::confirmForImport, () -> {
+					if (importPrompt == asked[0]) {
+						importPrompt = null;
+						viewModel.cancelImport();
+					}
+				});
+		importPrompt = asked[0];
+	}
+
+	private String importResultText(VaultViewModel.ImportState state) {
+		if (state.added == 0 && state.alreadyPresent == 0
+				&& state.walletItemsSkipped == 0) {
+			return getString(R.string.imp13_result_empty);
+		}
+		String counts = getString(R.string.imp13_result_counts, state.added,
+				state.alreadyPresent);
+		if (state.walletItemsSkipped == 0) return counts;
+		return counts + "\n\n"
+				+ getString(R.string.imp13_result_wallet_data);
+	}
+
+	private void showImportProgress(@StringRes int text, boolean canStop) {
+		closeImportProgress();
+		View content = LayoutInflater.from(requireContext())
+				.inflate(R.layout.dialog_vault_import_progress, null);
+		((TextView) content.findViewById(R.id.import_progress_text))
+				.setText(text);
+		androidx.appcompat.app.AlertDialog.Builder builder =
+				new SecureAlertDialogBuilder(requireContext())
+						.setTitle(R.string.imp13_import_title)
+						.setView(content)
+						.setCancelable(false);
+		if (canStop) builder.setNegativeButton(R.string.cancel, null);
+		androidx.appcompat.app.AlertDialog progress = builder.create();
+		progress.setCanceledOnTouchOutside(false);
+		importProgress = progress;
+		progress.show();
+		if (canStop) {
+			progress.getButton(
+					androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
+					.setOnClickListener(stop -> {
+						stop.setEnabled(false);
+						viewModel.cancelImport();
+					});
+		}
+	}
+
+	private void closeImportProgress() {
+		androidx.appcompat.app.AlertDialog progress = importProgress;
+		importProgress = null;
+		if (progress != null) progress.dismiss();
+	}
+
+	private void closeImportPrompt() {
+		androidx.appcompat.app.AlertDialog prompt = importPrompt;
+		importPrompt = null;
+		if (prompt != null) prompt.dismiss();
+	}
+
+	private void showImportEnd(@StringRes int title, String message) {
+		androidx.appcompat.app.AlertDialog end =
+				new SecureAlertDialogBuilder(requireContext())
+						.setTitle(title)
+						.setMessage(message)
+						.setPositiveButton(R.string.ok, null)
+						.create();
+		end.setOnDismissListener(dismissed -> {
+			if (importPrompt == end) {
+				importPrompt = null;
+				viewModel.cancelImport();
+			}
+		});
+		importPrompt = end;
+		end.show();
+	}
+
+	private void confirmForImport(char[] masterPassword) {
+		showImportProgress(R.string.set11_password_checking, false);
+		viewModel.confirmMasterPassword(masterPassword,
+				new VaultViewModel.MasterPasswordCallback() {
+					@Override
+					public void onConfirmed(com.professor.zerion.android.vault
+							.VaultManager.MasterConfirmation confirmation) {
+						android.app.Activity host = getActivity();
+						if (host == null) {
+							viewModel.discardMasterConfirmation(confirmation);
+							viewModel.cancelImport();
+							return;
+						}
+						host.runOnUiThread(() -> {
+							if (!isAdded() || getView() == null) {
+								viewModel.discardMasterConfirmation(
+										confirmation);
+								viewModel.cancelImport();
+								return;
+							}
+							closeImportProgress();
+							forgetImportConfirmation();
+							pendingImportConfirmation = confirmation;
+							askBackupPassword(confirmation);
+						});
+					}
+
+					@Override
+					public void onRefused(String message) {
+						viewModel.cancelImport();
+						android.app.Activity host = getActivity();
+						if (host == null) return;
+						host.runOnUiThread(() -> {
+							closeImportProgress();
+							showToast(message);
+						});
+					}
+				});
+	}
+
+	private void forgetImportConfirmation() {
+		if (pendingImportConfirmation != null) {
+			viewModel.discardMasterConfirmation(pendingImportConfirmation);
+			pendingImportConfirmation = null;
+		}
+	}
+
+	private void askBackupPassword(com.professor.zerion.android.vault
+			.VaultManager.MasterConfirmation confirmation) {
+		SecurePasswordEditText field =
+				new SecurePasswordEditText(requireContext());
+		field.setHint(R.string.imp13_file_password_title);
+		IncognitoInputHelper.configurePasswordField(field);
+		com.professor.zerion.android.util.DialogFields.style(field);
+		android.widget.FrameLayout holder =
+				new android.widget.FrameLayout(requireContext());
+		int pad = Math.round(
+				20 * getResources().getDisplayMetrics().density);
+		holder.setPadding(pad, 0, pad, 0);
+		holder.addView(field);
+		boolean[] handedOver = new boolean[1];
+		androidx.appcompat.app.AlertDialog asked =
+				new SecureAlertDialogBuilder(requireContext())
+						.setTitle(R.string.imp13_file_password_title)
+						.setMessage(R.string.imp13_file_password_message)
+						.setView(holder)
+						.setPositiveButton(R.string.imp13_import_action, null)
+						.setNegativeButton(R.string.cancel, null)
+						.create();
+		asked.setOnShowListener(shown -> guardedConfirm(asked)
+				.setOnClickListener(v -> {
+					char[] password = field.getPasswordChars();
+					field.clearPassword();
+					if (password.length == 0) {
+						showToast(getString(
+								R.string.vault_error_password_empty));
+						return;
+					}
+					handedOver[0] = true;
+					if (pendingImportConfirmation == confirmation) {
+						pendingImportConfirmation = null;
+					}
+					asked.dismiss();
+					if (!viewModel.importVault(confirmation, password)) {
+						showToast(getString(R.string.vault_msg_unlock_first));
+					}
+				}));
+		asked.setOnDismissListener(dismissed -> {
+			field.clearPassword();
+			if (handedOver[0]) return;
+			viewModel.discardMasterConfirmation(confirmation);
+			if (pendingImportConfirmation == confirmation) {
+				pendingImportConfirmation = null;
+			}
+			if (importPrompt == asked) {
+				importPrompt = null;
+				viewModel.cancelImport();
+			}
+		});
+		importPrompt = asked;
 		asked.show();
 	}
 
@@ -601,6 +896,9 @@ public class VaultSettingsFragment extends BaseFragment {
 	public void onDestroyView() {
 		forgetPendingExportPassword();
 		forgetExportConfirmation();
+		closeImportProgress();
+		closeImportPrompt();
+		forgetImportConfirmation();
 		super.onDestroyView();
 	}
 
@@ -681,7 +979,8 @@ public class VaultSettingsFragment extends BaseFragment {
 		wipe.setOnClickListener(v -> {
 			sheet.dismiss();
 			askMasterPassword(R.string.vault_wipe_title,
-					R.string.vault_wipe_confirm_action, this::wipeVault);
+					R.string.vault_wipe_confirm_action, this::wipeVault,
+					null);
 		});
 		sheetView.findViewById(R.id.lostPasswordCancel)
 				.setOnClickListener(v -> sheet.dismiss());

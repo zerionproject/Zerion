@@ -1855,7 +1855,6 @@
 	<string name="vault_settings_enter_current_password">Внеси ја сегашната лозинка</string>
 	<string name="vault_settings_password_changed">Лозинката е успешно променета</string>
 	<string name="vault_settings_clipboard_timeout_title">Време до бришење на привремената меморија</string>
-	<string name="vault_export_message">Создава шифрирана резервна копија на сефот, заштитена со лозинка што ја поставуваш ти.</string>
 	<string name="vault_export_action">Извези</string>
 	<string name="vault_export_password_title">Постави лозинка за извоз</string>
 	<string name="vault_export_password_message">Внеси лозинка за шифрирање на резервната копија на сефот</string>

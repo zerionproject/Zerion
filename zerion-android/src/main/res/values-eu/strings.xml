@@ -1745,7 +1745,6 @@
 	<string name="vault_settings_enter_current_password">Sartu oraingo pasahitza</string>
 	<string name="vault_settings_password_changed">Pasahitza aldatu da</string>
 	<string name="vault_settings_clipboard_timeout_title">Arbela garbitzeko denbora-muga</string>
-	<string name="vault_export_message">Kutxaren babeskopia zifratu bat sortzen du, zuk ezarritako pasahitz batekin babestua.</string>
 	<string name="vault_export_action">Esportatu</string>
 	<string name="vault_export_password_title">Ezarri esportazio-pasahitza</string>
 	<string name="vault_export_password_message">Sartu pasahitz bat zure kutxaren babeskopia zifratzeko</string>

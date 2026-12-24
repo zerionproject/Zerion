@@ -1897,7 +1897,6 @@ O teu contacto também pode alterar esta configuração para ambos.</string>
 	<string name="vault_settings_enter_current_password">Introduza a palavra-passe atual</string>
 	<string name="vault_settings_password_changed">Palavra-passe alterada com sucesso</string>
 	<string name="vault_settings_clipboard_timeout_title">Tempo até limpar a área de transferência</string>
-	<string name="vault_export_message">Cria uma cópia de segurança encriptada do cofre, protegida por uma palavra-passe que definir.</string>
 	<string name="vault_export_action">Exportar</string>
 	<string name="vault_export_password_title">Definir palavra-passe de exportação</string>
 	<string name="vault_export_password_message">Introduza uma palavra-passe para encriptar a cópia de segurança do seu cofre</string>

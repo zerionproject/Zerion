@@ -1550,7 +1550,6 @@
 	<string name="vault_settings_enter_current_password">Voer huidig wachtwoord in</string>
 	<string name="vault_settings_password_changed">Wachtwoord succesvol gewijzigd</string>
 	<string name="vault_settings_clipboard_timeout_title">Time-out voor klembord wissen</string>
-	<string name="vault_export_message">Maakt een versleutelde back-up van de kluis, beschermd met een wachtwoord dat je zelf instelt.</string>
 	<string name="vault_export_action">Exporteren</string>
 	<string name="vault_export_password_title">Exportwachtwoord instellen</string>
 	<string name="vault_export_password_message">Voer een wachtwoord in om je kluisback-up te versleutelen</string>

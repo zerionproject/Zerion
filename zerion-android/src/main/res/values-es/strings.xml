@@ -1482,7 +1482,6 @@
 	<string name="vault_settings_enter_current_password">Introduce la contraseña actual</string>
 	<string name="vault_settings_password_changed">Contraseña cambiada correctamente</string>
 	<string name="vault_settings_clipboard_timeout_title">Tiempo para borrar el portapapeles</string>
-	<string name="vault_export_message">Crea una copia de seguridad cifrada de la bóveda, protegida con una contraseña que tú defines.</string>
 	<string name="vault_export_action">Exportar</string>
 	<string name="vault_export_password_title">Establecer contraseña de exportación</string>
 	<string name="vault_export_password_message">Introduce una contraseña para cifrar la copia de seguridad de tu baúl</string>

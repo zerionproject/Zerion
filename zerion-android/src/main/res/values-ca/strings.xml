@@ -1763,7 +1763,6 @@ Així que l\'actualitzi li veureu una icona diferent .</string>
 	<string name="vault_settings_enter_current_password">Introdueix la contrasenya actual</string>
 	<string name="vault_settings_password_changed">S\'ha canviat la contrasenya</string>
 	<string name="vault_settings_clipboard_timeout_title">Temps per esborrar el porta-retalls</string>
-	<string name="vault_export_message">Crea una còpia de seguretat xifrada de la caixa forta, protegida amb una contrasenya que defineixes.</string>
 	<string name="vault_export_action">Exporta</string>
 	<string name="vault_export_password_title">Estableix la contrasenya d\'exportació</string>
 	<string name="vault_export_password_message">Introdueix una contrasenya per xifrar la còpia de seguretat de la caixa forta</string>

@@ -1766,7 +1766,6 @@
 	<string name="vault_settings_enter_current_password">رمز عبور فعلی را وارد کنید</string>
 	<string name="vault_settings_password_changed">رمز عبور با موفقیت تغییر کرد</string>
 	<string name="vault_settings_clipboard_timeout_title">زمان پاک شدن کلیپ‌بورد</string>
-	<string name="vault_export_message">یک نسخه پشتیبان رمزگذاری‌شده از گاوصندوق می‌سازد که با رمز عبوری که شما تعیین می‌کنید محافظت می‌شود.</string>
 	<string name="vault_export_action">خروجی گرفتن</string>
 	<string name="vault_export_password_title">تعیین رمز عبور خروجی</string>
 	<string name="vault_export_password_message">برای رمزگذاری نسخه پشتیبان گاوصندوق خود یک رمز عبور وارد کنید</string>

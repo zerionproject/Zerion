@@ -1472,7 +1472,6 @@
 	<string name="vault_settings_enter_current_password">Inserisci la password attuale</string>
 	<string name="vault_settings_password_changed">Password modificata con successo</string>
 	<string name="vault_settings_clipboard_timeout_title">Timeout cancellazione appunti</string>
-	<string name="vault_export_message">Crea un backup cifrato del vault, protetto da una password che imposti tu.</string>
 	<string name="vault_export_action">Esporta</string>
 	<string name="vault_export_password_title">Imposta password di esportazione</string>
 	<string name="vault_export_password_message">Inserisci una password per crittografare il backup del vault</string>

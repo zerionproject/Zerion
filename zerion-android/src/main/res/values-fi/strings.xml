@@ -1845,7 +1845,6 @@
 	<string name="vault_settings_enter_current_password">Anna nykyinen salasana</string>
 	<string name="vault_settings_password_changed">Salasana vaihdettu</string>
 	<string name="vault_settings_clipboard_timeout_title">Leikepöydän tyhjennyksen viive</string>
-	<string name="vault_export_message">Luo holvista salatun varmuuskopion, jota suojaa asettamasi salasana.</string>
 	<string name="vault_export_action">Vie</string>
 	<string name="vault_export_password_title">Aseta vientisalasana</string>
 	<string name="vault_export_password_message">Anna salasana, jolla holvisi varmuuskopio salataan</string>

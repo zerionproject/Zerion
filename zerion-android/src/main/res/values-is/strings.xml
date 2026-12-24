@@ -1869,7 +1869,6 @@
 	<string name="vault_settings_enter_current_password">Sláðu inn núverandi lykilorð</string>
 	<string name="vault_settings_password_changed">Lykilorðinu hefur verið breytt</string>
 	<string name="vault_settings_clipboard_timeout_title">Hreinsa klippispjald eftir</string>
-	<string name="vault_export_message">Býr til dulkóðað öryggisafrit af hvelfingunni, varið með lykilorði sem þú velur.</string>
 	<string name="vault_export_action">Flytja út</string>
 	<string name="vault_export_password_title">Veldu lykilorð fyrir útflutning</string>
 	<string name="vault_export_password_message">Sláðu inn lykilorð til að dulrita öryggisafrit hvelfingarinnar</string>

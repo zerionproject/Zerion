@@ -1867,7 +1867,6 @@
 	<string name="vault_settings_enter_current_password">मौजूदा पासवर्ड डालें</string>
 	<string name="vault_settings_password_changed">पासवर्ड सफलतापूर्वक बदल गया</string>
 	<string name="vault_settings_clipboard_timeout_title">क्लिपबोर्ड साफ़ करने का टाइमआउट</string>
-	<string name="vault_export_message">तिजोरी का एन्क्रिप्टेड बैकअप बनाता है, जो आपके सेट किए पासवर्ड से सुरक्षित रहता है।</string>
 	<string name="vault_export_action">एक्सपोर्ट करें</string>
 	<string name="vault_export_password_title">एक्सपोर्ट पासवर्ड सेट करें</string>
 	<string name="vault_export_password_message">अपनी तिजोरी के बैकअप को एन्क्रिप्ट करने के लिए एक पासवर्ड डालें</string>

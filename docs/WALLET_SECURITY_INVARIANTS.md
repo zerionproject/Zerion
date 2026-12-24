@@ -98,15 +98,28 @@ release blocker, not a refactor.
    operation may leave a wallet listed-but-seedless, encrypted under a key the
    live header does not match, or unrecoverable.
 
-8. **A vault export and a vault wipe need the vault password again.** An open
-   vault is not enough. `VaultManager.exportVault` writes only for a
+8. **A vault export, a vault import and a vault wipe need the vault password
+   again.** An open vault is not enough. `VaultManager.exportVault` writes and
+   `VaultManager.importVault` adds only for a
    confirmation that `confirmMasterPassword` gave for the typed vault password,
-   and the vault settings wipe runs only after `requireMasterPassword`. Both
+   and the vault settings wipe runs only after `requireMasterPassword`. All
    use the check of the unlock screen: the same counter, the same lockout and
    the same time floor. A confirmation is used once, also by an export whose export password is
-   then refused, ends with the next lock
+   then refused and by an import that is refused, ends with the next lock
    and after 10 minutes, and only the newest one counts. A wrong password
-   exports nothing and wipes nothing. The account wipe, the panic paths and
+   exports nothing, imports nothing and wipes nothing. A vault export writes
+   no wallet entry and a vault import never adds, changes or opens one. Both
+   use the one test `VaultManager.isWalletData`, the wallet item type, which
+   `WalletStore` gives to everything it writes (wallets, wallet secrets with
+   the try counters, wallet settings with the PIN or password hash,
+   journals): export leaves these items out of the file, and import skips
+   them in a file that has them without decrypting their content. An import
+   that the end of the app interrupted in its last step is finished at the
+   next unlock, and that step moves no wallet entry either. A file
+   made before 3.0.20 holds them and is to be kept as carefully as a
+   recovery phrase. Every other item is added
+   under its own identifier only when that identifier is free, so no item of
+   the vault is replaced. The account wipe, the panic paths and
    the removal of a profile do not go through the vault settings and are not
    changed by this.
 

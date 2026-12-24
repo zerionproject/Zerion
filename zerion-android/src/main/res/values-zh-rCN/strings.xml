@@ -1462,7 +1462,6 @@
 	<string name="vault_settings_enter_current_password">输入当前密码</string>
 	<string name="vault_settings_password_changed">密码已成功更改</string>
 	<string name="vault_settings_clipboard_timeout_title">剪贴板清除超时</string>
-	<string name="vault_export_message">创建保险库的加密备份，由你设置的密码保护。</string>
 	<string name="vault_export_action">导出</string>
 	<string name="vault_export_password_title">设置导出密码</string>
 	<string name="vault_export_password_message">输入一个密码来加密你的保险库备份</string>

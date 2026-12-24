@@ -1889,7 +1889,6 @@
 	<string name="vault_settings_enter_current_password">Introduceți parola actuală</string>
 	<string name="vault_settings_password_changed">Parola a fost schimbată</string>
 	<string name="vault_settings_clipboard_timeout_title">Interval de golire a clipboardului</string>
-	<string name="vault_export_message">Creează o copie de siguranță criptată a seifului, protejată de o parolă pe care o setați.</string>
 	<string name="vault_export_action">Exportați</string>
 	<string name="vault_export_password_title">Setați parola de export</string>
 	<string name="vault_export_password_message">Introduceți o parolă pentru a cripta copia de rezervă a seifului</string>

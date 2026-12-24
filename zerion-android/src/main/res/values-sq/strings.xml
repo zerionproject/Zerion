@@ -1872,7 +1872,6 @@ Këtë rregullim mund ta ndryshojë edhe kontakti juaj, për të dy ju.</string>
 	<string name="vault_settings_enter_current_password">Fut fjalëkalimin e tanishëm</string>
 	<string name="vault_settings_password_changed">Fjalëkalimi u ndryshua me sukses</string>
 	<string name="vault_settings_clipboard_timeout_title">Afati për pastrimin e së papastrës</string>
-	<string name="vault_export_message">Krijon një kopjeruajtje të fshehtëzuar të kasafortës, të mbrojtur me një fjalëkalim që cakton ti.</string>
 	<string name="vault_export_action">Eksporto</string>
 	<string name="vault_export_password_title">Vendos fjalëkalimin e eksportit</string>
 	<string name="vault_export_password_message">Fut një fjalëkalim për të fshehtëzuar kopjeruajtjen e kasafortës</string>

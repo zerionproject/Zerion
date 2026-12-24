@@ -1762,7 +1762,6 @@
 	<string name="vault_settings_enter_current_password">বর্তমান পাসওয়ার্ড লিখুন</string>
 	<string name="vault_settings_password_changed">পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে</string>
 	<string name="vault_settings_clipboard_timeout_title">ক্লিপবোর্ড মুছে ফেলার সময়</string>
-	<string name="vault_export_message">আপনার সেট করা পাসওয়ার্ডে সুরক্ষিত Vault-এর একটি এনক্রিপ্টেড ব্যাকআপ তৈরি করে।</string>
 	<string name="vault_export_action">এক্সপোর্ট করুন</string>
 	<string name="vault_export_password_title">এক্সপোর্ট পাসওয়ার্ড সেট করুন</string>
 	<string name="vault_export_password_message">আপনার Vault ব্যাকআপ এনক্রিপ্ট করতে একটি পাসওয়ার্ড লিখুন</string>

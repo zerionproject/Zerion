@@ -1475,7 +1475,6 @@ copies des messages que vous envoyez.
 	<string name="vault_settings_enter_current_password">Saisissez le mot de passe actuel</string>
 	<string name="vault_settings_password_changed">Mot de passe modifié avec succès</string>
 	<string name="vault_settings_clipboard_timeout_title">Délai d\'effacement du presse-papiers</string>
-	<string name="vault_export_message">Crée une sauvegarde chiffrée du coffre, protégée par un mot de passe que vous définissez.</string>
 	<string name="vault_export_action">Exporter</string>
 	<string name="vault_export_password_title">Définir le mot de passe d\'exportation</string>
 	<string name="vault_export_password_message">Saisissez un mot de passe pour chiffrer la sauvegarde de votre coffre</string>

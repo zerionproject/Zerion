@@ -1846,7 +1846,6 @@ Umepoteza nenosiri.</string>
 	<string name="vault_settings_enter_current_password">Weka nenosiri la sasa</string>
 	<string name="vault_settings_password_changed">Nenosiri limebadilishwa</string>
 	<string name="vault_settings_clipboard_timeout_title">Muda wa kufuta ubao wa kunakili</string>
-	<string name="vault_export_message">Huunda nakala rudufu iliyosimbwa ya Hazina, inayolindwa kwa nenosiri unaloweka.</string>
 	<string name="vault_export_action">Hamisha</string>
 	<string name="vault_export_password_title">Weka nenosiri la kuhamisha</string>
 	<string name="vault_export_password_message">Weka nenosiri ili kusimba kwa njia fiche nakala rudufu ya Hazina yako</string>

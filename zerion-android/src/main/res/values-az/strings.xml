@@ -1694,7 +1694,6 @@
 	<string name="vault_settings_enter_current_password">Cari parolu daxil edin</string>
 	<string name="vault_settings_password_changed">Parol uğurla dəyişdirildi</string>
 	<string name="vault_settings_clipboard_timeout_title">Mübadilə buferini təmizləmə vaxtı</string>
-	<string name="vault_export_message">Seyfin təyin etdiyiniz parolla qorunan şifrələnmiş ehtiyat nüsxəsini yaradır.</string>
 	<string name="vault_export_action">İxrac et</string>
 	<string name="vault_export_password_title">İxrac parolunu təyin et</string>
 	<string name="vault_export_password_message">Seyfinizin ehtiyat nüsxəsini şifrələmək üçün parol daxil edin</string>

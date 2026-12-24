@@ -1758,7 +1758,6 @@
 	<string name="vault_settings_enter_current_password">Въведи сегашната парола</string>
 	<string name="vault_settings_password_changed">Паролата е сменена успешно</string>
 	<string name="vault_settings_clipboard_timeout_title">Време до изчистване на клипборда</string>
-	<string name="vault_export_message">Създава криптирано резервно копие на трезора, защитено с парола, която задаваш.</string>
 	<string name="vault_export_action">Експортирай</string>
 	<string name="vault_export_password_title">Задай парола за експортиране</string>
 	<string name="vault_export_password_message">Въведи парола, с която да се шифрова резервното копие на трезора ти</string>

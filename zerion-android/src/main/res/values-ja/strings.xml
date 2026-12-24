@@ -1459,7 +1459,6 @@
 	<string name="vault_settings_enter_current_password">現在のパスワードを入力</string>
 	<string name="vault_settings_password_changed">パスワードを変更しました</string>
 	<string name="vault_settings_clipboard_timeout_title">クリップボード消去のタイムアウト</string>
-	<string name="vault_export_message">保管庫の暗号化バックアップを作成します。自分で設定したパスワードで保護されます。</string>
 	<string name="vault_export_action">エクスポート</string>
 	<string name="vault_export_password_title">エクスポートパスワードを設定</string>
 	<string name="vault_export_password_message">保管庫のバックアップを暗号化するパスワードを入力</string>

@@ -1865,7 +1865,6 @@
 	<string name="vault_settings_enter_current_password">Introduce o contrasinal actual</string>
 	<string name="vault_settings_password_changed">Contrasinal cambiado correctamente</string>
 	<string name="vault_settings_clipboard_timeout_title">Tempo para baleirar o portapapeis</string>
-	<string name="vault_export_message">Crea unha copia de seguranza cifrada do cofre, protexida cun contrasinal que defines ti.</string>
 	<string name="vault_export_action">Exportar</string>
 	<string name="vault_export_password_title">Definir contrasinal de exportación</string>
 	<string name="vault_export_password_message">Introduce un contrasinal para cifrar a copia de seguranza do teu cofre</string>
