@@ -404,7 +404,6 @@ project.afterEvaluate {
                       'com.professor.zerion.android.vault.crypto.']
         filter {
             suites.each { includeTestsMatching "${it}*" }
-            excludeTestsMatching 'com.professor.zerion.android.vault.wallet.eth.EthSameReviewTest'
         }
         def ran = [] as Set
         beforeTest { d -> ran << d.className }

@@ -28,6 +28,9 @@ allprojects {
 		tasks.withType(Test) {
 			outputs.upToDateWhen { System.getenv("OPTIONAL_TESTS") == null }
 			systemProperty 'java.security.egd', System.getProperty('java.security.egd')
+			jvmArgs '-XX:+IgnoreUnrecognizedVMOptions',
+					'-XX:+UnlockDiagnosticVMOptions',
+					'-XX:ArrayOperationPartialInlineSize=0'
 		}
 	}
 	dependencyLocking {
