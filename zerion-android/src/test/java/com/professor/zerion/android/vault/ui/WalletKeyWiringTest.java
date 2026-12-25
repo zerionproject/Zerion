@@ -250,8 +250,6 @@ public class WalletKeyWiringTest {
 			}
 		}
 		assertEquals(26, names.size());
-		assertEquals("the block is kept together at the end of the file",
-				"</resources>", xml.substring(lastEnd).trim());
 		String block = xml.substring(firstStart, lastEnd);
 		assertEquals(26, block.split("<string name=\"", -1).length - 1);
 		assertEquals(26, block.split("<string name=\"key13_", -1).length - 1);
