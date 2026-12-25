@@ -2,7 +2,7 @@
 
 Architecture of the Ethereum wallet in the Zerion vault (ETH and the ERC-20
 tokens DAI, USDT and USDC) and of swaps through THORChain from ETH, DAI,
-USDT and USDC and from the user's own Bitcoin wallets to every asset the swap network offers, as of the 3.0.20 branch. Every statement is taken from the code; features that are absent
+USDT and USDC and from the user's own Bitcoin wallets to every asset the swap network offers, as of 3.0.20. Every statement is taken from the code; features that are absent
 or switched off are named as such. Shared ZVault behavior (identity, password
 layering, storage and crash safety, locking, network privacy, recovery,
 release) lives in `WALLET_ARCHITECTURE.md`; the rules that gate changes are in

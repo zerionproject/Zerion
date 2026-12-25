@@ -1,22 +1,22 @@
 {
   "$comment": "Single source of truth for every public version, artifact and platform reference. Documentation and the website are checked against this file (scripts/check-docs.py) and the website download block is rendered from it (scripts/render-release-refs.py). Change it only together with a release; never edit a hash by hand, compute it from the published artifact. The release reference is the tag: a commit hash is deliberately absent, because this file ships inside the release commit and cannot name that commit's own hash. Consumers resolve the tag (F-Droid records its own resolved hash in fdroiddata).",
   "android": {
-    "version": "3.0.19",
-    "versionCode": 31900,
-    "tag": "v3.0.19",
+    "version": "3.0.20",
+    "versionCode": 32000,
+    "tag": "v3.0.20",
     "minAndroid": "10",
     "minApi": 29,
     "apk": {
-      "name": "zerion-3.0.19.apk",
-      "url": "https://github.com/zerionproject/Zerion/releases/download/v3.0.19/zerion-3.0.19.apk",
-      "sha256": "c6c430b9ebe35f091a3c074b9b8534085aa68d953455d1ef14f4669e00311f21",
-      "sizeBytes": 90446777,
-      "verified": "2026-11-27"
+      "name": "zerion-3.0.20.apk",
+      "url": "https://github.com/zerionproject/Zerion/releases/download/v3.0.20/zerion-3.0.20.apk",
+      "sha256": "8544704aa777561e68b05886bb8e47e45cf74e0b158f63bf89b5d16fe10ef781",
+      "sizeBytes": 80615823,
+      "verified": "2026-12-25"
     },
     "signingCertSha256": "d7fdb11125890d133ae89d8ba4f4331d9045e21ef01d9899a7cdee6888f704c8",
     "channels": {
       "github": {
-        "version": "3.0.19",
+        "version": "3.0.20",
         "url": "https://github.com/zerionproject/Zerion/releases/latest"
       },
       "play": {
@@ -27,7 +27,7 @@
         "version": "3.0.19",
         "url": "https://f-droid.org/packages/com.professor.zerion/",
         "checked": "2026-12-11",
-        "note": "F-Droid publishes 3.0.19 built from the release commit; its APK is the signed APK above, byte for byte."
+        "note": "F-Droid publishes 3.0.19 built from the 3.0.19 release commit; its APK is the signed 3.0.19 APK of the GitHub release, byte for byte."
       }
     }
   },

@@ -7,7 +7,7 @@ This is derived from the current production code, not from historical plans.
 
 - Bitcoin specifics: `BTC_ARCHITECTURE.md`
 - Monero specifics: `XMR_ARCHITECTURE.md`
-- Ethereum and THORChain swap specifics (3.0.20 branch, not yet released):
+- Ethereum and THORChain swap specifics (from 3.0.20):
   [ETH_ARCHITECTURE.md](ETH_ARCHITECTURE.md)
 - Non-negotiable invariants and threat model: `WALLET_SECURITY_INVARIANTS.md`
 - Native (Monero) JNI boundary: `XMR_JNI_CONTRACT.md`
